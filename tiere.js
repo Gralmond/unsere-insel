@@ -24,11 +24,13 @@ Object.assign(TIERE,{
   nacht:'Der helle Punkt dort oben? Meine Tante. Sie lässt herzlich grüßen.',lieblich:'Inselbräu! Sie sind zu gütig. Ich erhebe mein Glas auf Sie.'}});
 Object.assign(TIERE.bounty,{treu:.6,ruhe:.45});Object.assign(TIERE.mimsi,{treu:.15,ruhe:.8});
 // ---------- Wer wohnt wo: der Name steht am Haus ----------
-const hausVon=id=>Object.keys(tiles).find(h=>tiles[h].k==='house'&&tiles[h].b===id);
-const freieHaeuser=()=>Object.keys(tiles).filter(h=>tiles[h].k==='house'&&!tiles[h].o&&!TIERE[tiles[h].b]);
-let daL=[],daT=0;const dabei=()=>{const n=performance.now();if(n-daT>250){daT=n;daL=Object.keys(TIERE).filter(hausVon)}return daL};
+const hausVon=id=>ix().haus[id];
+const freieHaeuser=w=>w==null?ix().frei:ix().frei.filter(h=>weltY(+h.split('_')[1])===w);
+let daT=0;const dabei=()=>ix().alle;
 const vorHaus=id=>{const[x,y]=(hausVon(id)||'18_12').split('_').map(Number);return[x+1,y+2.45]};
-function einziehen(id,h){if(hausVon(id)||!freieHaeuser().includes(h))return;const[x,y]=h.split('_').map(Number);alleFab(()=>setTile(x,y,{...tiles[h],o:0,b:id}));daT=0;{const s=stats[+mode];if(s){s.got['wo:'+id]=1;savePlayer(+mode)}}const t=tier[id];[t.x,t.z]=[x+1,y+2.45];t.go=null;t.wait=3;t.net=null;say('🏡 '+TIERE[id].n+' zieht ein! Sagt doch gleich Hallo.',4000);drawPanel()}
+function einziehen(id,h){if(hausVon(id)||!freieHaeuser().includes(h)||weltY(+h.split('_')[1])&&!kennt(id))return;const[x,y]=h.split('_').map(Number);alleFab(()=>setTile(x,y,{...tiles[h],o:0,b:id}));daT=0;{const s=stats[+mode];if(s){s.got['wo:'+id]=1;savePlayer(+mode)}}const t=tier[id];[t.x,t.z]=[x+1,y+2.45];t.go=null;t.wait=3;t.net=null;bringtMit(+mode,id,h);say('🏡 '+TIERE[id].n+' zieht ein! Sagt doch gleich Hallo.',4000);drawPanel()}
+function umziehen(id,h){const alt=hausVon(id);if(!alt||!freieHaeuser().includes(h))return;const[x,y]=alt.split('_').map(Number),[u,v]=h.split('_').map(Number),{b,j,...r}=tiles[alt],w=weltY(y)===weltY(v);
+ alleFab(()=>{setTile(x,y,r);setTile(u,v,{...tiles[h],o:0,b:id,...(w&&j?{j}:{})})});daT=0;const t=tier[id];[t.x,t.z]=[u+1,v+2.45];t.go=t.plan=null;t.wait=3;if(weltY(v))bringtMit(+mode,id,h);say('📦 '+TIERE[id].n+' zieht um: '+inselName(h)+'.',3500);drawPanel()}
 function ausziehen(id){const h=hausVon(id);if(!h)return;const[x,y]=h.split('_').map(Number),{b,j,...r}=tiles[h];alleFab(()=>setTile(x,y,r));daT=0;say(TIERE[id].n+' packt die Koffer und kommt gern wieder zu Besuch.',3500);drawPanel()}
 Object.assign(TIERE,ausSteckbrief());
 for(const id in STAMM){const[pe,ho,st,rar,fr]=STAMM[id];Object.assign(TIERE[id],{pers:pe,hobby:ho,stil:st,rar,freund:fr,stamm:1})}
@@ -52,11 +54,11 @@ function tierStep(dt,draussenFrei){if(!mode)return;const free=(x,z)=>{const k=th
    // Bounty läuft gern mit, Mimsi bleibt lieber für sich
    if(nah&&nah>1.6&&nah<11&&Math.random()<I.treu)t.go=[px+(Math.random()-.5)*2.4,pz+1+Math.random()];
    else{const hv=vorHaus(id);if(Math.hypot(hv[0]-t.x,hv[1]-t.z)>12&&Math.random()<.6){const w=Math.atan2(hv[1]-t.z,hv[0]-t.x)+(Math.random()-.5)*1.4;t.go=[t.x+Math.cos(w)*4,t.z+Math.sin(w)*4];continue}const a=Math.random()*6.283,r=1.5+Math.random()*4;t.go=[t.x+Math.cos(a)*r,t.z+Math.sin(a)*r]}}}
- if(partnerDa()&&!folgt&&Date.now()-tierSent>450){tierSent=Date.now();const f=v=>Math.round(v*100)/100;send('tiere',{l:draussenTiere().map(id=>[id,tier[id]]).map(([id,t])=>[id,f(t.x),f(t.z),f(t.dx),f(t.dz),t.walk>0?1:0,t.sit,t.akt|0])})}}
+ if(partnerDa()&&!folgt&&Date.now()-tierSent>450){tierSent=Date.now();const f=v=>Math.round(v*100)/100;send('tiere',{l:draussenTiere().filter(id=>weltY(tier[id].z)===weltY(chars[3-mode].room?raumWelt(chars[3-mode].room)*60:chars[3-mode].y/T)).map(id=>[id,tier[id]]).map(([id,t])=>[id,f(t.x),f(t.z),f(t.dx),f(t.dz),t.walk>0?1:0,t.sit,t.akt|0])})}}
 function tierNah(c){if(c.room)return null;const x=c.x/T+c.dx*.5,z=c.y/T+c.dy*.5;let b=null,m=.95;for(const id of draussenTiere()){const d=Math.hypot(tier[id].x-x,tier[id].z-z);if(d<m){m=d;b=id}}return b}
 function anreden(id){const t=tier[id],c=chars[+mode],ex=c.x/T-t.x,ez=c.y/T-t.z,d=Math.hypot(ex,ez)||1;t.dx=ex/d;t.dz=ez/d;t.halt=Date.now()+4000;
  const I=TIERE[id];tierSatz=!fr(id)?'Hallo! Ich bin '+I.n+'. Ich wohne jetzt hier, wenn das für euch passt.':isNight()&&Math.random()<.3?I.nacht:satzVon(id);openPanel('tier',id)}
-function mehrFr(p,id,n){const s=stats[p],a=herzen(id);alleFab(()=>{s.got['fr:'+id]=(s.got['fr:'+id]||0)+n;plusT=0});const b=herzen(id); if(b>a&&!sum('got','fl:'+id+b)){s.got['fl:'+id+b]=1;{const g=herzGabe(id,b);g[1](s);mehrFr.g=g[0]}setTimeout(()=>say('💛 '+TIERE[id].n+' hat euch noch lieber und schenkt euch '+herzGabe(id,b)[0]+'!',5500),900)}}
+function mehrFr(p,id,n){const s=stats[p],a=herzen(id);alleFab(()=>{s.got['fr:'+id]=(s.got['fr:'+id]||0)+n;plusT=0});const b=herzen(id); if(b>a){{const g=herzGabe(id,b);g[1](s);mehrFr.g=g[0]}setTimeout(()=>say('💛 '+TIERE[id].n+' hat euch noch lieber und schenkt euch '+herzGabe(id,b)[0]+'!',5500),900)}}
 function plaudern(p,id){const I=TIERE[id],s=stats[p];if(!count(p,'q'+id)){bump(p,'q'+id,1);mehrFr(p,id,3+(freundDa(id)?2:0));
   const f=HOBBY[I.hobby].gabe,k=f[1];s.got[k]=(s.got[k]||0)+f[2];savePlayer(p);tierSatz={a:'Vom Angeln übrig. Für dich: ',k:'Frisch aus meiner Küche: ',g:'Aus meinem Garten, nur für dich: ',m:'Ich habe Straßenmusik gemacht. Dein Anteil: '}[I.hobby]+f[0]+'!'}
  else tierSatz=satzVon(id);drawPanel()}

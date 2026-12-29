@@ -18,20 +18,20 @@ function springen(p){const c=chars[p];if(c.room||c.swim||c.sit||fishing[p]?.reel
    if(!springen.s){springen.s=1;say(hatAnzug(p)?'E taucht unter. Schwimmt ans Ufer, um herauszukommen.':'Schwimmt ans Ufer, um herauszukommen. Zum Tauchen braucht ihr einen Taucheranzug.',4000)}return}}
  say('Stell dich ans Wasser und schau hinein.',1500)}
 let sofort=0;
-function tauchen(p,an){const c=chars[p];c.tauch=an?1:0;if(an)c.luft=LUFT;sofort=1}
+function tauchen(p,an){const c=chars[p];c.tauch=an?1:0;if(an)c.luft=luftMax(p);sofort=1}
 function wasserAct(p){const c=chars[p];if(!c.tauch){if(!hatAnzug(p))return say('Zum Tauchen braucht ihr einen Taucheranzug aus dem Laden.',2200);return tauchen(p,1)}
  const q=tierImWasser(p);if(q){weg.add(q.key);send('tief',{k:q.key});tauchen(p,0);return caught(p,q.f)}tauchen(p,0)}
 // Meerestiere am Boden: Plätze wechseln alle vier Minuten und sind für beide gleich
 const weg=new Set();let grund={k:''};
-function meeresGrund(){const s=Math.floor(Date.now()/24e4),k=s+'|'+landCheck.v;if(grund.k===k)return grund.l;const l=[],nacht=isNight();if(weg.size>200)weg.clear();
+function meeresGrund(){const s=Math.floor(Date.now()/24e4),Q=REG[meineWelt()],k=s+'|'+landCheck.v+Q.n;if(grund.k===k)return grund.l;const l=[],nacht=isNight();if(weg.size>200)weg.clear();
  const see=(x,y)=>ground(x,y)==='water'&&!land(x,y)&&!landmap[x+'_'+y];
- for(let i=0;i<260&&l.length<30;i++){const x=2+dice(s+'x'+i,W-4),y=2+dice(s+'y'+i,H-4);let ok=see(x,y)&&see(x+1,y)&&see(x-1,y)&&see(x,y+1)&&see(x,y-1),nah=false;if(!ok)continue;
+ for(let i=0;i<260&&l.length<30;i++){const x=2+dice(s+'x'+i,Q.x1-4),y=Q.y0+2+dice(s+'y'+i,Q.y1-Q.y0-4);let ok=see(x,y)&&see(x+1,y)&&see(x-1,y)&&see(x,y+1)&&see(x,y-1),nah=false;if(!ok)continue;
   for(let a=-5;a<=5&&!nah;a++)for(let b=-5;b<=5;b++)if(ground(x+a,y+b)!=='water'){nah=true;break}if(!nah)continue;
   const z=dice(s+'r'+i,100),r=z<50?1:z<81?2:z<95?3:4,f=FISH.filter(q=>q.w==='b'&&q.r===r&&(!q.t||(q.t==='n')===nacht));if(f.length)l.push({key:s+'_'+x+'_'+y,x:x+.5,y:y+.5,i,f:f[dice(s+'f'+i,f.length)]})}
  grund={k,l};return l}
 const grundOrt=(q,t=Date.now()/1000)=>{const v=.2+q.f.r*.16,r=.25+q.f.r*.2;return[q.x+Math.sin(t*v+q.i)*r,q.y+Math.cos(t*v*.8+q.i*2)*r]};
 function tierImWasser(p){const c=chars[p],x=c.x/T+c.dx*.25,z=c.y/T+c.dy*.25;let b=null,m=.85;for(const q of meeresGrund()){if(weg.has(q.key))continue;const[a,d]=grundOrt(q),e=Math.hypot(a-x,d-z);if(e<m){m=e;b=q}}return b}
-function luftStep(p,dt){const c=chars[p],e=$('luft');if(!c.tauch){if(e.style.display!=='none')e.style.display='none';return}c.luft-=dt;e.style.display='block';$('luftB').style.width=Math.max(0,c.luft/LUFT*100)+'%';if(c.luft<=0){tauchen(p,0);say('Luft holen!',1200)}}
+function luftStep(p,dt){const c=chars[p],e=$('luft');if(!c.tauch){if(e.style.display!=='none')e.style.display='none';return}c.luft-=dt;e.style.display='block';$('luftB').style.width=Math.max(0,c.luft/luftMax(p)*100)+'%';if(c.luft<=0){tauchen(p,0);say('Luft holen!',1200)}}
 const wasserHint=p=>{const c=chars[p];return c.tauch?tierImWasser(p)?'E: fangen!':'E: auftauchen':hatAnzug(p)?'E: untertauchen':'Zum Ufer schwimmen, um herauszukommen'};
 function amWasser(c){return[.7,1.1,1.5].some(r=>window.istWasser?.(c.x/T+c.dx*r,c.y/T+c.dy*r))}
 
@@ -69,7 +69,7 @@ function chatZeig(p,t){t=String(t).replace(/\s+/g,' ').trim().slice(0,140);if(!t
 function malVerlauf(){const l=verlauf.filter(v=>v.bis>Date.now());$('verlauf').replaceChildren(...l.map(v=>el('div',{},el('b',{style:'color:'+chars[v.p].col},chars[v.p].name+': '),v.t)));$('verlauf').style.display=l.length?'block':'none'}
 function sendeChat(e){e.preventDefault();const t=$('chatI').value.trim();closeChat();if(!t)return;chatZeig(+mode,t);send('chat',{p:+mode,t});if(!partnerDa())say(chars[3-mode].name+' ist gerade nicht online und sieht die Nachricht nicht.',2500)}
 const vonAnderem=p=>(p===1||p===2)&&p!==+mode;
-function lebenKanal(ch){return ch.on('broadcast',{event:'chat'},({payload:q})=>{if(vonAnderem(q?.p)&&typeof q.t==='string')chatZeig(q.p,q.t)})
+function lebenKanal(ch){ch.on('broadcast',{event:'musik'},({payload:q})=>musikNetz(q));return ch.on('broadcast',{event:'chat'},({payload:q})=>{if(vonAnderem(q?.p)&&typeof q.t==='string')chatZeig(q.p,q.t)})
  .on('broadcast',{event:'emo'},({payload:q})=>{if(vonAnderem(q?.p)&&emoOf(q.k))emoStart(q.p,q.k,Array.isArray(q.x)&&q.x.every(Number.isFinite)?q.x:null)})
  .on('broadcast',{event:'tief'},({payload:q})=>{if(typeof q?.k==='string'&&q.k.length<40)weg.add(q.k)})}
 const sozial=()=>[knopf('💬 Chat','Taste T',openChat),knopf('😄 Gesten','Taste C',()=>zeigEmos(!emoMenu),emoMenu)];

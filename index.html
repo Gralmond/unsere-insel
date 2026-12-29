@@ -105,20 +105,22 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="net">Verbinde …</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./spiel.js?v=18"></script>
-<script src="./haus.js?v=18"></script>
-<script src="./insel.js?v=18"></script>
-<script src="./werk.js?v=18"></script>
-<script src="./beruf.js?v=18"></script>
-<script src="./leben.js?v=18"></script>
-<script src="./truhe.js?v=18"></script>
-<script src="./menu.js?v=18"></script>
-<script src="./bewohner.js?v=18"></script>
-<script src="./tiere.js?v=18"></script>
-<script src="./hotel.js?v=18"></script>
-<script src="./nachbarn.js?v=18"></script>
+<script src="./spiel.js?v=19"></script>
+<script src="./haus.js?v=19"></script>
+<script src="./insel.js?v=19"></script>
+<script src="./welt.js?v=19"></script>
+<script src="./werk.js?v=19"></script>
+<script src="./beruf.js?v=19"></script>
+<script src="./leben.js?v=19"></script>
+<script src="./truhe.js?v=19"></script>
+<script src="./menu.js?v=19"></script>
+<script src="./bewohner.js?v=19"></script>
+<script src="./tiere.js?v=19"></script>
+<script src="./hotel.js?v=19"></script>
+<script src="./nachbarn.js?v=19"></script>
+<script src="./laeden.js?v=19"></script>
 <script>
-const W=62,H=47,T=48,$=id=>document.getElementById(id);
+const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
 const TOOLS=[
  {k:'hand',n:'Hand',i:'✋',c:{}},
@@ -138,11 +140,20 @@ const TOOLS=[
  {k:'steg',n:'Steg',i:'🌉',c:{wood:4}},
  {k:'fabrik',n:'Fabrik',i:'🏭',c:{wood:40,stone:40}},
  {k:'truhe',n:'Truhe',i:'🧰',c:{wood:12}},
- {k:'hotel',n:'Hotel',i:'🏨',c:{wood:60,brett:20,ziegel:20},ab:2}];
+ {k:'hotel',n:'Hotel',i:'🏨',c:{wood:60,brett:20,ziegel:20},ab:2},
+ {k:'moebelhaus',n:'Möbelladen',i:'🛋️',c:{wood:40,brett:15},ab2:1},
+ {k:'angler',n:'Anglershop',i:'🎣',c:{wood:50,stone:20},ab2:1},
+ {k:'cafe',n:'Stadtcafé',i:'☕',c:{wood:40,brett:20,ziegel:10},ab2:2},
+ {k:'gaertnerei',n:'Gärtnerei',i:'🌻',c:{wood:40,berry:30,brett:10},ab2:2},
+ {k:'museum',n:'Museum',i:'🏺',c:{stone:60,brett:20,ziegel:30},ab2:2},
+ {k:'restaurant',n:'Restaurant',i:'🍽️',c:{wood:50,brett:25,ziegel:25},ab2:3},
+ {k:'musik',n:'Musikbühne',i:'🎸',c:{wood:60,brett:40,ziegel:15},ab2:4},
+ {k:'deko',n:'Gartenschmuck',i:'🌿',c:{}}];
+const EINMAL=['shop','rathaus','boutique','hotel','museum',...LADENK];
 // Plätze in der Leiste (Tasten 1–0); 'bau' und 'gel' öffnen eine Auswahl
 const SLOTS=[0,1,2,3,4,5,6,'bau','gel',9];
 const GOALS=[
- ['Sammelt 12 Holz',s=>s.total.wood,12],['Fangt 3 Fische',s=>s.total.fish,3],['Baut den Supermarkt',s=>s.n.shop,1],['Entdeckt 5 Fischarten',()=>known(),5],['Baut euer erstes Haus',s=>s.n.house,1],['Stellt 8 Möbel auf',()=>Object.keys(rooms).filter(h=>kindOf(h)==='house').reduce((a,h)=>a+Object.keys(rooms[h].items).length,0),8],['Lasst im Rathaus jemanden einziehen',()=>dabei().length,1],['Gebt jemandem im Rathaus Arbeit',()=>Object.keys(ARBEIT).filter(werArbeitet).length,1],['Baut das Hotel',()=>hotelOrt()?1:0,1],['Bewirtet Gäste in zwei Zimmern',()=>hotelOrt()?[0,1,2,3,4,5].filter(bezugsfertig).length:0,2],['Lernt 10 Bewohner kennen',()=>Object.keys(TIERE).filter(kennt).length,10],['Schließt zwei Tierfreundschaften',()=>Object.keys(TIERE).filter(q=>herzen(q)>0).length,2],
+ ['Sammelt 12 Holz',s=>s.total.wood,12],['Fangt 3 Fische',s=>s.total.fish,3],['Baut den Supermarkt',s=>s.n.shop,1],['Entdeckt 5 Fischarten',()=>known(),5],['Baut euer erstes Haus',s=>s.n.house,1],['Stellt 8 Möbel auf',()=>Object.keys(rooms).filter(h=>kindOf(h)==='house').reduce((a,h)=>a+Object.keys(rooms[h].items).length,0),8],['Lasst im Rathaus jemanden einziehen',()=>dabei().length,1],['Gebt jemandem im Rathaus Arbeit',()=>Object.keys(ARBEIT).filter(k=>werArbeitet(k,0)||werArbeitet(k,1)).length,1],['Baut das Hotel',()=>hotelOrt()?1:0,1],['Bewirtet Gäste in zwei Zimmern',()=>hotelOrt()?[0,1,2,3,4,5].filter(bezugsfertig).length:0,2],['Fahrt mit dem Boot zur großen Insel',()=>sum('got','boot'),1],['Richtet dort ein Haus nach Wunsch ein',()=>gluecklich().length,1],['Baut drei neue Läden',()=>LADENK.filter(k=>ix().k[1][k]).length,3],['Stellt 20 Stücke im Museum aus',()=>museumZahl(),20],['Gebt ein Konzert',()=>sum('got','konzert'),1],['Lernt 10 Bewohner kennen',()=>Object.keys(TIERE).filter(kennt).length,10],['Schließt zwei Tierfreundschaften',()=>Object.keys(TIERE).filter(q=>herzen(q)>0).length,2],
  ['Baut das Rathaus',s=>s.n.rathaus,1],['Werdet ein Dorf',()=>lvl(),2],['Legt 4 Felder an',s=>s.n.field,4],['Erntet 6 Möhren',s=>s.total.veg,6],['Verlegt 15 Wege',s=>s.n.path,15],['Baut eine Fabrik',s=>s.n.fabrik,1],['Wählt beide einen Beruf',()=>[1,2].filter(p=>stats[p].job).length,2],['Erreicht in einem Beruf Stufe 5',()=>Math.max(jobLvl(1),jobLvl(2)),5],['Holt 100 Waren aus der Fabrik',()=>sum('got','fab'),100],
  ['Stellt 3 Laternen auf',s=>s.n.lamp,3],['Ein Dorf: 4 Häuser',s=>s.n.house,4],['Entdeckt 15 Fischarten',()=>known(),15],['Füllt das ganze Lexikon',()=>known(),FISH.length]];
 const GROW=60000,REGROW={tree:90000,rock:120000,bush:60000};
@@ -152,9 +163,9 @@ const riverX=y=>27+(y<10?Math.sin((y-10)*.8)*1.1:Math.sin((y-10)*.45)*1.7);
 function pond(x,y){return (x-27)**2/9+(y-10)**2/5<1||Math.abs(x-riverX(y))<1.05}
 // breite Holzbrücken (Angaben in Feldern); q: quer von Norden nach Süden; a: nötige Gebiete
 const BRIDGES=[{x0:26.3,x1:30.7,y0:15,y1:17,a:[]},{x0:34.1,x1:43.9,y0:12,y1:15,a:['ost']},{x0:17,x1:20,y0:25.1,y1:33.9,q:1,a:['sued']},
- {x0:46,x1:49,y0:19.1,y1:32.9,q:1,a:['ost','insel']},{x0:25.1,x1:39.9,y0:35,y1:38,a:['sued','insel']}];
+ {x0:46,x1:49,y0:19.1,y1:32.9,q:1,a:['ost','insel']},{x0:25.1,x1:39.9,y0:35,y1:38,a:['sued','insel']},...STEGE];
 const inB=(b,x,y,m=0)=>x>b.x0-m&&x<b.x1+m&&y>b.y0-m&&y<b.y1+m;
-const bridgeAt=(x,y)=>BRIDGES.find(b=>inB(b,x,y)&&b.a.every(k=>gebiet[k]));
+const bridgeAt=(x,y)=>BRIDGES.find(b=>inB(b,x,y)&&anB(b));
 const onBridge=(x,y)=>!!bridgeAt(x,y),bridgeSite=(x,y)=>BRIDGES.some(b=>inB(b,x,y));
 const fruity=(x,y)=>rnd(x+31,y+17)<.35||['sued','insel'].includes(zone(x,y));
 const GR=[...Array(W*H)].map((_,i)=>groundAt(i%W,Math.floor(i/W)));
@@ -162,7 +173,9 @@ const ground=(x,y)=>x<0||y<0||x>=W||y>=H?'water':GR[y*W+x];
 function naturalAt(x,y){
  if(landmap[x+'_'+y]||BRIDGES.some(b=>inB(b,x+.5,y+.5,2.3)))return null;
  if(ground(x,y)==='sand'&&['sued','insel'].includes(zone(x,y)))return rnd(x+9,y+4)<.17?'tree':null; // Palmen
- if(ground(x,y)!=='grass'||BRIDGES.some(b=>inB(b,x+.5,y+.5,2.3))||(Math.abs(x-18)<4&&Math.abs(y-14)<3))return null;
+ if(y>=48&&ground(x,y)==='sand')return y>80&&rnd(x+9,y+4)<.16?'tree':null;
+ if(ground(x,y)!=='grass'||BRIDGES.some(b=>inB(b,x+.5,y+.5,2.3))||(Math.abs(x-18)<4&&Math.abs(y-14)<3)||(y>48&&Math.abs(x-60)<5&&Math.abs(y-80)<4))return null;
+ if(y>=48){const q=rnd(x+9,y+4),w=x<24&&y<76?1.5:1;return q<.085*w?'tree':q<.085*w+.035?'rock':q<.085*w+.07?'bush':null}
  const r=rnd(x+9,y+4);return r<.13?'tree':r<.19?'rock':r<.25?'bush':null}
 
 const NT=[...Array(W*H)].map((_,i)=>naturalAt(i%W,Math.floor(i/W)));
@@ -187,11 +200,14 @@ if(!CODE.test(island)){try{island=localStorage.getItem('insel-code')||''}catch(e
 addEventListener('hashchange',()=>location.reload());
 const pending=new Map(),busy=new Set();
 let ep=1;
-function save(path,data){pending.set(path,data&&{...data,e:ep});flush(path)}
+// hält die Spielerdaten klein: Gekauftes und Verbrauchtes gegeneinander aufrechnen, der Bestand bleibt gleich
+const FLX=new RegExp('^fl:('+Object.keys(TIERE).join('|')+')[1-5]$');
+function kompakt(s){for(const k in s.got)if(FLX.test(k))delete s.got[k];for(const k in s.spent){if(!/^(f|fo|d|b|m):/.test(k))continue;const n=Math.min((s.got[k]||0)-(k[0]==='m'?1:0),s.spent[k]);if(n>0){s.got[k]-=n;s.spent[k]-=n;if(!s.spent[k])delete s.spent[k];if(!s.got[k])delete s.got[k]}}}
+function save(path,data){if(data&&path.startsWith('players/')){const s=stats[+path.slice(-1)];kompakt(s);data=clone(s)}pending.set(path,data&&{...data,e:ep});flush(path)}
 const epOf=d=>Number.isInteger(d?.e)&&d.e>0&&d.e<1e6?d.e:0;
 const kern=l=>l&&{h:l.h,c:l.c,s:l.s,o:[1,2].includes(l.o)?l.o:0};
 const ORT={1:[17,14],2:[19,14]};
-function newStart(e){ep=e;tiles={};rooms={};landmap={};landV++;pending.clear();undo.length=0;
+function newStart(e){ep=e;tiles={};tilesV++;rooms={};landmap={};landV++;pending.clear();undo.length=0;
  for(const p of[1,2]){const s=stats[p],c=chars[p];stats[p]={...blank(),name:s.name,col:s.col,look:kern(s.look)};c.look=kern(c.look);
   if(!remote[p]||p===+mode){c.x=ORT[p][0]*T;c.y=ORT[p][1]*T;c.room=null;c.sit=0;c.swim=c.tauch=0;c.leaving=false}c.tool=0;delete fishing[p]}
  aim=null;extra={};landCheck();
@@ -206,7 +222,7 @@ async function flush(path){
  if(error){say('Speichern klappt gerade nicht, ich versuche es wieder.');if(!pending.has(path))pending.set(path,d);setTimeout(()=>flush(path),3000);return}
  send('doc',{path,data:d,e:ep});flush(path)}
 function send(event,payload){if(online)channel.send({type:'broadcast',event,payload})}
-function apply(path,d,e=epOf(d)){plusT=0;
+function apply(path,d,e=epOf(d)){plusT=0;tilesV++;
  const[kind,id]=String(path).split('/');
  if(e>ep){newStart(e);if(mode)say('Die Insel wurde zurückgesetzt. Ihr fangt neu an!',6000)}
  if(e<ep){if(kind!=='players'||!d)return;d={name:d.name,col:d.col,look:kern(d.look)}}
@@ -221,12 +237,12 @@ function apply(path,d,e=epOf(d)){plusT=0;
   if(!mode)document.querySelector('[data-m="'+p+'"]').textContent='Figur '+p+' ('+chars[p].name+')'}}
 function setLook(p,l){const hex=v=>/^#[0-9a-f]{6}$/i.test(v);
  if(l&&[0,1,2,3,4].includes(l.h)&&hex(l.c)&&hex(l.s))chars[p].look=cleanLook(l)}
-function setTile(x,y,v){const k=x+'_'+y;plusT=0;v?tiles[k]=v:delete tiles[k];save('tiles/'+k,v)}
+function setTile(x,y,v){const k=x+'_'+y;plusT=0;tilesV++;v?tiles[k]=v:delete tiles[k];save('tiles/'+k,v)}
 function give(p,r,n=1,quiet){n+=handPlus(p,r);jobHand(p,r);stats[p].got[r]=(stats[p].got[r]||0)+n;bump(p,r,n);neuesPrivat(p,r,n);save('players/p'+p,clone(stats[p]));if(!quiet)say('+'+n+' '+RES[r],1200)}
 function pay(p,c){for(const r in c)stats[p].spent[r]=(stats[p].spent[r]||0)+c[r];if(Object.keys(c).length)save('players/p'+p,clone(stats[p]))}
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-const BIG=['house','shop','rathaus','boutique','fabrik','hotel'],INNEN=['house','shop','rathaus','fabrik','boutique','hotel']; // belegen 2x2 Felder
+const BIG=['house','shop','rathaus','boutique','fabrik','hotel','museum',...LADENK],INNEN=BIG; // belegen 2x2 Felder
 function thing(x,y){
  const t=tiles[x+'_'+y],n=natural(x,y);
  if(!t||t.k==='cut'||t.k==='frei')for(const[a,b]of[[1,0],[0,1],[1,1]]){const h=tiles[(x-a)+'_'+(y-b)];if(h&&BIG.includes(h.k))return{k:'part',x:x-a,y:y-b}}
@@ -251,6 +267,8 @@ function act(p){
  if(tool.k==='hand'){
   if(fishing[p]){const f=fishing[p];if(f.reel)return;
    if(now>f.at&&now<f.at+1300)hook(p,f);else{delete fishing[p];say(now<f.at?'Zu früh, der Fisch ist weg.':'Zu spät!')}return}
+  {const g=grabNah(c);if(g)return graben(p,g)}
+  if(bootNah(c))return reisen(p);
   const tn=tierNah(c);if(tn)return anreden(tn);
   if(o&&o.k==='truhe')return truheAuf({x,y});
   if(o&&INNEN.includes(o.k))return enterHouse(p,x,y);
@@ -267,7 +285,7 @@ function act(p){
  acts[p]++;
  if(tool.k==='remove'){
   const t=tiles[x+'_'+y];
-  if(t&&INNEN.includes(t.k)&&[1,2].some(q=>(remote[q]?.rm===x+'_'+y||t.k==='hotel'&&raumNr(remote[q]?.rm)>=0)&&Date.now()-remote[q].seen<4000))return say('Da ist gerade jemand drin!');
+  if(t&&INNEN.includes(t.k)&&[1,2].some(q=>(remote[q]?.rm===x+'_'+y||t.k==='hotel'&&raumNr(remote[q]?.rm)>=0||t.k==='museum'&&HALLE[remote[q]?.rm])&&Date.now()-remote[q].seen<4000))return say('Da ist gerade jemand drin!');
   if(t&&t.b&&TIERE[t.b])return say('Hier wohnt '+TIERE[t.b].n+'. Im Rathaus könnt ihr einen Auszug vereinbaren.',3000);
   if(t&&t.k==='truhe'&&truheLeeren(p,t.c)){savePlayer(p);say('Der Inhalt liegt jetzt im gemeinsamen Inventar.',2500)}
   if(t&&(t.k==='house'||t.k==='fabrik')){const h=x+'_'+y,r=roomOf(h);
@@ -276,19 +294,22 @@ function act(p){
    const back=SIZES.slice(1,(r.cfg.s|0)+1).reduce((a,q)=>a+q.p,0);if(back){stats[p].got.coin=(stats[p].got.coin||0)+back;savePlayer(p);say('Ausbau erstattet: +'+back+' Perlen',3000)}
    if(Object.keys(r.cfg).length){delete rooms[h];save('rooms/'+h,null)}}
   if(!o)return say('Hier gibt es nichts zu entfernen.',1200);
+  if(o.k==='deko'&&PFL[o.d]){stats[p].got['d:'+o.d]=(stats[p].got['d:'+o.d]||0)+1;savePlayer(p)}
   // Bäume, Steine und Sträucher kommen nicht wieder
   if(o.k==='tree')give(p,'wood',3);if(o.k==='rock')give(p,'stone',2);if(o.k==='bush')give(p,'berry',2);
   return setTile(x,y,natural(x,y)?{k:'frei'}:null)}
  if(tool.coin)return shape(p,tool.k,x,y);
- if(tool.k==='steg'){if(ground(x,y)!=='water'||o||bridgeSite(x+.5,y+.5)||x<1||y<1||x>W-2||y>H-2)return say('Ein Steg gehört aufs Wasser.');
+ if(tool.k==='steg'){if(ground(x,y)!=='water'||o||bridgeSite(x+.5,y+.5)||x<1||x>W-2||y<regVon(y).y0+1||y>regVon(y).y1-2)return say('Ein Steg gehört aufs Wasser.');
   if(have('wood')<4)return say('Es fehlt: 4 '+RES.wood);bump(p,'build',1);pay(p,tool.c);return setTile(x,y,{k:'steg',t:now})}
  const need=spots(c,tool.k);
  for(const[a,b]of need){const q=thing(a,b),gr=ground(a,b);
   if(gr==='water'||(q&&q.k!=='stump')||bridgeSite(a+.5,b+.5))return say(gr!=='water'&&!q?'Dieser Platz bleibt für eine Brücke frei.':BIG.includes(tool.k)?'Dafür braucht ihr 2×2 freie Felder.':'Hier ist kein Platz.');
   if(gr==='sand'&&tool.k==='field')return say('Auf Sand wächst nichts.')}
+ if(tool.k==='deko'){if(!dekoDa(dekoWahl)){pick(p,0);return say('Davon habt ihr keinen Vorrat mehr. Nachschub gibt es in der Gärtnerei.',2500)}const s=stats[p];s.spent['d:'+dekoWahl]=(s.spent['d:'+dekoWahl]||0)+1;savePlayer(p);bump(p,'build',1);setTile(x,y,{k:'deko',d:dekoWahl,t:now});if(!dekoDa(dekoWahl))pick(p,0);return bar()}
  for(const r in tool.c)if(have(r)<tool.c[r])return say('Es fehlt: '+Object.entries(tool.c).map(([r,n])=>n+' '+RES[r]).join(' '));
+ const wl=weltY(y);if(tool.ab2&&(!wl||lvl2()<tool.ab2))return say(wl?'Das geht hier ab der Stufe „'+LEVELS2[tool.ab2-1].n+'“.':'Das gibt es nur auf der großen Insel.',2500);
  if(tool.ab&&lvl()<tool.ab)return say('Das geht ab der Stufe „'+LEVELS[tool.ab-1].n+'“.',2500);
- if(['shop','rathaus','boutique','hotel'].includes(tool.k)&&Object.values(tiles).some(t=>t.k===tool.k))return say('Das steht schon auf eurer Insel.');
+ if(EINMAL.includes(tool.k)&&ix().k[wl][tool.k])return say('Das steht schon auf eurer Insel.');
  bump(p,'build',1);pay(p,tool.c);setTile(need[0][0],need[0][1],{k:tool.k,t:now})}
 
 // Bedienung
@@ -362,7 +383,7 @@ async function load(){
  for(const p of [...pending.keys(),...busy])if(p.startsWith('tiles/')){const k=p.slice(6);tiles[k]?n[k]=tiles[k]:delete n[k]}
  else if(p.startsWith('land/')){const k=p.slice(5);oldL[k]?landmap[k]=oldL[k]:delete landmap[k]}
  else if(p.startsWith('rooms/')){const[,h,c]=p.split('/');applyRoom(h,c,c?old[h]?.items[c]:old[h]?.cfg)}
- tiles=n;ready=true;landCheck();$('net').textContent='✅ Insel verbunden';fillLook()}
+ tiles=n;tilesV++;ready=true;landCheck();$('net').textContent='✅ Insel verbunden';fillLook()}
 function connect(){
  note('net','Verbinde …');
  channel=lebenKanal(sb.channel('insel:'+island))
@@ -378,5 +399,5 @@ $('chat').onsubmit=sendeChat;$('s-help').append(keysHelp());setupMenu();
 bar();hud();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=18"></script>
+<script type="module" src="./world.js?v=19"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

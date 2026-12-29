@@ -78,16 +78,16 @@ const BINFO={path:'Steinplatten',fence:'Verbindet sich von selbst',steg:'Holzste
 let lastTool=0;
 function bauMenu(p){const l=lvl();
  return[tab==='land'&&l<2?el('p',{className:'info'},'Wasser und Land formt ihr ab der Stufe ',el('b',{},'Dorf'),'. Steigt im Rathaus auf!'):'',
-  el('div',{className:'lex bauteile'},BGROUP[tab].map(k=>{const t=toolOf(k),da=['shop','rathaus','boutique','hotel'].includes(k)&&Object.values(tiles).some(q=>q.k===k),zu=t.coin&&l<2||t.ab>l,fehlt=t.coin?coins()<t.coin:Object.entries(t.c).some(([r,n])=>have(r)<n),src=window.bauBild?.(k);
+  el('div',{className:'lex bauteile'},...(tab==='garten'?dekoKarten(p):[]),BGROUP[tab].filter(k=>!toolOf(k).ab2||meineWelt()).map(k=>{const t=toolOf(k),wl=meineWelt(),da=EINMAL.includes(k)&&!!ix().k[wl][k],zu=t.coin&&l<2||t.ab>l||t.ab2>lvl2(),fehlt=t.coin?coins()<t.coin:Object.entries(t.c).some(([r,n])=>have(r)<n),src=window.bauBild?.(k);
    return el('button',{className:'karte'+(fehlt?' knapp':''),disabled:da||zu,onclick(){pick(p,TOOLS.indexOf(t));closePanel()}},src?el('img',{src,className:'mb',alt:''}):el('span',{className:'gross2'},t.i),el('b',{},t.n==='Wasser'?'Wasser graben':t.n==='Land'?'Land aufschütten':t.n),el('small',{},BINFO[k]),
-    el('span',{className:'preis'},da?'steht schon':zu?'ab Dorf':costOf(t)))})),
+    el('span',{className:'preis'},da?'steht schon':zu?'ab '+(t.ab2?LEVELS2[t.ab2-1].n:'Dorf'):costOf(t)))})),
   tab==='land'&&undo.length?row('↩️','Letzte Änderung rückgängig','Ihr bekommt die Perlen zurück',el('button',{className:'p1',onclick:()=>undoLand(p)},'Rückgängig')):'',
   el('div',{className:'reihe'},el('button',{onclick(){pick(p,9);closePanel()}},'🧹 Entfernen (X)'),el('span',{className:'info'},'Entfernt auch Bäume, Sträucher und Steine. Vorrat: '+['wood','stone','berry','brett','ziegel'].map(r=>Math.max(0,have(r))+' '+RES[r]).join('  ')))]}
 Object.assign(TITLE,{inv:'🎒 Inventar',bauen:'🔨 Bauen',pause:'🏝️ Pause'});
 const INVTABS=[['alles','Alles'],['vorrat','Vorräte'],['fisch','Fische'],['koeder','Köder'],['moebel','Möbel'],['kleid','Kleidung']],BAUTABS=[['wege','Wege und Zäune'],['garten','Garten'],['deko','Deko'],['haus','Gebäude'],['land','Gelände']];
 
 // Unten steht nur, was gerade gebraucht wird
-function outBar(){const p=+mode,i=p?chars[p].tool:0,t=TOOLS[i],b=(k,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},k,el('small',{},s));
+function outBar(){const p=+mode,i=p?chars[p].tool:0,t=TOOLS[i]?.k==='deko'?{...TOOLS[i],n:PFL[dekoWahl][0]+' ('+dekoDa(dekoWahl)+')'}:TOOLS[i],b=(k,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},k,el('small',{},s));
  if(!i)return[b('🎒 Inventar','Taste I',()=>openPanel('inv')),b('🔨 Bauen','Taste B',()=>openPanel('bauen')),...sozial()];
  lastTool=i;const src=window.bauBild?.(t.k),fehlt=t.coin?coins()<t.coin:Object.entries(t.c).some(([r,n])=>have(r)<n);
  return[el('div',{className:'aktiv'},src?el('img',{src,className:'mb',alt:''}):el('span',{className:'gross2'},t.i),el('div',{},el('b',{},t.n),el('small',{className:fehlt?'rot':''},t.k==='remove'?'Gebautes, Bäume, Sträucher, Steine':t.coin?[t.coin+' ',pearl(),' pro Feld']:Object.entries(t.c).map(([r,n])=>n+' '+RES[r]+' (habt '+Math.max(0,have(r))+')').join('  ')))),

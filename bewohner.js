@@ -52,7 +52,7 @@ const STECK=[
  ['stern','Stella','Sternenwesen',4,'s','m','k','stone','bo','wolki','Nachts winke ich nach oben. Man winkt zurück.',{c:'#ffd84f',b:'#fff3b0',d:'#f2b92e',sn:'keins',o:'keine',s:'keiner',art:'stern',a:['schal','#4a3d8f'],ag:1.15}]];
 const WCODE={w:'wood',s:'stone',o:'berry',m:'veg',f:'fish',b:'bier',r:'brett',z:'ziegel'};
 const WLIEB={wood:'Holz',stone:'schöne Steine',berry:'Obst',veg:'Möhren',fish:'Fisch',bier:'Inselbräu',brett:'Bretter',ziegel:'Ziegel'};
-const RAR=[null,{n:'Gewöhnlich',f:'#8fbf6a',w:58,b:0},{n:'Selten',f:'#4a9be0',w:27,b:1},{n:'Episch',f:'#a266d8',w:11,b:3},{n:'Legendär',f:'#f0a91e',w:4,b:5}];
+const RAR=[null,{n:'Gewöhnlich',f:'#8fbf6a',w:36,b:0},{n:'Selten',f:'#4a9be0',w:28,b:1},{n:'Episch',f:'#a266d8',w:20,b:3},{n:'Legendär',f:'#f0a91e',w:14,b:5}];
 const PERS={
  s:{n:'Schüchtern',v:1.05,treu:.15,ruhe:.6,schlaf:80,
   t:['Oh. Hallo. Ich, äh, wollte gerade nichts Besonderes tun.','Du darfst bleiben. Ich schaue nur kurz auf meine Füße.','Heute habe ich jemandem zugewinkt. Aus der Ferne. Weit entfernt.','Ich mag, dass du leise bist.','Zu viele Leute auf einmal machen mich schwindelig. Du bist genau einer.'],
