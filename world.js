@@ -329,17 +329,17 @@ function makeChar(c){
  const g=new THREE.Group(),L=c.look,skin=L.s,hair=L.c,shirt=c.col,fit=L.o||0,cream='#fff4dd',denim='#4a78b8',
   part=(ps,p=g,at,m0=charMat)=>{const m=mesh(build(ps),m0);if(at)m.position.set(...at);p.add(m);return m};
  // Beine: kurze Stummel mit runden Schuhen
- const leg=x=>part([{g:cyl(.066,.066,.15,16),c:fit===1?skin:fit===2?denim:'#54688c',at:[0,-.045,0]},{g:clay('schuh',[{c:[0,-.128,.045],r:[.083,.062,.1]},{a:[0,-.13,-.012],b:[0,-.105,-.008],r1:.076,r2:.07}],.024,.035),c:'#8a4f2e'},{g:cyl(1,1,1,22),c:'#5e3420',at:[0,-.185,.024],s:[.086,.026,.128]}],g,[x,.2,0]);
- const legL=leg(-.092),legR=leg(.092);
+ const leg=x=>part([{g:cyl(.066,.066,.15,16),c:fit===1?skin:fit===2?denim:'#54688c',at:[0,-.045,0]},{g:clay('schuh',[{c:[0,-.128,.045],r:[.077,.06,.098]},{a:[0,-.13,-.012],b:[0,-.105,-.008],r1:.076,r2:.07}],.024,.035),c:'#8a4f2e'},{g:cyl(1,1,1,22),c:'#5e3420',at:[0,-.185,.024],s:[.079,.026,.125]}],g,[x,.2,0]);
+ const legL=leg(-.08),legR=leg(.08);
  const body=new THREE.Group();body.position.y=.205;g.add(body);
  // Kleidung: glatte Glockenformen mit einem einzigen Zierstreifen
- const D=[1,1,.86],top=(...low)=>lathe([[0,.0],...low,[.166,.25],[.15,.335],[.125,.378],[.075,.402],[0,.405]]);
- if(fit===1)part([{g:top([.215,-.03],[.24,-.02],[.243,.005],[.2,.13]),c:shirt,s:D},{g:lathe([[.236,-.034],[.25,-.02],[.252,.012],[.243,.04],[.228,.045]]),c:tone(shirt,.55),s:D},{g:lathe([[.18,.15],[.198,.158],[.191,.2],[.17,.206]]),c:cream,s:D}],body);
- else part([{g:top([.17,0],[.2,.014],[.205,.05],[.19,.14]),c:shirt,s:D},...(fit===2?[{g:lathe([[0,-.012],[.175,-.012],[.208,.004],[.215,.05],[.203,.15],[.188,.156]]),c:denim,s:D},{g:box(.21,.15,.04,.019),c:denim,at:[0,.215,.147],rot:[-.17,0,0]},...[-1,1].flatMap(s=>[{g:new THREE.CapsuleGeometry(.019,.11,4,10),c:denim,at:[s*.088,.325,.118],rot:[-.42,0,0]},{g:ball(8),c:'#ffd45e',at:[s*.082,.268,.162],s:.018}])]:[{g:lathe([[.18,.1],[.206,.108],[.202,.152],[.18,.16]]),c:cream,s:D}])],body);
+ const D=[1,1,.88],top=(...low)=>lathe([[0,.0],...low,[.158,.255],[.162,.31],[.15,.355],[.12,.388],[.072,.404],[0,.406]]);
+ if(fit===1)part([{g:top([.176,-.03],[.198,-.02],[.2,.005],[.164,.1],[.14,.17]),c:shirt,s:D},{g:lathe([[.194,-.034],[.207,-.02],[.21,.01],[.2,.036],[.186,.042]]),c:tone(shirt,.55),s:D},{g:lathe([[.135,.148],[.156,.154],[.152,.192],[.135,.198]]),c:cream,s:D}],body);
+ else part([{g:top([.13,0],[.154,.012],[.158,.045],[.145,.14]),c:shirt,s:D},...(fit===2?[{g:lathe([[0,-.012],[.138,-.012],[.163,.002],[.168,.045],[.157,.15],[.142,.156]]),c:denim,s:D},{g:box(.18,.14,.04,.019),c:denim,at:[0,.21,.132],rot:[.05,0,0]},...[-1,1].flatMap(s=>[{g:new THREE.CapsuleGeometry(.019,.11,4,10),c:denim,at:[s*.076,.322,.128],rot:[-.2,0,0]},{g:ball(8),c:'#ffd45e',at:[s*.07,.262,.155],s:.017}])]:[{g:lathe([[.14,.075],[.163,.082],[.158,.122],[.138,.129]]),c:cream,s:D}])],body);
  part([{g:cyl(.056,.062,.12,16),c:skin,at:[0,.42,0]},{g:new THREE.TorusGeometry(.076,.024,10,26),c:fit===2?tone(shirt,.8):cream,at:[0,.395,0],rot:[Math.PI/2,0,0]}],body);
  // Arme mit Fäustling-Händen und Daumen
- const arm=s=>part([{g:lathe(fit===1?[[0,.05],[.04,.038],[.055,0],[.066,-.06],[.07,-.085],[.06,-.096],[0,-.085]].reverse():[[0,.05],[.038,.038],[.05,0],[.06,-.1],[.068,-.172],[.058,-.184],[0,-.165]].reverse(),18),c:shirt},{g:clay('hand'+s+(fit===1?1:0),[...(fit===1?[{a:[0,-.06,0],b:[0,-.18,0],r1:.042,r2:.038}]:[]),{c:[0,-.212,0],r:[.036,.055,.048]},{a:[0,-.225,.004],b:[0,-.27,.014],r1:.034,r2:.022},{a:[-s*.012,-.2,.035],b:[-s*.024,-.232,.066],r1:.02,r2:.015,k:.015}],.016,.025),c:skin}],body,[s*.132,.335,0]);
- const armL=arm(-1),armR=arm(1);armL.rotation.z=-.56;armR.rotation.z=.56;
+ const arm=s=>part([{g:lathe(fit===1?[[0,.05],[.04,.038],[.055,0],[.066,-.06],[.07,-.085],[.06,-.096],[0,-.085]].reverse():[[0,.05],[.038,.038],[.05,0],[.06,-.1],[.068,-.172],[.058,-.184],[0,-.165]].reverse(),18),c:shirt},{g:clay('hand'+s+(fit===1?1:0),[...(fit===1?[{a:[0,-.06,0],b:[0,-.18,0],r1:.042,r2:.038}]:[]),{c:[0,-.212,0],r:[.036,.055,.048]},{a:[0,-.225,.004],b:[0,-.27,.014],r1:.034,r2:.022},{a:[-s*.012,-.2,.035],b:[-s*.024,-.232,.066],r1:.02,r2:.015,k:.015}],.016,.025),c:skin}],body,[s*.143,.338,0]);
+ const armL=arm(-1),armR=arm(1);armL.rotation.z=-.4;armR.rotation.z=.4;
  const head=new THREE.Group();head.position.y=.705;body.add(head);head.scale.setScalar(.95);
  // Haut mit weich eingefärbten Wangen
  const F=FACE(L.h!==1&&L.h!==4), // unter Bob und langem Haar liegen die Ohren verdeckt
