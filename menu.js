@@ -55,13 +55,17 @@ function askReset(){if(!ready)return say('Die Insel lädt noch …');
 
 // ---------- Pausenmenü (Esc) ----------
 // ---------- Größe der Oberfläche (jeder PC merkt sich seine eigene) ----------
-const groesse={f:100,l:100,zieht:0},GMIN=80,GMAX=160;try{Object.assign(groesse,JSON.parse(localStorage.getItem('insel-groesse'))||{})}catch(e){}
-function groesseAn(){for(const k of'fl'){groesse[k]=Math.max(GMIN,Math.min(GMAX,+groesse[k]||100));document.documentElement.style.setProperty('--z'+k,groesse[k]/100)}document.documentElement.style.setProperty('--zk',groesse.f/100);document.body.classList.toggle('eng',innerWidth/groesse.l*100<1020)}
-function groesseSetzen(o){Object.assign(groesse,o);groesseAn();try{localStorage.setItem('insel-groesse',JSON.stringify({f:groesse.f,l:groesse.l}))}catch(e){}}
+const groesse={f:100,l:100,b:'auto',r:100,zieht:0},GMIN=80,GMAX=160;try{Object.assign(groesse,JSON.parse(localStorage.getItem('insel-groesse'))||{})}catch(e){}
+// Breitbild: b auto/an/aus, r wie weit die Anzeigen vom Rand zur Mitte rücken (100 = mittlerer Bereich wie auf einem normalen Bildschirm)
+const istBreit=()=>groesse.b==='an'||groesse.b!=='aus'&&innerWidth/innerHeight>2.2;
+function groesseAn(){groesse.r=Math.max(0,Math.min(100,Number.isFinite(+groesse.r)?+groesse.r:100));const w=istBreit();document.body.classList.toggle('breitbild',w);document.documentElement.style.setProperty('--rand',(w?Math.round(Math.max(0,innerWidth-1.9*innerHeight)/2*groesse.r/100):0)+'px');for(const k of'fl'){groesse[k]=Math.max(GMIN,Math.min(GMAX,+groesse[k]||100));document.documentElement.style.setProperty('--z'+k,groesse[k]/100)}document.documentElement.style.setProperty('--zk',groesse.f/100);document.body.classList.toggle('eng',innerWidth/groesse.l*100<1020)}
+function groesseSetzen(o){Object.assign(groesse,o);groesseAn();try{localStorage.setItem('insel-groesse',JSON.stringify({f:groesse.f,l:groesse.l,b:groesse.b,r:groesse.r}))}catch(e){}}
 groesseAn();addEventListener('resize',groesseAn);
 // Beim Ziehen zeigt nur die Zahl den neuen Wert, sonst würde der Regler unter der Maus wegrutschen
 const groesseView=()=>[el('h3',{},'Größe der Oberfläche'),el('div',{className:'regler'},...[['f','Fenster'],['l','Leisten und Knöpfe']].flatMap(([k,n])=>{const z=el('output',{},groesse[k]+' %'),i=el('input',{type:'range',min:GMIN,max:GMAX,step:5,value:groesse[k],ariaLabel:'Größe: '+n,onpointerdown(){groesse.zieht=1},oninput(){z.textContent=i.value+' %'},onchange(){groesse.zieht=0;groesseSetzen({[k]:+i.value})},onpointerup(){groesse.zieht=0;setTimeout(()=>i.blur())},onpointercancel(){groesse.zieht=0}});return[el('span',{},n),i,z]})),
- el('div',{className:'reihe'},el('button',{onclick(){groesseSetzen({f:100,l:100});drawPanel()}},'Normale Größe'))];
+ el('div',{className:'reihe'},el('button',{onclick(){groesseSetzen({f:100,l:100});drawPanel()}},'Normale Größe')),
+ el('h3',{},'Ultrawide-Bildschirm'),el('div',{className:'reihe'},...[['auto','Automatisch'],['an','An'],['aus','Aus']].map(([k,n])=>el('button',{className:groesse.b===k?'p1':'',onclick(){groesseSetzen({b:k});drawPanel()}},n)),el('span',{className:'info'},istBreit()?'Gerade an: breitere Fenster, Anzeigen näher an der Mitte.':'Gerade aus.')),
+ ...(istBreit()?[el('div',{className:'regler'},el('span',{},'Anzeigen'),(()=>{const i=el('input',{type:'range',min:0,max:100,step:5,value:groesse.r,ariaLabel:'Anzeigen vom Rand zur Mitte rücken',onpointerdown(){groesse.zieht=1},oninput(){groesse.r=+i.value;groesseAn();i.nextSibling.textContent=i.value+' %'},onchange(){groesse.zieht=0;groesseSetzen({r:+i.value})},onpointerup(){groesse.zieht=0;setTimeout(()=>i.blur())},onpointercancel(){groesse.zieht=0}});return i})(),el('output',{},groesse.r+' %')),el('p',{className:'info'},'0 % = ganz außen am Rand, 100 % = nah an der Mitte.')]:[])];
 const OPT=()=>OPT.e=OPT.e||$('opt');
 function pauseView(){const pw=el('input',{type:'password',placeholder:'Neues Passwort',autocomplete:'new-password',minLength:8});
  return[el('div',{className:'liste'},el('button',{className:'gross p1',onclick:closePanel},'▶ Weiterspielen'),el('button',{className:'gross',onclick:copyLink},'🔗 Einladungslink kopieren'),

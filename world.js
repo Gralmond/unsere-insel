@@ -2,12 +2,12 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=24';
-import {modell5} from './modelle5.js?v=24';
-import {modell6} from './modelle6.js?v=24';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=24';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=24';
-import {baukasten} from './modelle3.js?v=24';
+import {kleidung} from './kleider.js?v=25';
+import {modell5} from './modelle5.js?v=25';
+import {modell6} from './modelle6.js?v=25';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=25';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=25';
+import {baukasten} from './modelle3.js?v=25';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -930,8 +930,9 @@ function frame(ts){
  if(pl)marker.visible=false;else if(p&&!home){const c=chars[p],s=spots(c,TOOLS[c.tool].k),v=s.length===2&&s[1][0]===s[0][0],b=s.length>1&&!v;marker.visible=!fishing[p]&&!c.swim&&!(c.tool&&aim===false);marker.material.color.set(!c.tool?'#ffffff':c.tool===9?'#ff6a55':fitsHere(TOOLS[c.tool].k,s)?'#a6ff7a':'#ff6a55');marker.scale.set(b?2:1,1,s.length>2||v?2:1);
   const mx=s[0][0]+(b?1:.5),mz=s[0][1]+(s.length>2||v?1:.5);marker.position.set(mx,Math.max(heightAt(mx,mz),WATER)+.05,mz)}
  // Bildgröße richtet sich nach dem Pixelbudget der Stufe
- if(vw!==innerWidth||vh!==innerHeight||frame.l!==level){vw=innerWidth;vh=innerHeight;frame.l=level;const L=GFX[level];
-  renderer.setPixelRatio(Math.min(level>2?2:1.25,devicePixelRatio||1,Math.sqrt(L.px/(vw*vh))));renderer.setSize(vw,vh,false);camera.aspect=vw/vh;camera.updateProjectionMatrix();sky.material.uniforms.uA.value=vw/vh;
+ if(vw!==innerWidth||vh!==innerHeight||frame.l!==level){vw=innerWidth;vh=innerHeight;frame.l=level;const L=GFX[level],br=Math.max(1,vw/vh/(16/9)),sc=sun.shadow.camera; // breite Bilder bekommen mehr Pixel und mehr Schattenfläche
+  sc.right=17*Math.min(1.6,br);sc.left=-sc.right;sc.updateProjectionMatrix();shadowDirty=true;
+  renderer.setPixelRatio(Math.min(level>2?2:1.25,devicePixelRatio||1,Math.sqrt(L.px*Math.min(2,br)/(vw*vh))));renderer.setSize(vw,vh,false);camera.aspect=vw/vh;camera.updateProjectionMatrix();sky.material.uniforms.uA.value=vw/vh;
   for(const im of tufts)im.count=Math.round((im.userData.n||0)*L.gras)}
  if(raw<1500&&ts>4000){slow+=raw;frames++;if(slow>2000){const ms=slow/frames;slow=frames=0;fps(ms);
   if(choice==='auto'&&ms>25&&level>0){level--;let ok=true;try{localStorage.setItem('insel-stufe',level)}catch(e){ok=false}
