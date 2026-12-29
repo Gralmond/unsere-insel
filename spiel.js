@@ -35,10 +35,24 @@ const FISH=[
  ['rochen','Rochen','m',3,50,160,92,'',{art:'rochen',c:'#7a86a0'}],
  ['thunfisch','Thunfisch','m',3,90,260,120,'',{c:'#34557f',b:'#d9e3ea',l:1.2,h:.95,fin:'#f0c23f'}],
  ['laterne','Laternenfisch','m',4,20,70,230,'n',{c:'#4a3f6b',b:'#6d5f95',h:1.25,l:.9,lampe:1}],
- ['hai','Blauhai','m',4,150,380,300,'',{art:'hai',c:'#5d86b8'}]
+ ['hai','Blauhai','m',4,150,380,300,'',{art:'hai',c:'#5d86b8'}],
+ ['seestern','Seestern','b',1,6,28,14,'',{art:'stern',c:'#ff9a4a',pc:'#ffd0a0'}],
+ ['jakob','Jakobsmuschel','b',1,5,15,16,'',{art:'muschel',c:'#f7a98f',pc:'#fff0e4'}],
+ ['wellhorn','Meeresschnecke','b',1,4,14,13,'',{art:'schnecke',c:'#d9a05a',pc:'#fff0d0'}],
+ ['seeigel','Seeigel','b',1,5,14,18,'',{art:'igel',c:'#5a4378'}],
+ ['qualle','Mondqualle','b',2,10,40,34,'n',{art:'qualle',c:'#b9a4ee'}],
+ ['krabbe','Strandkrabbe','b',2,8,24,36,'',{art:'krebs',c:'#e2603f'}],
+ ['garnele','Riesengarnele','b',2,10,30,38,'',{art:'garnele',c:'#f58a6a'}],
+ ['anemone','Seeanemone','b',2,8,30,32,'',{art:'anemone',c:'#f07fa8'}],
+ ['auster','Auster','b',2,8,20,45,'d',{art:'auster',c:'#8d95a0'}],
+ ['hummer','Hummer','b',3,25,60,110,'',{art:'hummer',c:'#c93a34'}],
+ ['oktopus','Oktopus','b',3,30,90,100,'n',{art:'tinte',c:'#d0563f'}],
+ ['perlboot','Perlboot','b',3,12,26,120,'',{art:'boot',c:'#fff3df',pc:'#c9653a'}],
+ ['riesenmuschel','Riesenmuschel','b',4,60,130,280,'',{art:'riesen',c:'#5f8fb8',pc:'#c79bea'}],
+ ['goldstern','Goldener Seestern','b',4,12,30,320,'',{art:'stern',c:'#ffc928',pc:'#fff3b0'}]
 ].map(a=>({id:a[0],n:a[1],w:a[2],r:a[3],min:a[4],max:a[5],p:a[6],t:a[7],d:a[8]}));
 const fishOf=id=>FISH.find(f=>f.id===id);
-const WATER_NAME={r:'Fluss',t:'Teich',m:'Meer'},RARE=['','Häufig','Ungewöhnlich','Selten','Legendär'];
+const WATER_NAME={r:'Fluss',t:'Teich',m:'Meer',b:'Meeresboden'},RARE=['','Häufig','Ungewöhnlich','Selten','Legendär'];
 const BAITS=[
  {id:'brot',n:'Brotkrumen',i:'🍞',d:'Kostenlos und immer dabei',w:[72,25,3,0]},
  {id:'wurm',n:'Wurm',i:'🪱',d:'Mehr ungewöhnliche Fische',w:[45,40,13,2],p:20},
@@ -50,7 +64,6 @@ const RODS=[
  {n:'Profirute',d:'Fische beißen schneller',p:900},
  {n:'Goldrute',d:'Bändigt auch Legenden',p:2800}];
 
-const isNight=()=>{const h=new Date().getHours();return h>=18||h<6};
 const waterAt=(x,y)=>landmap[x+'_'+y]==='w'?'t':!land(x,y)?'m':(x-27)**2/9+(y-10)**2/5<1?'t':'r';
 function pickFish(p,w){
  const b=BAITS.find(q=>q.id===baitOf(p)),night=isNight(),ok=FISH.filter(f=>f.w===w&&(!f.t||(f.t==='n')===night));
@@ -62,7 +75,7 @@ const baitOf=p=>{const b=stats[p].bait;return b&&b!=='brot'&&have('b:'+b)>0?b:'b
 
 // ---------- Einholen: Taste halten, bei „Loslassen!“ loslassen ----------
 const held={};
-const HOLD=['KeyE','Space','Enter','NumpadEnter'];
+const HOLD=['KeyE','Space'];
 function hook(p,f){
  const now=Date.now();f.fish=pickFish(p,waterAt(Math.floor(f.x),Math.floor(f.y)));f.reel={pr:.25,te:0,pull:false,next:now+1100};
  const b=baitOf(p);if(b!=='brot')pay(p,{['b:'+b]:1});
@@ -109,6 +122,18 @@ function fishSvg({d}){
  if(d.art==='pferd')return wrap(`<path d="M52 20c-6 16 18 20 12 36-3 9-15 9-15 1 0-5 6-6 8-2" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round"/><path d="M56 16L34 22" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="57" cy="16" r="11" fill="${c}"/><path d="M58 4l3-3 3 5 5-1-1 7zM68 36l11-5-1 14z" fill="#ffd98a"/>${eye(53,14,3.6)}`);
  if(d.art==='rochen')return wrap(`<path d="M74 40q26 4 40 20" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 6C74 14 98 30 84 44 72 56 34 72 44 48 20 50 8 44 14 34 24 28 38 24 50 6z" fill="${c}"/><ellipse cx="52" cy="34" rx="14" ry="9" fill="#fff" opacity=".18"/>${eye(28,33,3.4)}${eye(36,44,3.4)}`);
  if(d.art==='hai')return wrap(`<path d="M88 38l22-22-4 22 6 14z" fill="${c}"/><path d="M48 20l12-18 10 20z" fill="${c}"/><path d="M4 40C24 14 70 14 96 38 70 60 26 58 4 40z" fill="${c}"/><path d="M4 41c22 6 60 8 88 0-24 18-66 18-88 0z" fill="#eef4f8"/><path d="M50 50l-6 18 18-14z" fill="${c}"/><path d="M36 32v12M41 32v12M46 32v12" stroke="#3f6694" stroke-width="2"/><path d="M14 45q8 5 16 1" stroke="${ink}" stroke-width="2" fill="none"/>${eye(22,34,3.4)}`);
+
+ if(d.art==='stern'){const p=[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?15:32;return(60+Math.cos(a)*q)+' '+(39+Math.sin(a)*q)}).join('L');return wrap(`<path d="M${p}z" fill="${c}" stroke="${c}" stroke-width="9" stroke-linejoin="round"/>${[0,1,2,3,4].flatMap(i=>[10,20,28].map((q,n)=>{const a=i*1.2566-1.5708;return`<circle cx="${60+Math.cos(a)*q}" cy="${39+Math.sin(a)*q}" r="${3.2-n*.6}" fill="${d.pc}"/>`})).join('')}${eye(54,38,3)}${eye(66,38,3)}`)}
+ if(d.art==='muschel')return wrap(`<path d="M52 62h16l5 8H47z" fill="${c}"/><path d="M60 66C30 60 18 36 28 20c5-9 12-6 14-9 5-6 12-3 18-6 6 3 13 0 18 6 2 3 9 0 14 9 10 16-2 40-32 46z" fill="${c}"/><g stroke="${d.pc}" stroke-width="3.4" stroke-linecap="round"><path d="M60 62V14M55 61L41 18M65 61L79 18M51 59L30 30M69 59L90 30"/></g>`);
+ if(d.art==='schnecke')return wrap(`<path d="M20 60c18 10 60 10 82 0-8-8-14-10-24-12H40c-10 2-16 6-20 12z" fill="#f3b7a0"/><path d="M34 54C30 30 50 12 92 10 86 34 84 56 60 60 46 62 36 60 34 54z" fill="${c}"/><g stroke="${d.pc}" stroke-width="4" fill="none" stroke-linecap="round"><path d="M44 30c10 4 18 14 20 26M58 20c8 6 14 14 18 26M74 13c4 5 8 10 10 18"/></g><path d="M26 56l-6-12M34 56l-4-12" stroke="#f3b7a0" stroke-width="4" stroke-linecap="round"/>${eye(20,42,3)}${eye(30,42,3)}`);
+ if(d.art==='igel')return wrap(`${[...Array(26)].map((_,i)=>{const a=i/26*6.283;return`<path d="M60 40L${60+Math.cos(a)*(i%2?36:30)} ${40+Math.sin(a)*(i%2?34:29)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`}).join('')}<circle cx="60" cy="40" r="20" fill="${c}"/><ellipse cx="56" cy="32" rx="9" ry="5" fill="#fff" opacity=".2"/>${eye(53,42,4)}${eye(67,42,4)}`);
+ if(d.art==='qualle')return wrap(`<g stroke="${c}" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M42 40c-4 10 4 16-2 30M53 42c-3 10 4 16 0 30M66 42c4 10-3 16 1 30M78 40c4 10-4 16 2 30"/></g><path d="M28 42C28 16 44 5 60 5s32 11 32 37c-8 6-12-1-16 3-5 4-10-2-16 2-6-4-11 2-16-2-4-4-8 3-16-3z" fill="${c}"/><ellipse cx="50" cy="18" rx="10" ry="6" fill="#fff" opacity=".4"/>${eye(52,32,4)}${eye(68,32,4)}`);
+ if(d.art==='garnele')return wrap(`<g stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M30 28C18 16 10 14 4 6M32 26C26 12 20 8 18 2"/><path d="M48 52l-6 14M58 54l-3 14M68 52l2 14"/></g><path d="M26 32c12-14 44-18 62-2 12 11 10 26 0 34l-8-6c4-8 2-14-6-16-14-4-36 8-48-10z" fill="${c}"/><g stroke="#fff" opacity=".45" stroke-width="3" fill="none"><path d="M50 21c4 8 4 16 0 25M64 21c4 8 3 14 0 22M78 25c0 8-2 14-6 18"/></g><path d="M88 60l12 12-22-2z" fill="${c}"/>${eye(36,31,3.6)}`);
+ if(d.art==='anemone')return wrap(`<g stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none">${[...Array(9)].map((_,i)=>{const x=28+i*8;return`<path d="M${44+i*4} 46Q${x} 34 ${x+(i%2?4:-4)} ${14+Math.abs(i-4)*3}"/>`}).join('')}</g><path d="M40 42h40l6 30H34z" fill="#d85f8b"/><ellipse cx="60" cy="43" rx="22" ry="7" fill="#ffc7da"/>${eye(53,58,3.6)}${eye(67,58,3.6)}`);
+ if(d.art==='auster')return wrap(`<path d="M18 46C22 22 50 8 78 14s28 28 20 42-34 18-54 14-28-10-26-24z" fill="${c}"/><path d="M28 46c4-16 26-26 46-22s20 20 14 28-26 12-40 10-22-6-20-16z" fill="#f1eef4"/><circle cx="64" cy="44" r="9" fill="#fffdf6" stroke="#dcd2e4" stroke-width="2"/><circle cx="61" cy="41" r="3" fill="#fff"/>`);
+ if(d.art==='hummer')return wrap(`<g stroke="${c}" stroke-width="4" stroke-linecap="round" fill="none"><path d="M46 46l-8 14M54 48l-4 14M64 48l4 14M38 30L24 22M38 42L24 52"/></g><path d="M22 28C6 30 2 14 12 6l4 9 8-7c8 8 6 18-2 20zM22 48C6 46 2 62 12 70l4-9 8 7c8-8 6-18-2-20z" fill="${c}"/><rect x="34" y="24" width="38" height="26" rx="13" fill="${c}"/><path d="M68 27h10v20H68zM80 29h9v16h-9z" fill="${c}"/><path d="M90 37l18-14v28z" fill="${c}"/><path d="M40 28C46 14 60 10 72 6M42 28C52 20 64 18 78 18" stroke="${c}" stroke-width="2" fill="none"/>${eye(42,31,3.4)}${eye(42,43,3.4)}`);
+ if(d.art==='boot')return wrap(`<g stroke="#f0b9a0" stroke-width="5" stroke-linecap="round" fill="none"><path d="M36 46c-12 2-14 12-24 12M36 52c-8 6-8 12-18 16M40 57c-4 6-4 10-10 15"/></g><path d="M34 54C30 22 54 6 78 10s32 32 14 48-50 16-58-4z" fill="${c}"/><g stroke="${d.pc}" stroke-width="7" fill="none" stroke-linecap="round"><path d="M54 18c6 6 8 12 7 20M68 12c5 6 6 14 3 22M84 14c1 8-1 14-7 20M94 26c-3 6-7 10-14 12"/></g><path d="M34 54c-3-14 2-22 10-26 6 8 8 22 2 36-6 0-10-4-12-10z" fill="#f7cdb8"/>${eye(42,46,4.4)}`);
+ if(d.art==='riesen')return wrap(`<path d="M10 42c4 22 28 30 50 30s46-8 50-30l-12 6-12-8-13 8-13-8-13 8-13-8-12 8z" fill="${c}"/><path d="M12 34C16 14 36 4 60 4s44 10 48 30l-11-6-12 8-12-8-13 8-13-8-12 8-12-8z" fill="${c}"/><path d="M14 36l11-6 12 8 12-8 11 8 13-8 12 8 12-8 9 6-10 8-12-6-13 8-11-8-12 8-12-8-12 6z" fill="${d.pc}"/><circle cx="60" cy="42" r="8" fill="#fffdf6" stroke="#e2d6ea" stroke-width="2"/>`);
  const l=(d.l||1)*35,h=(d.h||1)*21,cx=54,cy=39,x0=cx-l,x1=cx+l*.9,fin=d.fin||c,f=d.f||1,
   body=`M${x0} ${cy}C${x0+l*.35} ${cy-h*1.15} ${cx+l*.35} ${cy-h*1.1} ${x1} ${cy-3}V${cy+3}C${cx+l*.35} ${cy+h*1.1} ${x0+l*.35} ${cy+h*1.15} ${x0} ${cy}z`,id='k'+Math.random().toString(36).slice(2);
  let p='';const pc=d.pc;
@@ -138,7 +163,7 @@ let drawn='';
 function drawPanel(){
  if(!panel)return;const top=$('panelB').scrollTop,p=+mode;
  $('panelT').textContent=TITLE[panel];$('panelM').replaceChildren(money(coins()));
- const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer']],kat:[...Object.entries(SETS),['extra','Extras']],inv:INVTABS,bauen:BAUTABS,rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete']],mode:CTABS,gard:[['stil','Aussehen'],...CTABS]}[panel]||[];
+ const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer'],['b','Meeresboden']],kat:[...Object.entries(SETS),['extra','Extras']],inv:INVTABS,bauen:BAUTABS,rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete']],mode:CTABS,gard:[['stil','Aussehen'],...CTABS]}[panel]||[];
  $('panelN').replaceChildren(...tabs.map(([k,n])=>el('button',{className:k===tab?'p1':'',onclick(){tab=k;drawPanel();$('panelB').scrollTop=0}},n)));
  $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView}[tab]||sellView,home:homeView,kat:katView,craft:craftView,rat:ratView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:lexView,job:jobView,fab:fabView,tier:tierView,bag:bagView,day:dayView}[panel](p));
  $('panelB').scrollTop=top;drawn=snap()}
@@ -152,7 +177,7 @@ const GOODS=[['wood','Holz',2],['stone','Stein',3],['berry','Obst',4],['veg','M�
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dice=(s,n)=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return(h>>>0)%n};
 // jeden Tag sind eine Ware und eine Fischart besonders gefragt (doppelter Preis)
-const hot=()=>[GOODS[dice(today()+'ware',4)][0],'f:'+FISH.filter(f=>f.r<3)[dice(today()+'fisch',FISH.filter(f=>f.r<3).length)].id];
+const hot=()=>[GOODS[dice(today()+'ware',4)][0],'f:'+FISH.filter(f=>f.r<3&&f.w!=='b')[dice(today()+'fisch',FISH.filter(f=>f.r<3&&f.w!=='b').length)].id];
 function sell(p,key,n,price){n=Math.min(n,have(key));if(n<=0)return;const s=stats[p],g=n*price;
  s.spent[key]=(s.spent[key]||0)+n;s.got.coin=(s.got.coin||0)+g;s.got.sold=(s.got.sold||0)+g;bump(p,'sell',g);savePlayer(p);say('Verkauft: +'+g+' Perlen',1500);drawPanel()}
 function buy(p,price,fn){if(coins()<price)return say('Dafür habt ihr noch nicht genug Perlen.');
@@ -172,6 +197,7 @@ function buyView(p){
  for(const b of BAITS.slice(1))out.push(row(b.i,b.n,b.d+' · Vorrat: '+Math.max(0,have('b:'+b.id)),BAITS.indexOf(b)>l?abLaden(BAITS.indexOf(b)):el('button',{className:'p1',onclick:()=>buy(p,b.p,s=>{s.got['b:'+b.id]=(s.got['b:'+b.id]||0)+5;if(!s.bait||s.bait==='brot')s.bait=b.id;say(b.n+' × 5 gekauft',1500)})},b.p+' ',pearl())));
  out.push(el('h3',{},'Deine Angelrute'));
  RODS.forEach((r,i)=>{if(i)out.push(row('🎣',r.n,r.d,i<=rod?el('span',{className:'ok'},'✓ gekauft'):i>l?abLaden(i):i===rod+1?el('button',{className:'p1',onclick:()=>buy(p,r.p,s=>{s.rod=i;say(r.n+' gekauft!',2000)})},r.p+' ',pearl()):el('span',{className:'zu'},'erst '+RODS[i-1].n)))});
+ out.push(el('h3',{},'Zum Tauchen'),row('🤿','Taucheranzug','Nur für dich: im Meer untertauchen und Meerestiere finden',hatAnzug(p)?el('span',{className:'ok'},'✓ gekauft'):ANZUG.ab>l?abLaden(ANZUG.ab):el('button',{className:'p1',onclick:()=>buy(p,ANZUG.p,s=>{s.got.anzug=1;say('Taucheranzug gekauft! Spring mit F ins Meer und tauche mit E.',4000)})},ANZUG.p+' ',pearl())));
  out.push(el('h3',{},'Baumaterial (je 10 Stück)'));
  for(const[k,n,c,a]of[['wood','Holz',50,1],['stone','Stein',70,2],['berry','Obst',90,3]])out.push(row(RES[k],n,'Vorrat: '+Math.max(0,have(k)),a>l?abLaden(a):el('button',{className:'p1',onclick:()=>buy(p,c,s=>{s.got['x'+k]=(s.got['x'+k]||0)+10;say('+10 '+n,1500)})},c+' ',pearl())));
  return out}

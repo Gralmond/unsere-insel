@@ -11,8 +11,8 @@ const NAMES={
  kuschel:['Kuschelbett','Kuschelsofa','Kuschelstuhl','Kuscheltisch','Kuschelregal','Kuschellampe','Kuschelteppich','Teddybär','Herzbild']};
 const ITEMS=Object.keys(SETS).flatMap(s=>Object.keys(SHAPES).map((f,i)=>{const[w,d,e,p,c,sit]=SHAPES[f];
  return{id:s+'_'+f,n:NAMES[s][i],set:s,form:f,w,d,e,sit,p:s==='wald'?0:p,c:s==='wald'?c:null,pts:Math.round(p/10)}}));
-for(const[id,n,w,d,p,c]of[['werkbank','Werkbank',2,1,0,{wood:10}],['herd','Herd',1,1,450],['kuehl','Kühlschrank',1,1,420],['wanne','Badewanne',2,1,500],['tv','Fernseher',1,1,600],['aquarium','Aquarium',2,1,900],['kamin','Kamin',2,1,0,{stone:40}],['pflanze','Topfpflanze',1,1,60,{wood:3,berry:4}]])
- ITEMS.push({id,n,set:'extra',form:id,w,d,e:'',p,c:c||null,pts:Math.round((p||200)/10)});
+for(const[id,n,w,d,p,c]of[['werkbank','Werkbank',2,1,0,{wood:10}],['herd','Herd',1,1,450],['kuehl','Kühlschrank',1,1,420],['wanne','Badewanne',2,1,500],['tv','Fernseher',1,1,600],['aquarium','Aquarium',2,1,900],['kamin','Kamin',2,1,0,{stone:40}],['pflanze','Topfpflanze',1,1,60,{wood:3,berry:4}],['strand_doppelbett','Strand-Doppelbett',2,2,620],['wald_doppelbett','Wald-Doppelbett',2,2,0,{wood:45,berry:10}],['retro_doppelbett','Retro-Doppelbett',2,2,620],['kuschel_doppelbett','Kuschel-Doppelbett',2,2,620]])
+ ITEMS.push({id,n,set:'extra',form:id.split('_').pop(),...(/bett$/.test(id)?{sit:.42}:{}),w,d,e:'',p,c:c||null,pts:Math.round((p||200)/10)});
 const itemOf=id=>(itemOf.m=itemOf.m||new Map([...ITEMS,...XITEMS].map(i=>[i.id,i]))).get(id);
 const START={werkbank:1,wald_bett:1,wald_stuhl:1,wald_tisch:1,pflanze:1}; // Willkommensgeschenk
 const stock=id=>Math.max(0,have('m:'+id)+(START[id]||0));
@@ -59,6 +59,8 @@ function actIn(p){const c=chars[p];if(deco)return;if(c.sit)return standUp(c);
  if(!k){const S=sizeOf(c.room);if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)leaveHouse(p);return}
  const v=roomOf(c.room).items[k],it=itemOf(v.i);acts[p]++;
  if(it.id==='werkbank')return openPanel('craft');if(it.open)return openPanel(...it.open);if(it.f)return it.id==='kiste'?abholen():say(dingHint(c.room,k)||it.n,1500);
+ if(/bett$/.test(it.form)){const[x,y]=k.split('_').map(Number),[w,d]=dims(it,v.r),q=v.r*Math.PI/2,sx=Math.sin(q),sy=Math.cos(q),mx=x+w/2,my=y+d/2;c.back=[c.x,c.y];
+  const lx=sy,ly=-sx,e=it.w>1?((c.x/T-mx)*lx+(c.y/T-my)*ly>0?.46:-.46):0;c.x=(mx+lx*e+sx*.62)*T;c.y=(my+ly*e+sy*.62)*T;c.sit=1.66;c.dx=sx;c.dy=sy;ruf(p,'💤',4,1);return}
  if(it.sit){const[x,y]=k.split('_').map(Number),[w,d]=dims(it,v.r),q=v.r*Math.PI/2;c.back=[c.x,c.y];
   // auf breiten Möbeln die nähere Seite wählen
   let sx=x+w/2,sy=y+d/2;if(it.form==='sofa'){if(w>1)sx=x+(c.x/T<sx?.5:1.5);else sy=y+(c.y/T<sy?.5:1.5)}
@@ -91,8 +93,8 @@ const stars=n=>{const k=n?Math.min(5,1+Math.floor(n/110)):0;return'★'.repeat(k
 
 // ---------- Leiste im Haus ----------
 const thumb=id=>{const u=window.moebelBild?.(id);return u?el('img',{src:u,className:'mb',alt:''}):'🪑'};
-function roomBar(){if(inFab())return fabBar();if(festRoom(myRoom()))return[knopf('🎒 Inventar','Taste I',()=>openPanel('inv')),knopf('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];const b=(t,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},t,el('small',{},s));
- if(!deco)return[b('🛋️ Einrichten','Taste B',()=>setDeco(true)),b('🏠 Haus','Taste H',()=>openPanel('home')),b('🎒 Inventar','Taste I',()=>openPanel('inv')),b('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];
+function roomBar(){if(inFab())return fabBar();if(festRoom(myRoom()))return[knopf('🎒 Inventar','Taste I',()=>openPanel('inv')),...sozial(),knopf('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];const b=(t,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},t,el('small',{},s));
+ if(!deco)return[b('🛋️ Einrichten','Taste B',()=>setDeco(true)),b('🏠 Haus','Taste H',()=>openPanel('home')),b('🎒 Inventar','Taste I',()=>openPanel('inv')),...sozial(),b('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];
  const own=ITEMS.filter(i=>stock(i.id)>0);
  return[b('✅ Fertig','Esc',()=>setDeco(false)),b('🔄 Drehen','Taste R',turn),...(deco.id?[b('📦 Einpacken','Taste X',()=>hold(deco.id))]:[]),
   ...own.map(i=>el('button',{className:'mbt'+(deco.id===i.id?' p1':''),title:i.n,onclick(e){e.currentTarget.blur();hold(i.id)}},thumb(i.id),el('small',{},i.n+(stock(i.id)>1?' ×'+stock(i.id):'')))),
@@ -128,7 +130,7 @@ const furnView=p=>[shopKopf(),el('p',{className:'info'},'Heute im Angebot, morge
 function hint(){let t='';const p=+mode;
  if(p&&!panel&&!deco&&!fishing[p]){const c=chars[p];
   if(c.room){const S=sizeOf(c.room),o=occ(c.room,'');if(c.sit)t='E: aufstehen';else{let k;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;const it=k&&itemOf(roomOf(c.room).items[k].i);
-    if(it)t=it.id==='werkbank'?'E: Werkbank benutzen':it.h||it.f?dingHint(c.room,k):it.sit?'E: hinsetzen':'';else if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)t='E: hinausgehen'}}
-  else if(!c.tool&&tierNah(c))t='E: mit '+TIERE[tierNah(c)].n+' reden';else if(!c.tool){const q=target(c);let o=thing(q.x,q.y),k=q.x+'_'+q.y;if(o?.k==='part'){k=o.x+'_'+o.y;o=tiles[k]}
-   if(o?.k==='shop')t='E: '+SHOPS[shopLvl()-1].n+' betreten';if(o?.k==='rathaus')t='E: Rathaus betreten';if(o?.k==='fabrik')t='E: Fabrik betreten';if(o?.k==='boutique')t='E: Kleiderladen';if(o?.k==='house')t='E: eintreten · '+ownerText(o.o)}}
+    if(it)t=it.id==='werkbank'?'E: Werkbank benutzen':it.h||it.f?dingHint(c.room,k):it.sit?/bett$/.test(it.form)?'E: hinlegen':'E: hinsetzen':'';else if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)t='E: hinausgehen'}}
+  else if(c.swim)t=wasserHint(p);else if(!c.tool&&tierNah(c))t='E: mit '+TIERE[tierNah(c)].n+' reden';else if(!c.tool){const q=target(c);let o=thing(q.x,q.y),k=q.x+'_'+q.y;if(o?.k==='part'){k=o.x+'_'+o.y;o=tiles[k]}
+   if(o?.k==='shop')t='E: '+SHOPS[shopLvl()-1].n+' betreten';if(o?.k==='rathaus')t='E: Rathaus betreten';if(o?.k==='fabrik')t='E: Fabrik betreten';if(o?.k==='boutique')t='E: Kleiderladen';if(o?.k==='house')t='E: eintreten · '+ownerText(o.o);if(!t&&(!o||o.k==='stump')&&amWasser(c))t='E: angeln · F: schwimmen'}}
  const e=$('hint');if(e.textContent!==t){e.textContent=t;e.style.display=t?'block':'none'}}

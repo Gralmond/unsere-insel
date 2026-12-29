@@ -2,7 +2,7 @@
 const kindOf=h=>tiles[h]?.k;
 
 // ---------- Fest möblierte Räume ----------
-const SHOPS=[{n:'Kiosk',ab:0,w:6,d:5,m:3,f:'3 Möbel pro Tag, Würmer, Bambusrute und Holz'},{n:'Dorfladen',ab:500,w:8,d:7,m:5,f:'5 Möbel pro Tag, Garnelen, Profirute und Stein'},
+const SHOPS=[{n:'Kiosk',ab:0,w:6,d:5,m:3,f:'3 Möbel pro Tag, Würmer, Bambusrute und Holz'},{n:'Dorfladen',ab:500,w:8,d:7,m:5,f:'5 Möbel pro Tag, Taucheranzug, Garnelen, Profirute und Stein'},
  {n:'Supermarkt',ab:2200,w:10,d:8,m:8,f:'8 Möbel pro Tag, Glitzerköder, Goldrute und Obst'},{n:'Kaufhaus',ab:6500,w:14,d:9,m:12,f:'12 Möbel pro Tag und ein Tagesangebot mit 30 % Rabatt'}];
 const shopLvl=()=>SHOPS.filter(s=>sum('got','shop')>=s.ab).length;
 const setz=l=>Object.fromEntries(l.map(([i,x,y,r=0])=>[x+'_'+y+(itemOf(i).e||''),{i,r}]));
@@ -101,7 +101,7 @@ function setRm(on){deco.rm=on;deco.id=null;deco.down=false;bar()}
 // ---------- Leisten und Übersicht ----------
 const knopf=(t,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},t,el('small',{},s));
 const FABTEILE=()=>XITEMS.filter(i=>i.f);
-function fabBar(){if(!deco)return[knopf('🔨 Bauen','Taste B',()=>setDeco(true)),knopf('🏭 Übersicht','Taste H',()=>openPanel('fab')),knopf('📦 Abholen','alle Kisten',abholen),knopf('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];
+function fabBar(){if(!deco)return[knopf('🔨 Bauen','Taste B',()=>setDeco(true)),knopf('🏭 Übersicht','Taste H',()=>openPanel('fab')),knopf('📦 Abholen','alle Kisten',abholen),...sozial(),knopf('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];
  return[knopf('✅ Fertig','Esc',()=>setDeco(false)),knopf('🔄 Drehen','Taste R',turn),knopf('🧹 Abbauen','Taste X',()=>setRm(!deco.rm),deco.rm),
   ...FABTEILE().map(i=>{const n=stock(i.id);return el('button',{className:'mbt'+(deco.id===i.id?' p1':''),title:i.n+teilText(i),onclick(e){e.currentTarget.blur();deco.rm=false;hold(i.id)}},thumb(i.id),el('small',{},i.n),el('small',{className:n||coins()>=i.p?'':'rot'},n?'×'+n+' da':[i.p+' ',pearl()]))})]}
 const mengen=o=>Object.entries(o).map(([g,n])=>n+' '+RES[g]).join(' + ');

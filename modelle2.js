@@ -2,6 +2,15 @@
 const P=Math.PI,HOLZ='#c98f4c',DUNKEL='#a9713f',STAHL='#8795a3',GELB='#ffc93d';
 export function modell2(id,{THREE,box,cyl,ball}){
  const p=[],g=[],add=(geo,c,at,rot,s)=>p.push({g:geo,c,at,...(rot?{rot}:{}),...(s?{s}:{})}),cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,14),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n),ring=(r,t,a)=>new THREE.TorusGeometry(r,t,8,24,a);
+
+ if(id.endsWith('_doppelbett')){const s=id.split('_')[0],[a,b,c,d]={strand:['#f7f3ea','#57c4cf','#f8e3b4','#ff8f73'],wald:['#a9713f','#74c05a','#f5e6c3','#e8574a'],retro:['#8a5230','#f08a2e','#fff0d2','#2fa39a'],kuschel:['#e6bd92','#f5a3b8','#fff6ea','#a795e0']}[s];
+  add(box(1.92,.2,1.9,.07),a,[0,.22,0]);for(const x of[-.84,.84])for(const z of[-.82,.82])add(cyl(.065,.06,.16,12),a,[x,.08,z]);add(box(1.84,.2,1.8,.09),'#ffffff',[0,.38,.02]);add(box(1.9,.17,1.22,.075),b,[0,.44,.31]);add(box(1.91,.09,.25,.04),c,[0,.5,-.24]);
+  for(const x of[-.46,.46])add(box(.74,.16,.38,.075),x<0?c:'#fff',[x,.52,-.64]);
+  if(s==='wald')for(const x of[-.8,-.57,-.34,-.115,.115,.34,.57,.8])add(cap(.115,.6-Math.abs(x)*.22),a,[x,.55-Math.abs(x)*.08,-.92],null,[1,1,.7]);
+  else if(s==='retro'){add(box(1.96,.7,.12,.055),a,[0,.56,-.92]);for(const x of[-.66,-.33,0,.33,.66])add(cyl(.12,.12,.04,20),x?b:d,[x,.74,-.85],[P/2,0,0])}
+  else if(s==='strand'){add(box(1.94,.4,.12,.055),a,[0,.46,-.92]);for(let i=-4;i<=4;i++)add(cap(.13,.5),i%2?'#ffd2c4':'#ffe9df',[Math.sin(i*.33)*.62,.6+Math.cos(i*.33)*.32,-.92],[0,0,-i*.33],[1,1,.55])}
+  else{add(box(1.96,.72,.14,.065),b,[0,.53,-.92]);for(const x of[-.3,.3]){for(const q of[-1,1])add(ball(12),'#fff',[x+q*.07,.86,-.84],null,[.09,.09,.04]);add(cone(.145,.2,4),'#fff',[x,.755,-.84],[P,P/4*0,0],[1,1,.28])}}
+  add(box(.34,.3,.13,.06),d,[0,.62,-.42],[-.35,0,.1]);return{p,g}}
  const obst=(x,y,z,c,s=.09)=>add(ball(9),c,[x,y,z],null,s);
  const pfeil=z=>{for(const s of[-1,1])add(box(.3,.05,.11,.02),GELB,[s*.095,.1,z],[0,s*.75,0])}; // zeigt die Ausgabe
  const sockel=c=>{add(box(1.92,.16,1.92,.06),c,[0,.08,0]);pfeil(.8)};
