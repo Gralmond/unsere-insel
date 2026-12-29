@@ -62,9 +62,10 @@ const GSUB={dig:'Grabt Teiche, Buchten und Flüsse',fill:'Macht Wasser zu Land',
 // ---------- Kleidung: gehört euch beiden, jeder kann alles tragen ----------
 const CLOTHES=[
  ['t','stroh','Strohhut',120],['t','muetze','Bommelmütze',100],['t','kappe','Kappe',90],['t','fischer','Anglerhut',140],['t','blume','Haarblume',60],['t','schleife','Schleife',60],['t','hase','Hasenohren',220,3],['t','krone','Krone',2500,4],
+ ['t','holzm','Holzfällermütze',1,1,'holz'],['t','helm','Steinmetzhelm',1,1,'stein'],['t','blatt','Gärtnermütze',1,1,'garten'],['t','braum','Braumeisterkappe',1,1,'brau'],
  ['g','rund','Runde Brille',80],['g','sonne','Sonnenbrille',110],['g','rosa','Rosa Brille',140],
  ['b','ruck','Rucksack',160],['b','korb','Obstkorb',200],['b','panzer','Schildkrötenpanzer',350,3],['b','fluegel','Feenflügel',900,4],
- ['o',0,'Pulli',0],['o',1,'Kleid',0],['o',2,'Latzhose',0],['o',3,'Ringelshirt',120],['o',4,'Regenmantel',240]].map(a=>({s:a[0],id:a[1],n:a[2],p:a[3],l:a[4]||1}));
+ ['o',0,'Pulli',0],['o',1,'Kleid',0],['o',2,'Latzhose',0],['o',3,'Ringelshirt',120],['o',4,'Regenmantel',240]].map(a=>({s:a[0],id:a[1],n:a[2],p:a[3],l:a[4]||1,job:a[5]}));
 const SLOT={t:'Kopf',g:'Brille',b:'Rücken',o:'Kleidung'};
 const cloth=(s,id)=>CLOTHES.find(c=>c.s===s&&c.id===id);
 const ownsC=c=>!c.p||sum('got','k:'+c.s+c.id)>0;
@@ -78,7 +79,7 @@ function clothView(p){const shop=panel==='mode',l=chars[p].look,q=3-p;
   right=[el('h3',{},'Frisur'),el('div',{className:'reihe'},['Kurz','Bob','Zöpfe','Dutt','Lang'].map((n,i)=>el('button',{className:l.h===i?'p1':'',onclick:()=>wear({h:i})},n))),
    el('h3',{},'Farben'),el('div',{className:'reihe farben'},el('label',{},'Kleidung ',colIn(chars[p].col,v=>wear({},v))),el('label',{},'Haare ',colIn(l.c,v=>wear({c:v}))),el('label',{},'Haut ',colIn(l.s,v=>wear({s:v})))),
    el('h3',{},'Partnerlook'),el('button',{onclick(){const o=chars[q].look;wear({o:o.o||0,t:o.t,g:o.g,b:o.b},chars[q].col);say('Partnerlook!',1500)}},'💞 Anziehen wie '+chars[q].name)]}
- else{const list=CLOTHES.filter(c=>c.s===tab&&(shop||ownsC(c)));
+ else{const list=CLOTHES.filter(c=>c.s===tab&&(shop&&!c.job||ownsC(c)));
   right=[tab!=='o'&&l[tab]?el('button',{onclick:()=>wear({[tab]:null})},'Ablegen'):'',!list.length?el('p',{className:'info'},'Noch nichts im Schrank. Im Kleiderladen gibt es Neues!'):'',
    el('div',{className:'lex kleider'},list.map(c=>{const on=tab==='o'?(l.o||0)===c.id:l[tab]===c.id,own=ownsC(c),src=window.figurBild?.(cleanLook({...l,[tab]:c.id}),chars[p].col,tab);
     return el('div',{className:'karte'+(on?' r4':own?' r2':'')},src?el('img',{src,className:'mb',alt:''}):'',el('b',{},c.n),on?el('span',{className:'ok'},'✓ an'):own?el('button',{className:'p1',onclick:()=>wear({[tab]:c.id})},'Anziehen'):lvl()<c.l?el('span',{className:'zu'},'ab '+LEVELS[c.l-1].n):el('button',{className:'p1',onclick:()=>buy(p,c.p,s=>{s.got['k:'+c.s+c.id]=1;wear({[tab]:c.id})})},c.p+' ',pearl()))}))]}

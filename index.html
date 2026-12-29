@@ -61,7 +61,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div class="box" id="goal"></div>
 <div class="box" id="msg"></div>
 <div class="box" id="bar"></div>
-<div id="menu"><button id="dayB">📋 Aufgaben</button><button id="lexB" title="Lexikon (L)">📖</button><button id="gardB" title="Garderobe (G)">👕</button><button id="pauseB" title="Menü (Esc)">☰</button></div>
+<div id="menu"><button id="dayB">📋 Aufgaben</button><button id="lexB" title="Lexikon (L)">📖</button><button id="jobB" title="Beruf (P)">💼</button><button id="gardB" title="Garderobe (G)">👕</button><button id="pauseB" title="Menü (Esc)">☰</button></div>
 <div class="box" id="reel"><b id="reelT"></b><div class="b"><span id="reelP"></span></div><small>Schnurspannung</small><div class="b s"><span id="reelS"></span></div></div>
 <div class="box" id="catch"></div>
 <div class="box" id="hint"></div>
@@ -94,12 +94,13 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="net">Verbinde …</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./spiel.js?v=13"></script>
-<script src="./haus.js?v=13"></script>
-<script src="./insel.js?v=13"></script>
-<script src="./werk.js?v=13"></script>
-<script src="./menu.js?v=13"></script>
-<script src="./tiere.js?v=13"></script>
+<script src="./spiel.js?v=14"></script>
+<script src="./haus.js?v=14"></script>
+<script src="./insel.js?v=14"></script>
+<script src="./werk.js?v=14"></script>
+<script src="./beruf.js?v=14"></script>
+<script src="./menu.js?v=14"></script>
+<script src="./tiere.js?v=14"></script>
 <script>
 const W=58,H=44,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
@@ -124,7 +125,7 @@ const TOOLS=[
 const SLOTS=[0,1,2,3,4,5,6,'bau','gel',9];
 const GOALS=[
  ['Sammelt 12 Holz',s=>s.total.wood,12],['Fangt 3 Fische',s=>s.total.fish,3],['Baut den Supermarkt',s=>s.n.shop,1],['Entdeckt 5 Fischarten',()=>known(),5],['Baut euer erstes Haus',s=>s.n.house,1],['Stellt 8 Möbel auf',()=>Object.keys(rooms).filter(h=>kindOf(h)==='house').reduce((a,h)=>a+Object.keys(rooms[h].items).length,0),8],['Freundet euch mit Bounty und Mimsi an',()=>['bounty','mimsi'].filter(q=>herzen(q)>0).length,2],
- ['Baut das Rathaus',s=>s.n.rathaus,1],['Werdet ein Dorf',()=>lvl(),2],['Legt 4 Felder an',s=>s.n.field,4],['Erntet 6 Möhren',s=>s.total.veg,6],['Verlegt 15 Wege',s=>s.n.path,15],['Baut eine Fabrik',s=>s.n.fabrik,1],['Holt 100 Waren aus der Fabrik',()=>sum('got','fab'),100],
+ ['Baut das Rathaus',s=>s.n.rathaus,1],['Werdet ein Dorf',()=>lvl(),2],['Legt 4 Felder an',s=>s.n.field,4],['Erntet 6 Möhren',s=>s.total.veg,6],['Verlegt 15 Wege',s=>s.n.path,15],['Baut eine Fabrik',s=>s.n.fabrik,1],['Wählt beide einen Beruf',()=>[1,2].filter(p=>stats[p].job).length,2],['Erreicht in einem Beruf Stufe 5',()=>Math.max(jobLvl(1),jobLvl(2)),5],['Holt 100 Waren aus der Fabrik',()=>sum('got','fab'),100],
  ['Stellt 3 Laternen auf',s=>s.n.lamp,3],['Ein Dorf: 4 Häuser',s=>s.n.house,4],['Entdeckt 15 Fischarten',()=>known(),15],['Füllt das ganze Lexikon',()=>known(),FISH.length]];
 const GROW=60000,REGROW={tree:90000,rock:120000,bush:60000};
 function rnd(x,y){const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)}
@@ -197,13 +198,13 @@ function apply(path,d,e=epOf(d)){
  if(kind==='tiles'){d?tiles[id]=d:delete tiles[id]}
  else if(kind==='players'&&d){const p=id==='p1'?1:id==='p2'?2:0;if(!p)return;
   if(ready&&mine().includes(p))return;
-  stats[p]={got:{...d.got},spent:{...d.spent},name:d.name,col:d.col,look:d.look,rec:{...d.rec},bait:d.bait,rod:Math.min(3,d.rod|0),...(d.day?.c&&Array.isArray(d.day.done)?{day:d.day}:{})};setLook(p,d.look);
+  stats[p]={got:{...d.got},spent:{...d.spent},name:d.name,col:d.col,look:d.look,rec:{...d.rec},bait:d.bait,rod:Math.min(3,d.rod|0),...(JOBS[d.job]?{job:d.job}:{}),...(d.day?.c&&Array.isArray(d.day.done)?{day:d.day}:{})};setLook(p,d.look);
   if(d.name)chars[p].name=String(d.name).slice(0,14);if(/^#[0-9a-f]{6}$/i.test(d.col))chars[p].col=d.col;
   if(!mode)document.querySelector('[data-m="'+p+'"]').textContent='Figur '+p+' ('+chars[p].name+')'}}
 function setLook(p,l){const hex=v=>/^#[0-9a-f]{6}$/i.test(v);
  if(l&&[0,1,2,3,4].includes(l.h)&&hex(l.c)&&hex(l.s))chars[p].look=cleanLook(l)}
 function setTile(x,y,v){const k=x+'_'+y;v?tiles[k]=v:delete tiles[k];save('tiles/'+k,v)}
-function give(p,r,n=1,quiet){stats[p].got[r]=(stats[p].got[r]||0)+n;bump(p,r,n);save('players/p'+p,clone(stats[p]));if(!quiet)say('+'+n+' '+RES[r],1200)}
+function give(p,r,n=1,quiet){n+=handPlus(p,r);jobHand(p,r);stats[p].got[r]=(stats[p].got[r]||0)+n;bump(p,r,n);save('players/p'+p,clone(stats[p]));if(!quiet)say('+'+n+' '+RES[r],1200)}
 function pay(p,c){for(const r in c)stats[p].spent[r]=(stats[p].spent[r]||0)+c[r];if(Object.keys(c).length)save('players/p'+p,clone(stats[p]))}
 const clone=o=>JSON.parse(JSON.stringify(o));
 
@@ -273,7 +274,7 @@ const keys={};
 const MOVE=[['KeyW','KeyS','KeyA','KeyD'],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']];
 addEventListener('keydown',e=>{
  if(!mode||document.querySelector('dialog[open]'))return;
- const hot={KeyI:'inv',KeyL:'lex',KeyJ:'day',KeyK:'kat',KeyG:'gard',...(myRoom()?{KeyH:inFab()?'fab':festRoom(myRoom())?null:'home'}:{})}[e.code];
+ const hot={KeyI:'inv',KeyL:'lex',KeyJ:'day',KeyK:'kat',KeyG:'gard',KeyP:'job',...(myRoom()?{KeyH:inFab()?'fab':festRoom(myRoom())?null:'home'}:{})}[e.code];
  if(panel){if(/INPUT|SELECT/.test(document.activeElement?.tagName)&&e.code!=='Escape')return;if(e.code==='Escape'||hot===panel||(e.code==='KeyE'&&!e.repeat)||(e.code==='KeyB'&&panel==='bauen'))closePanel();else if(hot)openPanel(hot);return}
  if(hot&&!e.repeat)return openPanel(hot);
  if(myRoom()&&!e.repeat){if(e.code==='KeyB')return setDeco(!deco);if(deco){if(e.code==='Escape')return deco.id?hold(deco.id):deco.rm?setRm(false):setDeco(false);if(e.code==='KeyR')return turn();if(e.code==='KeyX')return inFab()?setRm(!deco.rm):deco.id&&hold(deco.id)}}
@@ -321,7 +322,7 @@ function startGame(p){
  stats[p].name=name;stats[p].col=col;save('players/p'+p,clone(stats[p]));
  try{localStorage.setItem('insel-ich',JSON.stringify({name,col,look}))}catch(e){}
  $('start').style.display='none';document.body.classList.remove('menu');document.activeElement.blur();bar();if(checkDay(p))savePlayer(p)}
-for(const[b,k]of[['pauseB','pause'],['gardB','gard'],['lexB','lex'],['dayB','day']])$(b).onclick=e=>{e.currentTarget.blur();panel===k?closePanel():openPanel(k)};
+for(const[b,k]of[['pauseB','pause'],['gardB','gard'],['lexB','lex'],['dayB','day'],['jobB','job']])$(b).onclick=e=>{e.currentTarget.blur();panel===k?closePanel():openPanel(k)};
 $('panelX').onclick=closePanel;$('panel').onclick=e=>{if(e.target===$('panel'))closePanel()};
 
 async function load(){
@@ -349,5 +350,5 @@ $('s-help').append(keysHelp());setupMenu();
 bar();hud();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=13"></script>
+<script type="module" src="./world.js?v=14"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

@@ -44,20 +44,20 @@ const inFab=()=>{const h=myRoom();return h&&kindOf(h)==='fabrik'?h:null};
 // ---------- Fabrik: Warenfluss ----------
 // Es gibt keine einzelnen Waren im Speicher. Aus dem Aufbau folgt, was pro Minute in jeder Kiste landet; daraus der Inhalt nach der Uhr.
 const add=(o,g,n)=>{if(n>1e-9)o[g]=(o[g]||0)+n},total=o=>Object.values(o).reduce((a,b)=>a+b,0);
-function flows(h){const R=roomOf(h);if(R.fl&&R.fl.v===R.v)return R.fl;
+function flows(h){const R=roomOf(h);const bs=tempoSig();if(R.fl&&R.fl.v===R.v&&R.fl.b===bs)return R.fl;
  const o=occ(h,''),N={};for(const k in R.items){const v=R.items[k],it=itemOf(v.i),[x,y]=k.split('_').map(Number);if(it.f)N[k]={k,id:v.i,r:v.r|0,x,y,s:it.w,in:{},out:{},to:[]}}
  const L=Object.values(N),nimmt=(n,k,d)=>{const t=N[k];return t&&t!==n&&(t.id==='kiste'||MACH[t.id]?.in||((t.id==='band'||t.id==='weiche')&&t.r!==((d+2)&3)))},
   vor=(n,d)=>{for(let i=0;i<n.s;i++){const x=d===1?n.x+n.s:d===3?n.x-1:n.x+i,y=d===0?n.y+n.s:d===2?n.y-1:n.y+i,k=o[x+'_'+y];if(nimmt(n,k,d))return{k,d}}};
  for(const n of L)if(n.id!=='kiste')n.to=(n.id==='weiche'?[n.r,(n.r+1)&3,(n.r+3)&3]:[n.r]).map(d=>vor(n,d)).filter(Boolean);
  const lauf=n=>{const m=MACH[n.id],q={};if(n.id==='kiste')return q;
   if(!m){const t=total(n.in),f=t>BANDMAX?BANDMAX/t:1;for(const g in n.in)add(q,g,n.in[g]*f);return q}
-  let c=1;if(m.in)for(const g in m.in)c=Math.min(c,(n.in[g]||0)/m.in[g]);n.c=c;for(const g in m.out)add(q,g,m.out[g]*c);return q};
+  let c=tempo(n.id);if(m.in)for(const g in m.in)c=Math.min(c,(n.in[g]||0)/m.in[g]);n.c=c;for(const g in m.out)add(q,g,m.out[g]*c);return q};
  for(let i=0;i<L.length+6;i++){let diff=0;const neu={};for(const n of L){const q=lauf(n);diff+=Math.abs(total(q)-total(n.out));for(const g in q)diff+=Math.abs(q[g]-(n.out[g]||0));n.out=q;for(const t of n.to)for(const g in q)add(neu[t.k]=neu[t.k]||{},g,q[g]/n.to.length)}
   for(const n of L)n.in=neu[n.k]||{};if(diff<1e-7)break}
  // Laufweg für die Anzeige: Eingangsrichtung und Entfernung vom Anfang
  for(const n of L)for(const t of n.to){const z=N[t.k];if(z.id==='band'&&(z.von==null||N[z.von].id!=='band'||t.d===z.r)){z.von=n.k;z.ed=t.d}}
  for(const n of L)if(n.id==='band'){let d=0,q=n;while(q.von!=null&&N[q.von].id==='band'&&d<230){q=N[q.von];d++}n.dist=d}
- return R.fl={v:R.v,N,L}}
+ return R.fl={v:R.v,b:bs,N,L}}
 function inhalt(h,k,now=Date.now()){const v=roomOf(h).items[k],n=flows(h).N[k],r=total(n.in),c={...v.c},frei=Math.max(0,KISTE-total(c)),dt=r?Math.max(0,Math.min((now-(v.t||now))/6e4,frei/r)):0;
  for(const g in n.in)add(c,g,n.in[g]*dt);return c}
 const kisten=h=>flows(h).L.filter(n=>n.id==='kiste');
@@ -68,7 +68,7 @@ function umbau(h,fn){const now=Date.now(),alt=Object.fromEntries(kisten(h).map(n
 function leeren(h,p,nur){const now=Date.now(),s=stats[p],weg={};
  for(const n of kisten(h)){if(nur&&n.k!==nur)continue;const c=inhalt(h,n.k,now),v=roomOf(h).items[n.k];let was=0;for(const g in c){const z=Math.floor(c[g]+1e-6);if(z>0){was=1;add(weg,g,z);s.got['x'+g]=(s.got['x'+g]||0)+z;c[g]-=z}}
   if(was)setItem(h,n.k,{i:v.i,r:v.r,t:now,c:rund(c)})}
- const z=total(weg);if(z){s.got.fab=(s.got.fab||0)+z;savePlayer(p)}return weg}
+ const z=total(weg);if(z){s.got.fab=(s.got.fab||0)+z;jobWare(p,weg);savePlayer(p)}return weg}
 const liste=c=>Object.entries(c).map(([g,n])=>Math.floor(n+1e-6)+' '+RES[g]).filter(t=>t[0]!=='0').join('  ');
 function abholen(){const h=inFab();if(!h)return;const w=leeren(h,+mode);say(total(w)?'Abgeholt: '+liste(w):'Noch nichts fertig. Schaut später wieder vorbei!',2600);if(panel)drawPanel()}
 function lage(h,n){const m=MACH[n.id];if(n.id==='kiste')return total(inhalt(h,n.k))>=KISTE-.01?'voll':'';if(!m)return'';
@@ -114,7 +114,7 @@ function fabView(){const h=inFab();if(!h)return[el('p',{className:'info'},'Geht 
   el('p',{className:'info'},'Die Fabrik läuft weiter, auch wenn ihr nicht spielt, bis die Kisten voll sind.'),
   ...(weh.length?[el('h3',{},'Hier hakt es'),...weh.map(([n,t])=>row('❗',itemOf(n.id).n,t))]:[]),
   el('h3',{},'So baut ihr'),el('p',{className:'info'},'Betrieb aufstellen, vom gelben Pfeil aus ein Förderband ziehen (Maustaste gedrückt halten) und in eine Lagerkiste oder den nächsten Betrieb führen.'),
-  el('h3',{},'Betriebe'),...Object.entries(MACH).map(([id,m])=>row(thumb(id),m.n,m.job+' · '+(m.in?mengen(m.in)+' → ':'')+mengen(m.out)+' pro Minute',el('span',{className:'geld'},m.p+' ',pearl())))]}
+  el('h3',{},'Betriebe'),...Object.entries(MACH).map(([id,m])=>row(thumb(id),m.n,m.job+' · '+(m.in?mengen(m.in)+' → ':'')+mengen(m.out)+' pro Minute'+(tempo(id)>1?' · +'+Math.round((tempo(id)-1)*100)+' % durch euren Beruf':''),el('span',{className:'geld'},m.p+' ',pearl())))]}
 Object.assign(TITLE,{fab:'🏭 Fabrik'});
 // Hinweis für das, was vor der Figur steht
 function dingHint(h,k){const v=roomOf(h).items[k],it=itemOf(v.i);if(it.h)return it.h;if(!it.f||v.i==='band'||v.i==='weiche')return'';const n=flows(h).N[k],l=lage(h,n);
