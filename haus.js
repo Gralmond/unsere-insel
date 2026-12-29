@@ -96,10 +96,14 @@ const stars=n=>{const k=n?Math.min(5,1+Math.floor(n/110)):0;return'★'.repeat(k
 
 // ---------- Leiste im Haus ----------
 const thumb=id=>{if(SBIT[id]&&!window.moebelBild?.fertig(id))return bildSpaeter(id,'mb',window.moebelBild);const u=window.moebelBild?.(id);return u?el('img',{src:u,className:'mb',alt:''}):'🪑'};
+// Möbel direkt aus dem Hotelzimmer bestellen, sobald es die Läden gibt
+const ladenDa=k=>!!(ix().k[0][k]||ix().k[1][k]);
+const hotelLaden=b=>raumNr(myRoom())<0?[]:[b('🛒 Laden','Taste O',zumLaden),...(ladenDa('moebelhaus')?[b('🛋️ Möbelladen','bestellen',()=>{if(deco)deco.id=null;openPanel('moebelhaus')})]:[])];
+function zumLaden(){if(!ladenDa('shop'))return say('Baut zuerst den Supermarkt.',2000);if(deco)deco.id=null;openPanel('shop','moebel')}
 function roomBar(){if(inFab())return fabBar();if(festRoom(myRoom()))return[knopf('🎒 Inventar','Taste I',()=>openPanel('inv')),...sozial(),knopf('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];const b=(t,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},t,el('small',{},s));
- if(!deco)return[b('🛋️ Einrichten','Taste B',()=>setDeco(true)),b('🏠 Haus','Taste H',()=>openPanel('home')),b('🎒 Inventar','Taste I',()=>openPanel('inv')),...sozial(),b('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];
+ if(!deco)return[b('🛋️ Einrichten','Taste B',()=>setDeco(true)),b('🏠 Haus','Taste H',()=>openPanel('home')),...hotelLaden(b),b('🎒 Inventar','Taste I',()=>openPanel('inv')),...sozial(),b('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];
  const own=ITEMS.filter(i=>stock(i.id)>0);
- return[b('✅ Fertig','Esc',()=>setDeco(false)),b('🔄 Drehen','Taste R',turn),...(deco.id?[b('📦 Einpacken','Taste X',()=>hold(deco.id))]:[]),
+ return[b('✅ Fertig','Esc',()=>setDeco(false)),...hotelLaden(b),b('🔄 Drehen','Taste R',turn),...(deco.id?[b('📦 Einpacken','Taste X',()=>hold(deco.id))]:[]),
   ...own.map(i=>el('button',{className:'mbt'+(deco.id===i.id?' p1':''),title:i.n,onclick(e){e.currentTarget.blur();hold(i.id)}},thumb(i.id),el('small',{},i.n+(stock(i.id)>1?' ×'+stock(i.id):'')))),
   ...(own.length?[]:[el('small',{className:'leer'},'Alles aufgestellt. Klickt ein Möbel an, um es zu verschieben. Neue gibt es im Supermarkt und an der Werkbank.')])]}
 
