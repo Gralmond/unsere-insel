@@ -74,7 +74,7 @@ function invView(p){
   return[el('div',{className:'faecher'},leer(l.map(i=>fach(thumb(i.id),stock(i.id),i.n,da?{onclick(){closePanel();setDeco(true);hold(i.id)}}:{})))),el('p',{className:'info'},da?'Klickt ein Möbel an, um es hier aufzustellen.':'Geht in ein Haus, um Möbel aufzustellen.'),el('button',{onclick:()=>openPanel('kat')},'📚 Möbelkatalog öffnen')]}
  if(tab==='kleid'){const l=CLOTHES.filter(c=>c.p&&ownsC(c));
   return[el('div',{className:'faecher'},leer(l.map(c=>{const src=window.figurBild?.(cleanLook({...chars[p].look,[c.s]:c.id}),chars[p].col,c.s);return fach(src?el('img',{src,className:'mb',alt:''}):'👕','',c.n,{on:chars[p].look[c.s]===c.id,onclick:()=>wear({[c.s]:chars[p].look[c.s]===c.id?(c.s==='o'?0:null):c.id})})}))),el('p',{className:'info'},l.length?'Anklicken zum An- und Ausziehen.':'Noch nichts gekauft. Baut einen Kleiderladen!'),el('button',{onclick:()=>openPanel('gard')},'👕 Garderobe öffnen')]}
- return[el('div',{className:'faecher'},leer([...GOODS.slice(0,4).map(([k,n])=>fach(RES[k],Math.max(0,have(k)),n)),fach('🐟',fishStock(),'Fische',{onclick(){tab='fisch';drawPanel()}})])),el('p',{className:'info'},'Alles hier gehört euch beiden. Bäume, Steine und Büsche wachsen nach.')]}
+ return[el('div',{className:'faecher'},leer([...GOODS.filter(q=>q[0]!=='fish').map(([k,n])=>fach(RES[k],Math.max(0,have(k)),n)),fach('🐟',fishStock(),'Fische',{onclick(){tab='fisch';drawPanel()}})])),el('p',{className:'info'},'Alles hier gehört euch beiden. Bäume, Steine und Büsche wachsen nach.')]}
 
 // ---------- Baumenü ----------
 const BGROUP={wege:['path','fence','steg'],garten:['field','flower'],deko:['bench','lamp'],haus:GEB,land:['dig','fill']};

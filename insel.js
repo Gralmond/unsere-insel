@@ -33,12 +33,12 @@ function undoLand(p){const u=undo.pop();if(!u)return;if(tiles[u.x+'_'+u.y]&&tile
 const LEVELS=[{n:'Lager',p:0},{n:'Dorf',p:220,lohn:300,f:'Gelände formen und das Kirschblütenufer'},{n:'Kleinstadt',p:500,lohn:800,f:'den Palmenstrand und neue Kleidung'},{n:'Inselstadt',p:900,lohn:2000,f:'die Nebeninsel, Krone und Feenflügel'}];
 const lvl=()=>1+[2,3,4].filter(k=>sum('got','st:'+k)>0).length;
 function worth(){const n={};for(const k in tiles){const t=tiles[k].k;n[t]=(n[t]||0)+1}const c=k=>n[k]||0;
- return[['Häuser',Math.min(6,c('house'))*40,240],['Laden, Rathaus, Kleiderladen',Math.min(3,c('shop')+c('rathaus')+c('boutique'))*40,120],['Wohnlichkeit',Math.min(300,Math.round(Object.keys(rooms).filter(h=>tiles[h]?.k==='house').reduce((a,h)=>a+score(h),0)/5)),300],['Entdeckte Fische',known()*10,FISH.length*10],
+ return[['Häuser',Math.min(6,c('house'))*40,240],['Laden, Rathaus, Kleiderladen, Fabrik',Math.min(4,c('shop')+c('rathaus')+c('boutique')+c('fabrik'))*40,160],['Wohnlichkeit',Math.min(300,Math.round(Object.keys(rooms).filter(h=>tiles[h]?.k==='house').reduce((a,h)=>a+score(h),0)/5)),300],['Entdeckte Fische',known()*10,FISH.length*10],
   ['Deko (Bänke, Laternen, Blumen, Zäune)',Math.min(160,(c('bench')+c('lamp')+c('flower')+c('fence'))*4),160],['Wege und Stege',Math.min(60,c('path')+c('steg')),60],['Felder',Math.min(45,c('field')*3),45],['Stempel aus Tagesaufgaben',Math.min(300,sum('got','stamp')*15),300],['Neue Gebiete',Object.keys(gebiet).length*50,150]]}
 const points=()=>worth().reduce((a,q)=>a+q[1],0);
 function ascend(p){const l=lvl(),n=LEVELS[l];if(!n||points()<n.p)return;const s=stats[p];s.got['st:'+(l+1)]=1;s.got.coin=(s.got.coin||0)+n.lohn;savePlayer(p);say('🎉 Eure Insel ist jetzt: '+n.n+'! +'+n.lohn+' Perlen',6000);drawPanel();bar()}
 function islandMap(){const z=9,c=el('canvas',{width:W*z,height:H*z,className:'karteninsel'}),g=c.getContext('2d');g.fillStyle='#4fb3df';g.fillRect(0,0,c.width,c.height);
- const col={grass:'#8fd45a',sand:'#f3dca0'},ob={house:'#e8574a',shop:'#35ab84',rathaus:'#9a6bd0',boutique:'#f07fa8',path:'#c9b17a',field:'#9b6a45',steg:'#c98f4c',lamp:'#ffd45e'};
+ const col={grass:'#8fd45a',sand:'#f3dca0'},ob={house:'#e8574a',shop:'#35ab84',rathaus:'#9a6bd0',boutique:'#f07fa8',fabrik:'#5b6a78',path:'#c9b17a',field:'#9b6a45',steg:'#c98f4c',lamp:'#ffd45e'};
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=ground(x,y);if(r!=='water'){g.fillStyle=col[r];g.fillRect(x*z,y*z,z,z);const n=natural(x,y),t=tiles[x+'_'+y];if(n==='tree'&&!t){g.fillStyle='#3f9950';g.beginPath();g.arc(x*z+z/2,y*z+z/2,z*.42,0,7);g.fill()}}
   else for(const k in AREAS)if(!gebiet[k]&&inArea(k,x,y)&&!land(x,y)){g.fillStyle='#ffffff55';g.fillRect(x*z+1,y*z+1,z-2,z-2)}}
  for(const k in tiles){const t=tiles[k],q=ob[t.k];if(!q)continue;const[x,y]=k.split('_').map(Number),b=BIG.includes(t.k)?2:1;g.fillStyle=q;g.beginPath();g.roundRect(x*z+1,y*z+1,b*z-2,b*z-2,3);g.fill()}
@@ -54,9 +54,9 @@ function ratView(p){const l=lvl(),n=LEVELS[l],w=worth(),sumP=points();
   el('h3',{},'So setzen sich eure Punkte zusammen'),...w.map(([t,v,m])=>el('div',{className:'zeile'},el('span',{},t),el('b',{},v+' / '+m)))]}
 // ---------- Auswahl: Gebäude und Gelände ----------
 const costOf=t=>t.coin?[t.coin+' ',pearl(),' pro Feld']:[Object.entries(t.c).map(([r,n])=>n+' '+RES[r]).join('  ')];
-const GEB=['house','shop','rathaus','boutique'],GEL=['dig','fill','steg'];
+const GEB=['house','shop','rathaus','boutique','fabrik'],GEL=['dig','fill','steg'];
 const toolOf=k=>TOOLS.find(t=>t.k===k);
-const BSUB={house:'Zum Einrichten und Wohnen',shop:'Verkaufen und einkaufen',rathaus:'Inselstufen, Karte und neue Gebiete',boutique:'Hüte, Brillen, Rucksäcke und mehr'};
+const BSUB={house:'Zum Einrichten und Wohnen',shop:'Wächst, je mehr ihr einkauft',rathaus:'Inselstufen, Karte und neue Gebiete',boutique:'Hüte, Brillen, Rucksäcke und mehr',fabrik:'15×15 Felder Halle für Betriebe und Förderbänder'};
 const GSUB={dig:'Grabt Teiche, Buchten und Flüsse',fill:'Macht Wasser zu Land',steg:'Holzsteg über das Wasser'};
 
 // ---------- Kleidung: gehört euch beiden, jeder kann alles tragen ----------

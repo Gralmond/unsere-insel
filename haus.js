@@ -13,7 +13,7 @@ const ITEMS=Object.keys(SETS).flatMap(s=>Object.keys(SHAPES).map((f,i)=>{const[w
  return{id:s+'_'+f,n:NAMES[s][i],set:s,form:f,w,d,e,sit,p:s==='wald'?0:p,c:s==='wald'?c:null,pts:Math.round(p/10)}}));
 for(const[id,n,w,d,p,c]of[['werkbank','Werkbank',2,1,0,{wood:10}],['herd','Herd',1,1,450],['kuehl','Kühlschrank',1,1,420],['wanne','Badewanne',2,1,500],['tv','Fernseher',1,1,600],['aquarium','Aquarium',2,1,900],['kamin','Kamin',2,1,0,{stone:40}],['pflanze','Topfpflanze',1,1,60,{wood:3,berry:4}]])
  ITEMS.push({id,n,set:'extra',form:id,w,d,e:'',p,c:c||null,pts:Math.round((p||200)/10)});
-const itemOf=id=>ITEMS.find(i=>i.id===id);
+const itemOf=id=>(itemOf.m=itemOf.m||new Map([...ITEMS,...XITEMS].map(i=>[i.id,i]))).get(id);
 const START={werkbank:1,wald_bett:1,wald_stuhl:1,wald_tisch:1,pflanze:1}; // Willkommensgeschenk
 const stock=id=>Math.max(0,have('m:'+id)+(START[id]||0));
 const everHad=id=>sum('got','m:'+id)+(START[id]||0)>0;
@@ -23,25 +23,25 @@ const WALLS=[{id:'creme',n:'Creme',a:'#fbeed3',b:'#fbeed3'},{id:'minze',n:'Minze
 const FLOORS=[{id:'holz',n:'Dielen',a:'#d9a566',b:'#c48d4d',m:'dielen'},{id:'hell',n:'Helle Dielen',a:'#efd9b0',b:'#dcc08d',m:'dielen'},{id:'fliesen',n:'Weiße Fliesen',a:'#f3f6f7',b:'#cfdade',m:'fliesen',p:80},{id:'schach',n:'Schachbrett',a:'#f6efe2',b:'#7d6a62',m:'schach',p:120},{id:'sand',n:'Sandstrand',a:'#f5dfa8',b:'#ecd08d',m:'punkte',p:120},{id:'gras',n:'Rasen',a:'#8fd460',b:'#7cc44f',m:'punkte',p:120},{id:'rot',n:'Teppichboden',a:'#c9606c',b:'#b85460',m:'punkte',p:160}];
 
 let rooms={}; // je Haus: cfg (Tapete, Boden, Größe) und items (Feld+Ebene → {i,r})
-const roomOf=h=>rooms[h]=rooms[h]||{cfg:{},items:{}};
-const sizeOf=h=>SIZES[roomOf(h).cfg.s|0]||SIZES[0];
-function applyRoom(h,cell,d){const r=roomOf(h);
+const eigen=h=>rooms[h]=rooms[h]||{cfg:{},items:{}},roomOf=h=>festRoom(h)||eigen(h);
+const sizeOf=h=>festRoom(h)?.S||(kindOf(h)==='fabrik'?FABRIK:0)||SIZES[roomOf(h).cfg.s|0]||SIZES[0];
+function applyRoom(h,cell,d){const r=eigen(h);r.v=(r.v||0)+1;
  if(!cell)r.cfg=d&&typeof d==='object'?d:{};
- else if(d&&itemOf(d.i))r.items[cell]={i:d.i,r:(d.r|0)&3};else delete r.items[cell]}
-function setItem(h,cell,v){v?roomOf(h).items[cell]=v:delete roomOf(h).items[cell];save('rooms/'+h+'/'+cell,v)}
+ else if(d&&itemOf(d.i))r.items[cell]={i:d.i,r:(d.r|0)&3,...(d.i==='kiste'?{t:Number.isFinite(d.t)?d.t:Date.now(),c:Object.fromEntries(Object.entries(d.c||{}).filter(([g,n])=>WARE[g]&&n>0&&n<=KISTE))}:{})};else delete r.items[cell]}
+function setItem(h,cell,v){const q=eigen(h);q.v=(q.v||0)+1;v?q.items[cell]=v:delete q.items[cell];save('rooms/'+h+'/'+cell,v)}
 function setCfg(h,o){const r=roomOf(h);r.cfg={...r.cfg,...o};save('rooms/'+h,r.cfg)}
 const dims=(it,r)=>r&1?[it.d,it.w]:[it.w,it.d];
 // welches Möbel liegt auf welchem Feld einer Ebene
-function occ(h,e){const o={};for(const[k,v]of Object.entries(roomOf(h).items)){const it=itemOf(v.i);if(it.e!==e)continue;const[x,y]=k.split('_').map(q=>parseInt(q)),[w,d]=dims(it,v.r);
+function occ(h,e){const R=roomOf(h);if(!R.oc||R.ov!==R.v){R.oc={};R.ov=R.v}if(R.oc[e])return R.oc[e];const o=R.oc[e]={};for(const[k,v]of Object.entries(R.items)){const it=itemOf(v.i);if(it.e!==e)continue;const[x,y]=k.split('_').map(q=>parseInt(q)),[w,d]=dims(it,v.r);
   for(let a=0;a<w;a++)for(let b=0;b<d;b++)o[(x+a)+'_'+(y+b)]=k}return o}
 function fits(h,it,x,y,r){const S=sizeOf(h),[w,d]=dims(it,r),o=occ(h,it.e);
  if(it.e==='w')return x>=0&&x<S.w&&!o[x+'_0'];
  if(x<0||y<0||x+w>S.w||y+d>S.d)return false;
  for(let a=0;a<w;a++)for(let b=0;b<d;b++){if(o[(x+a)+'_'+(y+b)])return false;
-  if(!it.e&&y+b===S.d-1&&(x+a===S.w/2||x+a===S.w/2-1))return false} // Platz vor der Tür
+  if(!it.e&&y+b===S.d-1&&Math.abs(x+a+.5-S.w/2)<1)return false} // Platz vor der Tür
  return true}
-function inRoomFree(h,x,z){const S=sizeOf(h);
- return x>.12&&x<S.w-.12&&z>.2&&z<S.d-.05&&!occ(h,'')[Math.floor(x)+'_'+Math.floor(z)]}
+function inRoomFree(h,x,z){const S=sizeOf(h),k=occ(h,'')[Math.floor(x)+'_'+Math.floor(z)];
+ return x>.12&&x<S.w-.12&&z>.2&&z<S.d-.05&&(!k||roomOf(h).items[k].i==='band')}
 
 // ---------- Hinein und hinaus ----------
 const myRoom=()=>mode?chars[+mode].room||null:null;
@@ -49,6 +49,8 @@ const ownerText=o=>o===3?'Euer gemeinsames Haus':o===1||o===2?'Haus von '+chars[
 function blink(fn){const f=$('fade');f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>f.style.opacity=0,120)},230)}
 function enterHouse(p,x,y){const h=x+'_'+y,c=chars[p];
  blink(()=>{const S=sizeOf(h);c.room=h;c.sit=0;c.x=S.w/2*T;c.y=(S.d-.7)*T;c.dx=0;c.dy=-1;bar();
+  const k=kindOf(h);if(k==='shop')return say('Willkommen im '+SHOPS[shopLvl()-1].n+'!',2500);if(k==='rathaus')return say('Willkommen im Rathaus!',2500);
+  if(k==='fabrik')return say(kisten(h).length?'Willkommen in der Fabrik! E an einer Kiste holt alles ab.':'Leere Halle! Mit B baut ihr Betriebe und Förderbänder.',4000);
   if(!tiles[h]?.o)openPanel('home');else say(ownerText(tiles[h].o)+(Object.keys(roomOf(h).items).length?'':' · Mit B richtet ihr es ein'),3000)})}
 function leaveHouse(p){const c=chars[p];if(c.leaving)return;c.leaving=true;setDeco(false);
  blink(()=>{const[x,y]=c.room.split('_').map(Number);c.room=null;c.sit=0;c.leaving=false;c.x=(x+1)*T;c.y=(y+2.3)*T;c.dx=0;c.dy=1;bar()})}
@@ -56,7 +58,7 @@ function actIn(p){const c=chars[p];if(deco)return;if(c.sit)return standUp(c);
  const o=occ(c.room,'');let k=null;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;
  if(!k){const S=sizeOf(c.room);if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)leaveHouse(p);return}
  const v=roomOf(c.room).items[k],it=itemOf(v.i);acts[p]++;
- if(it.id==='werkbank')return openPanel('craft');
+ if(it.id==='werkbank')return openPanel('craft');if(it.open)return openPanel(...it.open);if(it.f)return it.id==='kiste'?abholen():say(dingHint(c.room,k)||it.n,1500);
  if(it.sit){const[x,y]=k.split('_').map(Number),[w,d]=dims(it,v.r),q=v.r*Math.PI/2;c.back=[c.x,c.y];
   // auf breiten Möbeln die nähere Seite wählen
   let sx=x+w/2,sy=y+d/2;if(it.form==='sofa'){if(w>1)sx=x+(c.x/T<sx?.5:1.5);else sy=y+(c.y/T<sy?.5:1.5)}
@@ -65,22 +67,22 @@ function standUp(c){if(c.back){c.x=c.back[0];c.y=c.back[1]}c.sit=0;c.back=null}
 
 // ---------- Einrichten mit der Maus ----------
 let deco=null; // {id,r,cell:{x,y},ok}
-function setDeco(on){if(on&&!myRoom())return;if(on&&chars[+mode].sit)standUp(chars[+mode]);deco=on?{id:null,r:0,cell:null}:null;document.body.classList.toggle('deco',!!on);if(mode)bar()}
+function setDeco(on){if(on&&(!myRoom()||festRoom(myRoom())))return;if(on&&chars[+mode].sit)standUp(chars[+mode]);deco=on?{id:null,r:0,cell:null}:null;document.body.classList.toggle('deco',!!on);if(mode)bar()}
 function hold(id){if(!deco)setDeco(true);deco.id=deco.id===id?null:id;const it=id&&itemOf(id);if(it?.e==='w')deco.r=0;bar()}
 // Mausposition im Zimmer: Bodenpunkt x,z oder Wandpunkt wx
 function decoMove(m){if(!deco)return;const h=myRoom();if(!deco.id){deco.over=m?itemAt(h,m):null;deco.cell=null;return}
  if(!m){deco.cell=null;return}const it=itemOf(deco.id);
  if(it.e==='w'){const x=Math.floor(m.wx);deco.cell={x,y:0};deco.ok=fits(h,it,x,0,0);return}
  const[w,d]=dims(it,deco.r),S=sizeOf(h),x=Math.max(0,Math.min(S.w-w,Math.round(m.x-w/2))),y=Math.max(0,Math.min(S.d-d,Math.round(m.z-d/2)));
- deco.cell={x,y};deco.ok=fits(h,it,x,y,deco.r)}
+ deco.cell={x,y};deco.ok=fits(h,it,x,y,deco.r)||it.id==='band'&&bandAt(h,x,y)}
 function itemAt(h,m){if(m.wall){const k=occ(h,'w')[Math.floor(m.wx)+'_0'];if(k)return k}
  const c=Math.floor(m.x)+'_'+Math.floor(m.z);return occ(h,'')[c]||occ(h,'r')[c]||null}
-function decoClick(m){if(!deco)return;const h=myRoom(),p=+mode;decoMove(m);
+function decoClick(m){if(!deco)return;const h=myRoom(),p=+mode;decoMove(m);if(inFab())return fabClick(h,p,m);
  if(deco.id){if(!deco.cell)return;const it=itemOf(deco.id);if(!deco.ok)return say('Hier passt es nicht hin.',1200);if(stock(it.id)<1){deco.id=null;return bar()}
   const s=stats[p];s.spent['m:'+it.id]=(s.spent['m:'+it.id]||0)+1;setItem(h,deco.cell.x+'_'+deco.cell.y+it.e,{i:it.id,r:deco.r});savePlayer(p);checkSets(p,h);
   if(stock(it.id)<1)deco.id=null;decoMove(m);bar();return}
  const k=itemAt(h,m);if(k){const v=roomOf(h).items[k];stats[p].got['m:'+v.i]=(stats[p].got['m:'+v.i]||0)+1;setItem(h,k,null);savePlayer(p);deco.id=v.i;deco.r=v.r;decoMove(m);bar()}}
-function turn(){if(deco?.id&&itemOf(deco.id).e!=='w')deco.r=(deco.r+1)&3}
+function turn(){if(!deco?.id)return drehTeil();if(deco?.id&&itemOf(deco.id).e!=='w')deco.r=(deco.r+1)&3}
 // alle neun Teile eines Stils im selben Haus: einmaliger Bonus
 const setCount=(h,s)=>new Set(Object.values(roomOf(h).items).map(v=>v.i).filter(i=>itemOf(i).set===s)).size;
 function checkSets(p,h){for(const s in SETS)if(setCount(h,s)===9&&!sum('got','set:'+s)){const q=stats[p];q.got['set:'+s]=1;q.got.coin=(q.got.coin||0)+500;savePlayer(p);say('🎉 Stil „'+SETS[s]+'“ komplett: +500 Perlen!',5000)}}
@@ -89,7 +91,7 @@ const stars=n=>{const k=n?Math.min(5,1+Math.floor(n/110)):0;return'★'.repeat(k
 
 // ---------- Leiste im Haus ----------
 const thumb=id=>{const u=window.moebelBild?.(id);return u?el('img',{src:u,className:'mb',alt:''}):'🪑'};
-function roomBar(){const b=(t,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},t,el('small',{},s));
+function roomBar(){if(inFab())return fabBar();if(festRoom(myRoom()))return[knopf('🎒 Inventar','Taste I',()=>openPanel('inv')),knopf('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];const b=(t,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},t,el('small',{},s));
  if(!deco)return[b('🛋️ Einrichten','Taste B',()=>setDeco(true)),b('🏠 Haus','Taste H',()=>openPanel('home')),b('🎒 Inventar','Taste I',()=>openPanel('inv')),b('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];
  const own=ITEMS.filter(i=>stock(i.id)>0);
  return[b('✅ Fertig','Esc',()=>setDeco(false)),b('🔄 Drehen','Taste R',turn),...(deco.id?[b('📦 Einpacken','Taste X',()=>hold(deco.id))]:[]),
@@ -118,14 +120,15 @@ function katView(p){const l=ITEMS.filter(i=>i.set===tab),had=l.filter(i=>everHad
 function craftView(p){return[el('p',{className:'info'},'Hier baut ihr Möbel aus euren Vorräten: '+['wood','stone','berry'].map(r=>Math.max(0,have(r))+' '+RES[r]).join('  ')),
  ...ITEMS.filter(i=>i.c).map(i=>{const ok=Object.entries(i.c).every(([r,n])=>have(r)>=n);return row(thumb(i.id),i.n,costText(i.c)+' · im Lager: '+stock(i.id),el('button',{className:ok?'p1':'',disabled:!ok,onclick(){if(!Object.entries(i.c).every(([r,n])=>have(r)>=n))return;const s=stats[p];for(const r in i.c)s.spent[r]=(s.spent[r]||0)+i.c[r];getItem(p,i);bump(p,'build',1);savePlayer(p);say(i.n+' gebaut!',1500);drawPanel()}},'Bauen'))})]}
 // täglich wechselndes Möbelangebot
-const offer=()=>{const l=ITEMS.filter(i=>i.p),o=[];for(let n=0;o.length<8;n++){const i=l[dice(today()+'moebel'+n,l.length)];if(!o.includes(i))o.push(i)}return o};
-const furnView=p=>[el('p',{className:'info'},'Heute im Angebot, morgen kommen andere. Was ihr schon einmal hattet, bestellt ihr jederzeit im Katalog (K) nach.'),...offer().map(i=>row(thumb(i.id),i.n,(SETS[i.set]?'Stil '+SETS[i.set]+' · ':'')+'im Lager: '+stock(i.id),buyBtn(p,i)))];
+const offer=()=>{const l=ITEMS.filter(i=>i.p),o=[];for(let n=0;o.length<SHOPS[shopLvl()-1].m;n++){const i=l[dice(today()+'moebel'+n,l.length)];if(!o.includes(i))o.push(i)}return o};
+const furnView=p=>[shopKopf(),el('p',{className:'info'},'Heute im Angebot, morgen kommen andere. Was ihr schon einmal hattet, bestellt ihr jederzeit im Katalog (K) nach.'),...offer().map((i,n)=>{const deal=!n&&shopLvl()>3,c=deal?Math.round(i.p*.7):i.p;
+ return row(thumb(i.id),i.n,(deal?'⭐ Tagesangebot, 30 % günstiger · ':'')+(SETS[i.set]?'Stil '+SETS[i.set]+' · ':'')+'im Lager: '+stock(i.id),el('button',{className:'p1',onclick:()=>buy(p,c,()=>{getItem(p,i);say(i.n+' gekauft! Ihr findet es beim Einrichten.',2200)})},c+' ',pearl()))})];
 
 // kleiner Hinweis, was die Aktionstaste gerade tut
 function hint(){let t='';const p=+mode;
  if(p&&!panel&&!deco&&!fishing[p]){const c=chars[p];
   if(c.room){const S=sizeOf(c.room),o=occ(c.room,'');if(c.sit)t='E: aufstehen';else{let k;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;const it=k&&itemOf(roomOf(c.room).items[k].i);
-    if(it)t=it.id==='werkbank'?'E: Werkbank benutzen':it.sit?'E: hinsetzen':'';else if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)t='E: hinausgehen'}}
-  else if(!c.tool){const q=target(c);let o=thing(q.x,q.y),k=q.x+'_'+q.y;if(o?.k==='part'){k=o.x+'_'+o.y;o=tiles[k]}
-   if(o?.k==='shop')t='E: Supermarkt';if(o?.k==='rathaus')t='E: Rathaus';if(o?.k==='boutique')t='E: Kleiderladen';if(o?.k==='house')t='E: eintreten · '+ownerText(o.o)}}
+    if(it)t=it.id==='werkbank'?'E: Werkbank benutzen':it.h||it.f?dingHint(c.room,k):it.sit?'E: hinsetzen':'';else if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)t='E: hinausgehen'}}
+  else if(!c.tool&&tierNah(c))t='E: mit '+TIERE[tierNah(c)].n+' reden';else if(!c.tool){const q=target(c);let o=thing(q.x,q.y),k=q.x+'_'+q.y;if(o?.k==='part'){k=o.x+'_'+o.y;o=tiles[k]}
+   if(o?.k==='shop')t='E: '+SHOPS[shopLvl()-1].n+' betreten';if(o?.k==='rathaus')t='E: Rathaus betreten';if(o?.k==='fabrik')t='E: Fabrik betreten';if(o?.k==='boutique')t='E: Kleiderladen';if(o?.k==='house')t='E: eintreten · '+ownerText(o.o)}}
  const e=$('hint');if(e.textContent!==t){e.textContent=t;e.style.display=t?'block':'none'}}

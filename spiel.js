@@ -140,15 +140,15 @@ function drawPanel(){
  $('panelT').textContent=TITLE[panel];$('panelM').replaceChildren(money(coins()));
  const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer']],kat:[...Object.entries(SETS),['extra','Extras']],inv:INVTABS,bauen:BAUTABS,rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete']],mode:CTABS,gard:[['stil','Aussehen'],...CTABS]}[panel]||[];
  $('panelN').replaceChildren(...tabs.map(([k,n])=>el('button',{className:k===tab?'p1':'',onclick(){tab=k;drawPanel();$('panelB').scrollTop=0}},n)));
- $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView}[tab]||sellView,home:homeView,kat:katView,craft:craftView,rat:ratView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:lexView,bag:bagView,day:dayView}[panel](p));
+ $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView}[tab]||sellView,home:homeView,kat:katView,craft:craftView,rat:ratView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:lexView,fab:fabView,tier:tierView,bag:bagView,day:dayView}[panel](p));
  $('panelB').scrollTop=top;drawn=snap()}
 // neu zeichnen, wenn der andere etwas verändert hat
-const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:0]);
+const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='fab'?Math.floor(Date.now()/4000):0]);
 setInterval(()=>{if(panel&&snap()!==drawn)drawPanel()},700);
 
 // ---------- Supermarkt ----------
 const coins=()=>Math.max(0,have('coin'));
-const GOODS=[['wood','Holz',2],['stone','Stein',3],['berry','Obst',4],['veg','Möhre',8],['fish','Kleiner Fisch',10]];
+const GOODS=[['wood','Holz',2],['stone','Stein',3],['berry','Obst',4],['veg','Möhre',8],['fish','Kleiner Fisch',10],['brett','Bretter',7],['ziegel','Ziegel',10],['bier','Inselbräu',26]];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dice=(s,n)=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return(h>>>0)%n};
 // jeden Tag sind eine Ware und eine Fischart besonders gefragt (doppelter Preis)
@@ -156,10 +156,10 @@ const hot=()=>[GOODS[dice(today()+'ware',4)][0],'f:'+FISH.filter(f=>f.r<3)[dice(
 function sell(p,key,n,price){n=Math.min(n,have(key));if(n<=0)return;const s=stats[p],g=n*price;
  s.spent[key]=(s.spent[key]||0)+n;s.got.coin=(s.got.coin||0)+g;s.got.sold=(s.got.sold||0)+g;bump(p,'sell',g);savePlayer(p);say('Verkauft: +'+g+' Perlen',1500);drawPanel()}
 function buy(p,price,fn){if(coins()<price)return say('Dafür habt ihr noch nicht genug Perlen.');
- const s=stats[p];s.spent.coin=(s.spent.coin||0)+price;fn(s);savePlayer(p);drawPanel()}
+ const s=stats[p],l=shopLvl(),laden=panel==='shop';s.spent.coin=(s.spent.coin||0)+price;fn(s);if(laden){s.got.shop=(s.got.shop||0)+price;shopPaid(p,l)}savePlayer(p);drawPanel()}
 const row=(icon,name,sub,...right)=>el('div',{className:'ware'},el('span',{className:'ic'},icon),el('div',{className:'mid'},el('b',{},name),el('small',{},sub)),...right);
 function sellView(p){
- const h=hot(),out=[],items=[...GOODS.map(([k,n,c])=>({k,n,c,i:RES[k]})),...FISH.map(f=>({k:'f:'+f.id,n:f.n,c:f.p,i:pic(f)}))];
+ const h=hot(),out=[shopKopf()],items=[...GOODS.map(([k,n,c])=>({k,n,c,i:RES[k]})),...FISH.map(f=>({k:'f:'+f.id,n:f.n,c:f.p,i:pic(f)}))];
  const hs=items.filter(q=>h.includes(q.k)).map(q=>q.n);
  out.push(el('p',{className:'info'},'Heute besonders gefragt (doppelter Preis): ',el('b',{},hs.join(' und '))));
  let any=0,fishSum=0;
@@ -168,12 +168,12 @@ function sellView(p){
  if(!any)out.push(el('p',{className:'info'},'Euer Lager ist leer. Geht angeln, ernten oder sammeln und kommt wieder!'));
  return out}
 function buyView(p){
- const rod=stats[p].rod||0,out=[el('h3',{},'Köder (für euch beide, je 5 Stück)')];
- for(const b of BAITS.slice(1))out.push(row(b.i,b.n,b.d+' · Vorrat: '+Math.max(0,have('b:'+b.id)),el('button',{className:'p1',onclick:()=>buy(p,b.p,s=>{s.got['b:'+b.id]=(s.got['b:'+b.id]||0)+5;if(!s.bait||s.bait==='brot')s.bait=b.id;say(b.n+' × 5 gekauft',1500)})},b.p+' ',pearl())));
+ const rod=stats[p].rod||0,l=shopLvl(),out=[shopKopf(),el('h3',{},'Köder (für euch beide, je 5 Stück)')];
+ for(const b of BAITS.slice(1))out.push(row(b.i,b.n,b.d+' · Vorrat: '+Math.max(0,have('b:'+b.id)),BAITS.indexOf(b)>l?abLaden(BAITS.indexOf(b)):el('button',{className:'p1',onclick:()=>buy(p,b.p,s=>{s.got['b:'+b.id]=(s.got['b:'+b.id]||0)+5;if(!s.bait||s.bait==='brot')s.bait=b.id;say(b.n+' × 5 gekauft',1500)})},b.p+' ',pearl())));
  out.push(el('h3',{},'Deine Angelrute'));
- RODS.forEach((r,i)=>{if(i)out.push(row('🎣',r.n,r.d,i<=rod?el('span',{className:'ok'},'✓ gekauft'):i===rod+1?el('button',{className:'p1',onclick:()=>buy(p,r.p,s=>{s.rod=i;say(r.n+' gekauft!',2000)})},r.p+' ',pearl()):el('span',{className:'zu'},'erst '+RODS[i-1].n)))});
+ RODS.forEach((r,i)=>{if(i)out.push(row('🎣',r.n,r.d,i<=rod?el('span',{className:'ok'},'✓ gekauft'):i>l?abLaden(i):i===rod+1?el('button',{className:'p1',onclick:()=>buy(p,r.p,s=>{s.rod=i;say(r.n+' gekauft!',2000)})},r.p+' ',pearl()):el('span',{className:'zu'},'erst '+RODS[i-1].n)))});
  out.push(el('h3',{},'Baumaterial (je 10 Stück)'));
- for(const[k,n,c]of[['wood','Holz',50],['stone','Stein',70]])out.push(row(RES[k],n,'Vorrat: '+Math.max(0,have(k)),el('button',{className:'p1',onclick:()=>buy(p,c,s=>{s.got['x'+k]=(s.got['x'+k]||0)+10;say('+10 '+n,1500)})},c+' ',pearl())));
+ for(const[k,n,c,a]of[['wood','Holz',50,1],['stone','Stein',70,2],['berry','Obst',90,3]])out.push(row(RES[k],n,'Vorrat: '+Math.max(0,have(k)),a>l?abLaden(a):el('button',{className:'p1',onclick:()=>buy(p,c,s=>{s.got['x'+k]=(s.got['x'+k]||0)+10;say('+10 '+n,1500)})},c+' ',pearl())));
  return out}
 // ---------- Angelkoffer ----------
 function bagView(p){
