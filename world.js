@@ -1,6 +1,7 @@
 // 3D-Darstellung der Insel. Spielregeln und Speichern stehen in index.html.
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
+import {modell} from './moebel.js?v=9';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -394,15 +395,17 @@ const putTag=(el,v)=>{const[x,y,ok]=toScreen(v);el.style.display=ok?'block':'non
 
 function fishMesh(x){const d=x.d,l=d.l||1,h=d.h||1,k=.17+.06*x.r,m=mesh(build([{g:ball(14),c:d.c,s:[k*1.25*l,k*.62*h,k*.4]},{g:ball(12),c:d.b||'#fff0d8',at:[-.01,-k*.16*h,0],s:[k*1.1*l,k*.5*h,k*.37]},{g:new THREE.ConeGeometry(k*.5,k*.7,4),c:d.fin||d.c,at:[k*1.45*l,0,0],rot:[0,0,Math.PI/2],s:[1,1,.3]},{g:new THREE.ConeGeometry(k*.3,k*.45,4),c:d.fin||d.c,at:[0,k*.68*h,0],s:[1.5,1,.3]},...[-1,1].flatMap(s=>[{g:ball(8),c:'#fff',at:[-k*.82*l,k*.12*h,s*k*.27],s:k*.13},{g:ball(8),c:'#17120f',at:[-k*.86*l,k*.12*h,s*k*.34],s:k*.09}])]),charMat);m.castShadow=false;return m}
 function animate(p,t,dt){
- const c=chars[p],f=figure(p),x=c.x/T,z=c.y/T;
- f.g.visible=true;f.g.position.set(x,floorAt(x,z),z);
+ const c=chars[p],f=figure(p),x=c.x/T,z=c.y/T,S=c.room?inner:scene;
+ if(f.g.parent!==S)S.add(f.g,f.line,f.bob);
+ f.g.visible=true;f.g.position.set(x,c.room?(c.sit?c.sit-.17:0):floorAt(x,z),z);
  let dy=Math.atan2(c.dx,c.dy)-f.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));f.yaw+=dy*Math.min(1,dt*14);f.g.rotation.y=f.yaw;
  const w=c.walk>0,s=w?Math.sin(c.walk):0;
  f.legL.rotation.x=s*.95;f.legR.rotation.x=-s*.95;f.armL.rotation.x=-s*.9;f.armR.rotation.x=s*.9;
  f.body.position.y=.205+(w?Math.abs(Math.cos(c.walk))*.035:Math.sin(t*2+p)*.006);f.body.rotation.x=w?.1:0;
  f.head.rotation.z=w?Math.sin(c.walk)*.04:Math.sin(t*.9+p)*.03;
  f.blink-=dt;if(f.blink<0)f.blink=2+Math.random()*3;for(const e of f.eyes)e.scale.y=f.blink<.12?.1:1;
- if(acts[p]!==f.acts){f.acts=acts[p];f.swing=0}
+ if(c.sit){f.legL.rotation.x=f.legR.rotation.x=-1.35;f.armL.rotation.x=f.armR.rotation.x=-.5}
+ if(acts[p]!==f.acts){f.acts=acts[p];f.swing=c.room?1:0}
  const fi=fishing[p];
  f.rod.visible=!!fi;f.axe.visible=f.swing<1&&!fi;
  if(f.swing<1){f.swing=Math.min(1,f.swing+dt*3.2);const q=f.swing;f.armR.rotation.x=q<.4?-2.7*(q/.4):-2.7+2.4*((q-.4)/.6)}
@@ -426,12 +429,81 @@ const marker=(()=>{const c=document.createElement('canvas');c.width=c.height=128
 const flies=[...Array(6)].map((_,i)=>{const g=new THREE.Group(),col=['#ffffff','#ffe066','#8fd0ff'][i%3],w=s=>{const q=mesh(build([{g:ball(6),c:col,at:[s*.055,0,-.02],s:[.055,.006,.05]},{g:ball(6),c:col,at:[s*.04,0,.045],s:[.035,.006,.035]}]));q.castShadow=q.receiveShadow=false;g.add(q);return q};
  const o={g,a:w(-1),b:w(1),cx:6+R()*17,cz:5+R()*11,p:R()*9};scene.add(g);return o});
 
+// ---------- Zimmer: eigene Szene ----------
+const inner=new THREE.Scene();inner.background=new THREE.Color('#4b3a34');
+inner.add(new THREE.HemisphereLight('#fff6ea','#d8b894',2.1));
+const lamp=new THREE.DirectionalLight('#ffeccb',1.9);lamp.castShadow=true;lamp.shadow.mapSize.set(1536,1536);lamp.shadow.radius=4;lamp.shadow.normalBias=.02;lamp.shadow.bias=-.0004;
+Object.assign(lamp.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:30});inner.add(lamp,lamp.target);
+const FG={};function furn(id){if(!FG[id]){const m=modell(id,{THREE,box,cyl,ball});FG[id]={g:build(m.p),l:m.g.length?build(m.g):null}}return FG[id]}
+function furnMesh(id,m=mat){const f=furn(id),o=mesh(f.g,m);if(f.l){const l=new THREE.Mesh(f.l,m===mat?glowMat:m);o.add(l)}return o}
+function pattern(o,floor){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=o.a;x.fillRect(0,0,256,256);x.fillStyle=x.strokeStyle=o.b;
+ const dot=(a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+ if(o.m==='streifen')for(let i=0;i<4;i++)x.fillRect(i*64,0,32,256);
+ if(o.m==='punkte')for(let i=0;i<4;i++)for(let j=0;j<4;j++)dot(32+i*64+(j%2?16:-16),32+j*64,floor?7:11);
+ if(o.m==='kreise')for(const[a,b]of[[64,64],[192,192]]){dot(a,b,52);x.fillStyle=o.a;dot(a,b,34);x.fillStyle=o.b;dot(a,b,16)}
+ if(o.m==='blatt')for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.save();x.translate(32+i*64,32+j*64);x.rotate((i+j)%2?.7:-.7);x.beginPath();x.ellipse(0,0,9,22,0,0,7);x.fill();x.restore()}
+ if(o.m==='sterne')for(const[a,b,r]of[[40,50,9],[150,30,5],[210,110,8],[90,140,5],[30,210,6],[170,200,10]]){x.beginPath();for(let k=0;k<10;k++){const q=k*Math.PI/5-Math.PI/2,s=k%2?r*.45:r*1.3;x.lineTo(a+Math.cos(q)*s,b+Math.sin(q)*s)}x.fill()}
+ if(o.m==='dielen')for(let j=0;j<4;j++){x.fillRect(0,j*64,256,4);x.fillRect((j*97)%256,j*64,4,64)}
+ if(o.m==='fliesen')for(let i=0;i<2;i++){x.fillRect(0,i*128,256,5);x.fillRect(i*128,0,5,256)}
+ if(o.m==='schach')for(let i=0;i<2;i++)x.fillRect(i*128,i*128,128,128);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
+let shellSig='',shellG=null;const placed=new Map();const WH=2.35;
+function drawShell(h){const c=roomOf(h).cfg,S=sizeOf(h),sig=JSON.stringify([h,c]);if(sig===shellSig)return;
+ if(shellG){inner.remove(shellG);shellG.traverse(o=>{o.geometry?.dispose();if(o.material?.map){o.material.map.dispose();o.material.dispose()}})}
+ if(!shellSig.startsWith('["'+h+'"')){for(const m of placed.values())inner.remove(m.m);placed.clear()}
+ shellSig=sig;shellG=new THREE.Group();shadowDirty=true;
+ const tw=pattern(WALLS.find(q=>q.id===c.w)||WALLS[0]),tf=pattern(FLOORS.find(q=>q.id===c.f)||FLOORS[0],true);
+ const plane=(w,d,tx,u,v)=>{const t=tx.clone();t.repeat.set(u,v);t.needsUpdate=true;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),curved(new THREE.MeshLambertMaterial({map:t})));m.receiveShadow=true;shellG.add(m);return m};
+ const f=plane(S.w,S.d,tf,S.w/2,S.d/2);f.rotation.x=-Math.PI/2;f.position.set(S.w/2,0,S.d/2);
+ plane(S.w,WH,tw,S.w/2,WH/2).position.set(S.w/2,WH/2,0);
+ const l=plane(S.d,WH,tw,S.d/2,WH/2);l.rotation.y=Math.PI/2;l.position.set(0,WH/2,S.d/2);const r=plane(S.d,WH,tw,S.d/2,WH/2);r.rotation.y=-Math.PI/2;r.position.set(S.w,WH/2,S.d/2);
+ const ps=[],w='#fffaf0',wood='#a9713f';
+ ps.push({g:box(S.w,.16,.07,.03),c:w,at:[S.w/2,.08,.035]},{g:box(S.w+.36,.16,.2,.05),c:wood,at:[S.w/2,WH+.06,-.08]});
+ for(const x of[0,S.w]){const q=x?-1:1;ps.push({g:box(.07,.16,S.d,.03),c:w,at:[x+q*.035,.08,S.d/2]},{g:box(.2,.16,S.d+.2,.05),c:wood,at:[x-q*.08,WH+.06,S.d/2]},{g:box(.2,WH+.14,.2,.05),c:wood,at:[x-q*.08,WH/2+.07,S.d+.02]});
+  for(const z of S.d>6?[2.2,5.6]:[S.d/2])ps.push({g:box(.09,1,1.2,.03),c:w,at:[x,1.4,z]},{g:box(.09,.86,.5,.03),c:'#a9e2f7',at:[x+q*.02,1.4,z-.28]},{g:box(.09,.86,.5,.03),c:'#a9e2f7',at:[x+q*.02,1.4,z+.28]},{g:box(.24,.07,1.3,.03),c:w,at:[x+q*.08,.88,z]})}
+ // Fußmatte an der Tür
+ ps.push({g:box(1.7,.05,.62,.02),c:'#d9574a',at:[S.w/2,.015,S.d-.36]},{g:box(1.46,.05,.4,.02),c:'#f6d9a4',at:[S.w/2,.022,S.d-.36]},{g:box(S.w+.3,.12,.22,.05),c:wood,at:[S.w/2,-.05,S.d+.1]});
+ const m=mesh(build(ps));m.castShadow=false;shellG.add(m);inner.add(shellG);
+ lamp.position.set(S.w/2-3.4,9.5,S.d/2+5.2);lamp.target.position.set(S.w/2,0,S.d/2)}
+function put(m,id,x,y,r,lift=0){const it=itemOf(id),[w,d]=dims(it,r);if(it.e==='w')m.position.set(x+.5,1.5,.01);else{m.position.set(x+w/2,lift,y+d/2);m.rotation.y=r*Math.PI/2}}
+function roomSync(h){drawShell(h);const it=roomOf(h).items;
+ for(const[k,v]of placed)if(!it[k]||it[k].i!==v.i||it[k].r!==v.r){inner.remove(v.m);placed.delete(k);shadowDirty=true}
+ for(const k in it)if(!placed.has(k)){const v=it[k],m=furnMesh(v.i),[x,y]=k.split('_').map(q=>parseInt(q));put(m,v.i,x,y,v.r);if(itemOf(v.i).e==='r')m.castShadow=false;inner.add(m);placed.set(k,{m,i:v.i,r:v.r});shadowDirty=true}}
+// Vorschau beim Einrichten
+const preMat=curved(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.72}));
+const plate=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),curved(new THREE.MeshBasicMaterial({color:'#6fdc5a',transparent:true,opacity:.45,depthWrite:false})));plate.renderOrder=3;plate.visible=false;inner.add(plate);
+let pre=null,preId='',mouse=null;
+function drawDeco(h){const on=deco&&(deco.id?deco.cell:deco.over);
+ if(deco&&mouse)decoMove(pickPoint());
+ if(pre&&(!deco?.id||preId!==deco.id)){inner.remove(pre);pre=null;preId=''}
+ if(deco?.id&&deco.cell){if(!pre){pre=furnMesh(deco.id,preMat);pre.castShadow=false;inner.add(pre);preId=deco.id}put(pre,deco.id,deco.cell.x,deco.cell.y,deco.r,.05)}
+ if(pre)pre.visible=!!deco.cell;
+ plate.visible=!!on;if(!on)return;
+ let id,x,y,r;if(deco.id){id=deco.id;({x,y}=deco.cell);r=deco.r}else{const v=roomOf(h).items[deco.over];if(!v){plate.visible=false;return}id=v.i;r=v.r;[x,y]=deco.over.split('_').map(q=>parseInt(q))}
+ const it=itemOf(id),[w,d]=dims(it,r);plate.material.color.set(deco.id?(deco.ok?'#6fdc5a':'#ff5a4a'):'#ffd84a');
+ if(it.e==='w'){plate.rotation.x=Math.PI/2;plate.scale.set(.96,1,.8);plate.position.set(x+.5,1.5,.012)}else{plate.rotation.x=0;plate.scale.set(w*.97,1,d*.97);plate.position.set(x+w/2,.03,y+d/2)}}
+const ray=new THREE.Raycaster();
+function pickPoint(){const h=myRoom();if(!h||!mouse)return null;const S=sizeOf(h);ray.setFromCamera(new THREE.Vector2(mouse[0]/innerWidth*2-1,1-mouse[1]/innerHeight*2),camera);
+ const o=ray.ray.origin,d=ray.ray.direction,t=-o.y/d.y,x=o.x+d.x*t,z=o.z+d.z*t,tw=-o.z/d.z,wx=o.x+d.x*tw,wy=o.y+d.y*tw,wall=z<0||t<0;
+ if(!wall&&(x<-1||x>S.w+1||z>S.d+1.5))return null;return{x,z:Math.max(0,z),wall:wall&&wy<WH,wx:Math.max(0,Math.min(S.w-.01,wall?wx:x))}}
+canvas.addEventListener('pointermove',e=>{mouse=[e.clientX,e.clientY]});canvas.addEventListener('pointerleave',()=>{mouse=null;if(deco)deco.cell=null});
+canvas.addEventListener('pointerdown',e=>{if(!deco||e.button)return;mouse=[e.clientX,e.clientY];decoClick(pickPoint());syncT=-1e9});
+canvas.addEventListener('contextmenu',e=>{if(deco){e.preventDefault();turn()}});
+// Vorschaubilder für Katalog und Leiste, einmalig mit einem kleinen zweiten Zeichner
+const pics={};let tr=null,ts2,tc;
+window.moebelBild=id=>{if(pics[id])return pics[id];
+ try{if(!tr){tr=new THREE.WebGLRenderer({antialias:true,alpha:true});tr.setPixelRatio(1);tr.setSize(144,144);ts2=new THREE.Scene();ts2.add(new THREE.HemisphereLight('#ffffff','#d8c4a4',2.3));const l=new THREE.DirectionalLight('#fff3dc',2);l.position.set(-3,5,5);ts2.add(l);tc=new THREE.PerspectiveCamera(24,1,.1,50)}
+  const f=furn(id),o=new THREE.Group(),pm=new THREE.MeshLambertMaterial({vertexColors:true}),bm=new THREE.MeshBasicMaterial({vertexColors:true});o.add(new THREE.Mesh(f.g,pm));if(f.l)o.add(new THREE.Mesh(f.l,bm));ts2.add(o);
+  const b=new THREE.Box3().setFromObject(o),c=b.getCenter(V(0,0,0)),r=b.getSize(V(0,0,0)).length()/2,fl=itemOf(id).e==='r',D=r/Math.sin(12*Math.PI/180)*.92;
+  tc.position.set(c.x+D*(fl?0:.42),c.y+D*(fl?.75:.42),c.z+D*(fl?.66:.8));tc.lookAt(c);tr.render(ts2,tc);pics[id]=tr.domElement.toDataURL();ts2.remove(o);pm.dispose();bm.dispose();return pics[id]}catch(e){return''}};
+
 // ---------- Kamera und Hauptschleife ----------
 let zoom=.45,zoomTo=.45;const cam={x:14,z:11.5,p:.3,d:6.4,y:.62},fade=new Set();
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoomTo=Math.min(1,Math.max(0,zoomTo+Math.sign(e.deltaY)*.1))},{passive:false});
 const val=id=>document.getElementById(id).value;
 function menuFigure(t){const c=chars[0];c.name=val('name').trim()||'Du';c.col=val('col');c.look={h:+val('hs'),c:val('hc'),s:val('sk'),o:+val('of')};c.dx=Math.sin(t*.7)*.55;c.dy=1}
-function walkable(x,z){if(onBridge(x,z))return true;
+function walkable(x,z){const h=myRoom();if(h)return inRoomFree(h,x,z);
+ if(onBridge(x,z))return true;
  const tx=Math.floor(x),ty=Math.floor(z),o=thing(tx,ty);
  return sample(Lm,x,z)>.57&&!(o&&['tree','rock','bush','house','shop','part','fence','bench','lamp'].includes(o.k))}
 let last=performance.now(),sent=0,hudT=0,syncT=-1e9,slow=0,frames=0,vw=0,vh=0;
@@ -441,21 +513,24 @@ function frame(ts){
  const p=+mode||0;
  if(p){const c=chars[p];let dx=0,dy=0;
   for(const[u,d,l,r]of MOVE){if(keys[u])dy=-1;if(keys[d])dy=1;if(keys[l])dx=-1;if(keys[r])dx=1}
-  if((dx||dy)&&!fishing[p]?.reel){delete fishing[p];c.dx=dx;c.dy=dx?0:dy;const s=3.5*dt/Math.hypot(dx,dy),x=c.x/T,z=c.y/T,m=.16;
+  if((dx||dy)&&!fishing[p]?.reel&&!c.leaving){if(c.sit)standUp(c);delete fishing[p];c.dx=dx;c.dy=dx?0:dy;const s=3.5*dt/Math.hypot(dx,dy),x=c.x/T,z=c.y/T,m=.16;
    const ok=(a,b)=>walkable(a-m,b)&&walkable(a+m,b)&&walkable(a,b-m)&&walkable(a,b+m),stuck=!ok(x,z);
    let nx=x,nz=z;if(stuck||ok(x+dx*s,z))nx+=dx*s;if(stuck||ok(nx,z+dy*s))nz+=dy*s;
-   c.x=Math.max(1,Math.min(W-1,nx))*T;c.y=Math.max(1,Math.min(H-1,nz))*T;c.walk+=dt*11}else c.walk=0;
+   if(c.room){const S=sizeOf(c.room);nx=Math.max(.3,Math.min(S.w-.3,nx));nz=Math.max(.35,Math.min(S.d-.15,nz));if(dy>0&&nz>S.d-.32&&Math.abs(nx-S.w/2)<.95)leaveHouse(p)}
+   c.x=(c.room?nx:Math.max(1,Math.min(W-1,nx)))*T;c.y=(c.room?nz:Math.max(1,Math.min(H-1,nz)))*T;c.walk+=dt*11}else c.walk=0;
   const f=fishing[p];reelStep(p,dt);if(f&&!f.reel&&Date.now()>f.at+1300){delete fishing[p];say('Der Fisch ist entwischt.')}
   // stillstehend nur einmal pro Sekunde senden
   if(ts-sent>(c.walk>0?100:1000)||f!==frame.f||acts[p]!==frame.a||held[p]!==frame.h){sent=ts;frame.h=held[p];frame.f=f;frame.a=acts[p];
-   send('pos',{slot:p,x:Math.round(c.x),y:Math.round(c.y),dx:c.dx,dy:c.dy,walking:c.walk>0,name:c.name,col:c.col,look:c.look,a:acts[p],f:fishing[p]?[f.x,f.y]:null,h:held[p]?held[p].i:null})}
+   send('pos',{slot:p,x:Math.round(c.x),y:Math.round(c.y),dx:c.dx,dy:c.dy,walking:c.walk>0,name:c.name,col:c.col,look:c.look,a:acts[p],f:fishing[p]?[f.x,f.y]:null,h:held[p]?held[p].i:null,rm:c.room||null,st:c.sit||0})}
   if(held[p]&&Date.now()>held[p].until)delete held[p]}
- if(ts-syncT>200){syncT=ts;sync()}
+ const home=myRoom();if(home!==frame.home){frame.home=home;shadowDirty=true;syncT=-1e9;frame.snap=true;for(const q in figs)figs[q].g.visible=figs[q].line.visible=figs[q].bob.visible=false}
+ if(ts-syncT>200){syncT=ts;home?roomSync(home):sync()}
+ if(home)drawDeco(home);
  // Figuren
  bang.style.display='none';
  if(!p)menuFigure(t);
  for(const q of[0,1,2]){let on=q===p;
-  if(!on&&remote[q]&&Date.now()-remote[q].seen<4000){on=true;const c=chars[q],r=remote[q],k=Math.min(1,dt*12);
+  if(!on&&remote[q]&&Date.now()-remote[q].seen<4000){on=true;const c=chars[q],r=remote[q],k=Math.min(1,dt*12);if((c.room||null)!==home)on=false;
    c.x+=(r.x-c.x)*k;c.y+=(r.y-c.y)*k;c.dx=r.dx;c.dy=r.dy;c.walk=r.walking?c.walk+dt*11:0;
    if(Number.isFinite(r.a))acts[q]=r.a;
    if(Array.isArray(r.f)&&r.f.every(Number.isFinite)&&r.f.length===2)fishing[q]={x:r.f[0],y:r.f[1]};else delete fishing[q];
@@ -465,21 +540,27 @@ function frame(ts){
  for(const o of objs.values()){const u=o.m.userData;if(u.pop<1){shadowDirty=true;u.pop=Math.min(1,u.pop+dt*2.6);const q=u.pop-1;o.m.scale.setScalar(Math.max(.01,(1+2.7*q*q*q+1.7*q*q)*(u.s||1)))}}
  for(let i=leaving.length-1;i>=0;i--){const l=leaving[i];shadowDirty=true;l.t+=dt*(l.fall?1.5:4);if(l.t>=1){scene.remove(l.m);leaving.splice(i,1);continue}
   if(l.fall){l.m.rotation.z=l.dir*1.5*l.t*l.t;if(l.t>.75)l.m.scale.setScalar((1-l.t)*4*(l.m.userData.s||1)+.001)}else l.m.scale.setScalar((1-l.t)*(l.m.userData.s||1)+.001)}
- for(const f of flies){const a=t*.35+f.p,x=f.cx+Math.sin(a)*2.6+Math.sin(a*2.7),z=f.cz+Math.cos(a*1.3)*2.2;f.g.position.set(x,.9+Math.sin(a*4)*.25,z);f.g.rotation.y=a*2;const q=Math.sin(t*16+f.p)*.9;f.a.rotation.z=-q;f.b.rotation.z=q}
+ if(!home)for(const f of flies){const a=t*.35+f.p,x=f.cx+Math.sin(a)*2.6+Math.sin(a*2.7),z=f.cz+Math.cos(a*1.3)*2.2;f.g.position.set(x,.9+Math.sin(a*4)*.25,z);f.g.rotation.y=a*2;const q=Math.sin(t*16+f.p)*.9;f.a.rotation.z=-q;f.b.rotation.z=q}
  // Kamera
  // im Startfenster steht die eigene Figur links neben dem Fenster
  let tx=chars[p].x/T,tz=chars[p].y/T;if(!p&&vw>=860)tx+=cam.d*Math.tan(Math.PI*14/180)*vw/vh*.5;
  const k=1-Math.exp(-dt*7);cam.x+=(tx-cam.x)*(p?k:1);cam.z+=(tz-cam.z)*(p?k:1);zoom+=(zoomTo-zoom)*Math.min(1,dt*8);
  const e=1-Math.exp(-dt*3.2),wp=p?.46+zoom*.5:.3,wd=p?(7.2+zoom*9.5)*1.28:6.4;cam.p+=(wp-cam.p)*e;cam.d+=(wd-cam.d)*e;cam.y+=((p?.75:.62)-cam.y)*e;
  const pitch=cam.p,dist=cam.d;bend.uFocus.value=dist+1.5;haze.value=scene.fog.near=dist+17;scene.fog.far=dist+53;
- camera.position.set(cam.x,cam.y+Math.sin(pitch)*dist,cam.z+Math.cos(pitch)*dist);camera.lookAt(cam.x,cam.y,cam.z);
+ bend.uBend.value=home?0:.017;
+ if(home){ // das ganze Zimmer im Blick
+  const S=sizeOf(home),q=.82,tn=Math.tan(Math.PI*14/180),D=Math.max((S.w+1)/2/tn/(vw/vh)+S.d*.35,(S.d*Math.sin(q)+WH*Math.cos(q)+1.5)/2/tn)*(.8+zoom*.45),y=.3,z=S.d/2+.2;
+  camera.position.set(S.w/2,y+Math.sin(q)*D,z+Math.cos(q)*D);camera.lookAt(S.w/2,y,z)}
+ else{if(frame.snap){cam.x=tx;cam.z=tz}
+ camera.position.set(cam.x,cam.y+Math.sin(pitch)*dist,cam.z+Math.cos(pitch)*dist);camera.lookAt(cam.x,cam.y,cam.z)}
+ frame.snap=false;camera.updateMatrixWorld();
  sky.material.uniforms.uX.value=cam.x*.05;
  // Bäume und Häuser, die die eigene Figur verdecken, werden durchsichtig
- for(const o of objs.values()){o.m.visible=!!p||o.m.position.z<tz+.3; // Vorschau: freie Sicht
+ if(!home)for(const o of objs.values()){o.m.visible=!!p||o.m.position.z<tz+.3; // Vorschau: freie Sicht
   if(!/tree|fruit|house/.test(o.g)||o.g[0]==='s')continue;const hs=o.g[0]==='h',dz=o.m.position.z-cam.z,ddx=Math.abs(o.m.position.x-chars[p].x/T);
   const hide=dz>.25&&dz<(hs?3.4:3.2)&&ddx<(hs?1.35:1.15);
   if(hide!==fade.has(o)){hide?fade.add(o):fade.delete(o);o.m.material=hide?ghost:mat;o.m.renderOrder=hide?2:0}}
- if(p){const c=chars[p],s=spots(c,TOOLS[c.tool].k),b=s.length>1;marker.visible=!fishing[p];marker.scale.setScalar(b?2:1);
+ if(p&&!home){const c=chars[p],s=spots(c,TOOLS[c.tool].k),b=s.length>1;marker.visible=!fishing[p];marker.scale.setScalar(b?2:1);
   const mx=s[0][0]+(b?1:.5),mz=s[0][1]+(b?1:.5);marker.position.set(mx,Math.max(heightAt(mx,mz),WATER)+.05,mz)}
  // Bildgröße richtet sich nach dem Pixelbudget der Stufe
  if(vw!==innerWidth||vh!==innerHeight||frame.l!==level){vw=innerWidth;vh=innerHeight;frame.l=level;const L=LEVELS[level];
@@ -491,7 +572,7 @@ function frame(ts){
    if(ok&&level===1&&!mode&&document.activeElement===document.body&&!document.getElementById('name').value)location.reload()}}}
  if(shadowDirty&&++shadowTick%2===0){renderer.shadowMap.needsUpdate=true;shadowDirty=false}
  if(ts-hudT>300){hudT=ts;hud()}
- renderer.render(scene,camera)}
+ renderer.render(home?inner:scene,camera)}
 // Grafik-Menü
 const gfx=document.getElementById('gfx'),fpsEl=document.getElementById('fps');gfx.value=choice;
 function fps(ms){fpsEl.textContent=Math.round(1000/ms)+' Bilder/s · '+LEVELS[level].n}
