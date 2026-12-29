@@ -21,7 +21,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 #opt{left:10px;top:66px;font-size:13px;padding:6px 14px}#opt summary{cursor:pointer}#opt div{opacity:.75;margin-top:4px}#soft{background:#ffe3c2;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
 .tag{position:fixed;left:0;top:0;padding:1px 10px;border-radius:12px;background:#fff6dfe8;font-size:14px;pointer-events:none;white-space:nowrap;will-change:transform}
 .bang{color:#e8483f;font-size:30px;font-weight:900;background:none;-webkit-text-stroke:5px #fff;paint-order:stroke fill}
-#goal{top:58px}#menu{position:fixed;z-index:2;top:10px;right:10px;display:flex;gap:6px}#menu button{border:0;background:#fff8e6f2;border-radius:18px;padding:9px 14px;box-shadow:0 3px 14px #2a4a2a40}
+#goal{top:58px}#menu{flex-wrap:wrap;justify-content:flex-end;position:fixed;z-index:2;top:10px;right:10px;display:flex;gap:6px}#menu button{border:0;background:#fff8e6f2;border-radius:18px;padding:9px 14px;box-shadow:0 3px 14px #2a4a2a40}
 .perle{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.12em;background:radial-gradient(circle at 34% 30%,#fff 12%,#ffe9f3 38%,#d9b8dc 78%,#b592c4);box-shadow:0 0 0 1px #a98ab855}
 .geld{font-weight:800;white-space:nowrap}
 #reel{display:none;bottom:120px;left:50%;transform:translateX(-50%);width:270px;text-align:center}#reel .b{height:16px;border-radius:9px;background:#e8dcbd;overflow:hidden;margin:5px 0}#reel .b span{display:block;height:100%;border-radius:9px;background:#5fbf55}#reel .s{height:9px}#reel .s span{background:#e8573f}#reel small{opacity:.7;font-size:11px}#reel.pull{background:#ffd9cf}#reel.pull #reelT{color:#c8351f}#reelT{font-size:18px}
@@ -34,7 +34,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 #panelB h3{margin:16px 0 6px;font-size:15px;opacity:.8}.info{margin:6px 0 10px;font-weight:500}
 .ware{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:8px 12px;margin:7px 0}.ware .ic{width:56px;text-align:center;font-size:26px;flex:none}.ware .mid{flex:1;min-width:0}.ware small,.karte small{display:block;font-weight:500;opacity:.8;font-size:12.5px}
 .ok{color:#2f8a3a;font-weight:800;white-space:nowrap}.zu{opacity:.75;font-size:13px}
-.karte b{display:block;margin-top:4px}
+.karte b{display:block;overflow-wrap:anywhere;hyphens:auto;margin-top:4px}
 .lex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}.karte{background:#fff;border-radius:18px;padding:10px;text-align:center;border:3px solid #e9e0c8}.karte .pic{width:104px}.karte.r2{border-color:#8ccf8a}.karte.r3{border-color:#6fa8f0}.karte.r4{border-color:#f0b92e}.karte.zu{opacity:1;font-size:15px;background:#f4ecd6}.karte.zu .pic{filter:brightness(0) opacity(.2)}
 .balken{position:relative;height:28px;border-radius:14px;background:#e8dcbd;overflow:hidden;text-align:center}.balken span{position:absolute;inset:0 auto 0 0;background:#8fd488}.balken b{position:relative;line-height:28px;font-size:13px}
 .stempel{display:flex;gap:10px}.stempel span{width:54px;height:54px;border-radius:50%;border:3px dashed #d3c193;display:grid;place-items:center;font-size:27px}.stempel .an{border:3px solid #f0b92e;background:#fff3c9}
@@ -43,13 +43,16 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 .deco #c{cursor:grab}button:disabled{opacity:.5;cursor:default}.karte button{margin-top:6px}
 .reihe{display:flex;gap:8px;flex-wrap:wrap}.wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.sterne{color:#e0a11e;font-size:20px}
 .muster{display:block;height:44px;border-radius:9px;background:var(--a);border:1px solid #0002}.muster.streifen{background:repeating-linear-gradient(90deg,var(--a) 0 9px,var(--b) 9px 18px)}.muster.punkte,.muster.kreise,.muster.sterne,.muster.blatt{background:radial-gradient(circle,var(--b) 28%,transparent 31%) 0 0/16px 16px var(--a)}.muster.dielen{background:repeating-linear-gradient(0deg,var(--a) 0 10px,var(--b) 10px 12px)}.muster.fliesen{background:repeating-linear-gradient(0deg,var(--b) 0 1.5px,transparent 1.5px 14px),repeating-linear-gradient(90deg,var(--b) 0 1.5px,transparent 1.5px 14px),var(--a)}.muster.schach{background:repeating-conic-gradient(var(--a) 0 25%,var(--b) 0 50%) 0 0/20px 20px}
+.karteninsel{width:100%;height:auto;border-radius:18px;display:block;margin-bottom:10px}.zeile{display:flex;justify-content:space-between;padding:6px 12px;border-bottom:1px solid #eadfc2}
+.garderobe{display:flex;gap:18px;align-items:flex-start}.spiegel{width:210px;flex:none;border-radius:22px;background:linear-gradient(#cfeefb,#b9e38f);position:sticky;top:0}.schrank{flex:1;min-width:0}.kleider{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}.kleider .mb{width:100px;height:100px}.farben label{display:flex;align-items:center;gap:6px;margin-right:12px}.schrank input[type=color]{width:52px;height:34px;padding:2px}
+@media(max-width:700px){.garderobe{flex-direction:column}.spiegel{position:static;width:140px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="box" id="res"></div>
 <div class="box" id="goal"></div>
 <div class="box" id="msg"></div>
 <div class="box" id="bar"></div>
-<div id="menu"><button id="lexB">📖 Lexikon</button><button id="katB">📚 Möbel</button><button id="bagB">🎒 Köder</button><button id="dayB">📋 Aufgaben</button></div>
+<div id="menu"><button id="lexB">📖 Lexikon</button><button id="katB">📚 Möbel</button><button id="gardB">👕 Garderobe</button><button id="bagB">🎒 Köder</button><button id="dayB">📋 Aufgaben</button></div>
 <div class="box" id="reel"><b id="reelT"></b><div class="b"><span id="reelP"></span></div><small>Schnurspannung</small><div class="b s"><span id="reelS"></span></div></div>
 <div class="box" id="catch"></div>
 <div class="box" id="hint"></div>
@@ -61,7 +64,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div class="box" id="start">
 <h1>🏝️ Unsere Insel</h1>
 <p><b>Laufen:</b> WASD oder Pfeiltasten · <b>Aktion:</b> E, Leertaste oder Enter · <b>Werkzeug:</b> Q oder 1–0<br>
-Mit der <b>Hand</b> hackt ihr Bäume und Steine, pflückt Obst, angelt am Wasser und erntet Felder. <b>Angeln:</b> bei „!“ drücken, dann <b>E halten</b> und bei „Loslassen!“ kurz loslassen. <b>Mausrad:</b> Kamera näher oder weiter weg. <b>L</b> Lexikon · <b>K</b> Möbel · <b>I</b> Köder · <b>J</b> Aufgaben</p>
+Mit der <b>Hand</b> hackt ihr Bäume und Steine, pflückt Obst, angelt am Wasser und erntet Felder. <b>Angeln:</b> bei „!“ drücken, dann <b>E halten</b> und bei „Loslassen!“ kurz loslassen. <b>Mausrad:</b> Kamera näher oder weiter weg. <b>L</b> Lexikon · <b>K</b> Möbel · <b>G</b> Garderobe · <b>I</b> Köder · <b>J</b> Aufgaben</p>
 <div class="row"><label>Dein Name <input id="name" maxlength="14" autocomplete="off"></label>
 <label>Farbe <input id="col" type="color" value="#ff8a5c"></label></div>
 <div class="row"><label>Kleidung <select id="of"><option value="0">Pulli</option><option value="1">Kleid</option><option value="2">Latzhose</option></select></label></div>
@@ -74,10 +77,11 @@ Mit der <b>Hand</b> hackt ihr Bäume und Steine, pflückt Obst, angelt am Wasser
 <div id="net" style="font-size:13px">Verbinde …</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./spiel.js?v=9"></script>
-<script src="./haus.js?v=9"></script>
+<script src="./spiel.js?v=10"></script>
+<script src="./haus.js?v=10"></script>
+<script src="./insel.js?v=10"></script>
 <script>
-const W=30,H=22,T=48,$=id=>document.getElementById(id);
+const W=44,H=32,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕'};
 const TOOLS=[
  {k:'hand',n:'Hand',i:'✋',c:{}},
@@ -89,25 +93,32 @@ const TOOLS=[
  {k:'lamp',n:'Laterne',i:'🏮',c:{wood:2,stone:3}},
  {k:'house',n:'Haus',i:'🏠',c:{wood:12,stone:8}},
  {k:'shop',n:'Supermarkt',i:'🛒',c:{wood:20,stone:10}},
- {k:'remove',n:'Abreißen',i:'🧹',c:{}}];
+ {k:'remove',n:'Abreißen',i:'🧹',c:{}},
+ {k:'rathaus',n:'Rathaus',i:'🏛️',c:{wood:30,stone:25}},
+ {k:'boutique',n:'Kleiderladen',i:'👗',c:{wood:20,stone:12}},
+ {k:'dig',n:'Wasser',i:'🌊',c:{},coin:10},
+ {k:'fill',n:'Land',i:'🏝️',c:{},coin:15},
+ {k:'steg',n:'Steg',i:'🌉',c:{wood:4}}];
+// Plätze in der Leiste (Tasten 1–0); 'bau' und 'gel' öffnen eine Auswahl
+const SLOTS=[0,1,2,3,4,5,6,'bau','gel',9];
 const GOALS=[
  ['Sammelt 12 Holz',s=>s.total.wood,12],['Fangt 3 Fische',s=>s.total.fish,3],['Baut den Supermarkt',s=>s.n.shop,1],['Entdeckt 5 Fischarten',()=>known(),5],['Baut euer erstes Haus',s=>s.n.house,1],['Stellt 8 Möbel auf',()=>Object.values(rooms).reduce((a,r)=>a+Object.keys(r.items).length,0),8],
- ['Legt 4 Felder an',s=>s.n.field,4],['Erntet 6 Möhren',s=>s.total.veg,6],['Verlegt 15 Wege',s=>s.n.path,15],
+ ['Baut das Rathaus',s=>s.n.rathaus,1],['Werdet ein Dorf',()=>lvl(),2],['Legt 4 Felder an',s=>s.n.field,4],['Erntet 6 Möhren',s=>s.total.veg,6],['Verlegt 15 Wege',s=>s.n.path,15],
  ['Stellt 3 Laternen auf',s=>s.n.lamp,3],['Ein Dorf: 4 Häuser',s=>s.n.house,4],['Entdeckt 15 Fischarten',()=>known(),15],['Füllt das ganze Lexikon',()=>known(),FISH.length]];
 const GROW=60000,REGROW={tree:90000,rock:120000,bush:60000};
 function rnd(x,y){const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)}
-function land(x,y){const dx=(x-W/2+.5)/(W/2-2),dy=(y-H/2+.5)/(H/2-2);return dx*dx+dy*dy+(rnd(x,y)-.5)*.12<1}
 // Fluss von Nord nach Süd, der sich in der Mitte zu einem Teich weitet
 const riverX=y=>21+(y<7?Math.sin((y-7)*.8)*1.1:Math.sin((y-7)*.45)*1.7);
 function pond(x,y){return (x-21)**2/7+(y-7)**2/4<1||Math.abs(x-riverX(y))<1.05}
-const groundAt=(x,y)=>!land(x,y)||pond(x,y)?'water':(!land(x+1,y)||!land(x-1,y)||!land(x,y+1)||!land(x,y-1))?'sand':'grass';
 // feste Holzbrücke (Angaben in Feldern)
 const BRIDGE={x0:riverX(12)-1.6,x1:riverX(12)+2.6,y0:11.95,y1:13.05};
 const onBridge=(x,y)=>x>BRIDGE.x0&&x<BRIDGE.x1&&y>BRIDGE.y0&&y<BRIDGE.y1;
-const fruity=(x,y)=>rnd(x+31,y+17)<.35;
+const fruity=(x,y)=>rnd(x+31,y+17)<.35||['sued','insel'].includes(zone(x,y));
 const GR=[...Array(W*H)].map((_,i)=>groundAt(i%W,Math.floor(i/W)));
 const ground=(x,y)=>x<0||y<0||x>=W||y>=H?'water':GR[y*W+x];
 function naturalAt(x,y){
+ if(landmap[x+'_'+y])return null;
+ if(ground(x,y)==='sand'&&['sued','insel'].includes(zone(x,y)))return rnd(x+9,y+4)<.17?'tree':null; // Palmen
  if(ground(x,y)!=='grass'||(y>10&&y<14&&x>BRIDGE.x0-3&&x<BRIDGE.x1+2)||(Math.abs(x-15)<4&&Math.abs(y-11)<3))return null;
  const r=rnd(x+9,y+4);return r<.13?'tree':r<.19?'rock':r<.25?'bush':null}
 
@@ -146,6 +157,7 @@ async function flush(path){
 function send(event,payload){if(online)channel.send({type:'broadcast',event,payload})}
 function apply(path,d){
  const[kind,id]=String(path).split('/');
+ if(kind==='land'){d?.g==='w'||d?.g==='l'?landmap[id]=d.g:delete landmap[id];landV++;return}
  if(kind==='rooms')return applyRoom(id,String(path).split('/')[2],d);
  if(kind==='tiles'){d?tiles[id]=d:delete tiles[id]}
  else if(kind==='players'&&d){const p=id==='p1'?1:id==='p2'?2:0;if(!p)return;
@@ -154,13 +166,13 @@ function apply(path,d){
   if(d.name)chars[p].name=String(d.name).slice(0,14);if(/^#[0-9a-f]{6}$/i.test(d.col))chars[p].col=d.col;
   if(!mode)document.querySelector('[data-m="'+p+'"]').textContent='Figur '+p+' ('+chars[p].name+')'}}
 function setLook(p,l){const hex=v=>/^#[0-9a-f]{6}$/i.test(v);
- if(l&&[0,1,2,3,4].includes(l.h)&&hex(l.c)&&hex(l.s))chars[p].look={h:l.h,c:l.c,s:l.s,o:[1,2].includes(l.o)?l.o:0}}
+ if(l&&[0,1,2,3,4].includes(l.h)&&hex(l.c)&&hex(l.s))chars[p].look=cleanLook(l)}
 function setTile(x,y,v){const k=x+'_'+y;v?tiles[k]=v:delete tiles[k];save('tiles/'+k,v)}
 function give(p,r,n=1,quiet){stats[p].got[r]=(stats[p].got[r]||0)+n;bump(p,r,n);save('players/p'+p,clone(stats[p]));if(!quiet)say('+'+n+' '+RES[r],1200)}
 function pay(p,c){for(const r in c)stats[p].spent[r]=(stats[p].spent[r]||0)+c[r];if(Object.keys(c).length)save('players/p'+p,clone(stats[p]))}
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-const BIG=['house','shop']; // belegen 2x2 Felder
+const BIG=['house','shop','rathaus','boutique']; // belegen 2x2 Felder
 function thing(x,y){
  const t=tiles[x+'_'+y],n=natural(x,y);
  if(!t||t.k==='cut')for(const[a,b]of[[1,0],[0,1],[1,1]]){const h=tiles[(x-a)+'_'+(y-b)];if(h&&BIG.includes(h.k))return{k:'part',x:x-a,y:y-b}}
@@ -180,6 +192,8 @@ function act(p){
   if(fishing[p]){const f=fishing[p];if(f.reel)return;
    if(now>f.at&&now<f.at+1300)hook(p,f);else{delete fishing[p];say(now<f.at?'Zu früh, der Fisch ist weg.':'Zu spät!')}return}
   if(o&&o.k==='shop')return openPanel('shop');
+  if(o&&o.k==='rathaus')return openPanel('rat');
+  if(o&&o.k==='boutique')return openPanel('mode');
   if(o&&o.k==='house')return enterHouse(p,x,y);
   if(o)acts[p]++;
   if(o&&o.k==='tree'){give(p,'wood',3);if(fruity(x,y))give(p,'berry',1,true);setTile(x,y,{k:'cut',t:now})}
@@ -189,7 +203,7 @@ function act(p){
   else if(!o||o.k==='stump'){
    // auch vom Uferrand aus: Wasser ein kleines Stück weiter vorn zählt
    for(const r of[.85,1.4,1.8]){const wx=c.x/T+c.dx*r,wy=c.y/T+c.dy*r;
-    if(ground(Math.floor(wx),Math.floor(wy))==='water'){acts[p]++;fishing[p]={at:now+(1500+Math.random()*3500)/((stats[p].rod||0)>1?1.7:1),x:c.x/T+c.dx*(r+.5),y:c.y/T+c.dy*(r+.5)};say('Angel ausgeworfen … ('+BAITS.find(b=>b.id===baitOf(p)).n+')',1400);break}}}
+    if(ground(Math.floor(wx),Math.floor(wy))==='water'&&tiles[Math.floor(wx)+'_'+Math.floor(wy)]?.k!=='steg'){acts[p]++;fishing[p]={at:now+(1500+Math.random()*3500)/((stats[p].rod||0)>1?1.7:1),x:c.x/T+c.dx*(r+.5),y:c.y/T+c.dy*(r+.5)};say('Angel ausgeworfen … ('+BAITS.find(b=>b.id===baitOf(p)).n+')',1400);break}}}
   return}
  acts[p]++;
  if(tool.k==='remove'){
@@ -200,12 +214,15 @@ function act(p){
    const back=SIZES.slice(1,(r.cfg.s|0)+1).reduce((a,q)=>a+q.p,0);if(back){stats[p].got.coin=(stats[p].got.coin||0)+back;savePlayer(p);say('Ausbau erstattet: +'+back+' Perlen',3000)}
    if(Object.keys(r.cfg).length){delete rooms[h];save('rooms/'+h,null)}}
   if(t&&t.k!=='cut')setTile(x,y,natural(x,y)?{k:'cut',t:now}:null);return}
+ if(tool.coin)return shape(p,tool.k,x,y);
+ if(tool.k==='steg'){if(ground(x,y)!=='water'||o||onBridge(x+.5,y+.5)||x<1||y<1||x>W-2||y>H-2)return say('Ein Steg gehört aufs Wasser.');
+  if(have('wood')<4)return say('Es fehlt: 4 '+RES.wood);bump(p,'build',1);pay(p,tool.c);return setTile(x,y,{k:'steg',t:now})}
  const need=spots(c,tool.k);
  for(const[a,b]of need){const q=thing(a,b),gr=ground(a,b);
   if(gr==='water'||(q&&q.k!=='stump')||onBridge(a+.5,b+.5))return say(BIG.includes(tool.k)?'Dafür braucht ihr 2×2 freie Felder.':'Hier ist kein Platz.');
   if(gr==='sand'&&tool.k==='field')return say('Auf Sand wächst nichts.')}
  for(const r in tool.c)if(have(r)<tool.c[r])return say('Es fehlt: '+Object.entries(tool.c).map(([r,n])=>n+' '+RES[r]).join(' '));
- if(tool.k==='shop'&&Object.values(tiles).some(t=>t.k==='shop'))return say('Ihr habt schon einen Supermarkt.');
+ if(['shop','rathaus','boutique'].includes(tool.k)&&Object.values(tiles).some(t=>t.k===tool.k))return say('Das steht schon auf eurer Insel.');
  bump(p,'build',1);pay(p,tool.c);setTile(need[0][0],need[0][1],{k:tool.k,t:now})}
 
 // Bedienung
@@ -213,7 +230,7 @@ const keys={};
 const MOVE=[['KeyW','KeyS','KeyA','KeyD'],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']];
 addEventListener('keydown',e=>{
  if(!mode)return;
- const hot={KeyI:'bag',KeyL:'lex',KeyJ:'day',KeyK:'kat',...(myRoom()?{KeyH:'home'}:{})}[e.code];
+ const hot={KeyI:'bag',KeyL:'lex',KeyJ:'day',KeyK:'kat',KeyG:'gard',...(myRoom()?{KeyH:'home'}:{})}[e.code];
  if(panel){if(e.code==='Escape'||hot===panel||(e.code==='KeyE'&&!e.repeat))closePanel();else if(hot)openPanel(hot);return}
  if(hot&&!e.repeat)return openPanel(hot);
  if(myRoom()&&!e.repeat){if(e.code==='KeyB')return setDeco(!deco);if(deco){if(e.code==='Escape')return deco.id?hold(deco.id):setDeco(false);if(e.code==='KeyR')return turn();if(e.code==='KeyX'&&deco.id)return hold(deco.id)}}
@@ -223,24 +240,24 @@ addEventListener('keydown',e=>{
  const a=+mode;
  if(['KeyE','Space','Enter','NumpadEnter'].includes(e.code))act(a);
  if(chars[a].room)return;
- if(e.code==='KeyQ')pick(a,(chars[a].tool+1)%TOOLS.length);
- const n=/^Digit([0-9])$/.exec(e.code);if(n)pick(a,(+n[1]+9)%10)});
+ if(e.code==='KeyQ'){const l=SLOTS.filter(Number.isInteger);pick(a,l[(l.indexOf(chars[a].tool)+1)%l.length])}
+ const n=/^Digit([0-9])$/.exec(e.code);if(n)slot(a,SLOTS[(+n[1]+9)%10])});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 function pick(p,i){if(fishing[p]?.reel)return;chars[p].tool=i;delete fishing[p];bar()}
 function bar(){
  if(myRoom())return $('bar').replaceChildren(...roomBar());
- $('bar').replaceChildren(...TOOLS.map((t,i)=>{const b=document.createElement('button'),me=mine();
-  b.textContent=t.i+' '+t.n;const s=document.createElement('small');
-  s.textContent=Object.entries(t.c).map(([r,n])=>n+RES[r]).join(' ')||'frei';b.append(s);
-  if(me[0]&&chars[me[0]].tool===i)b.classList.add('p1');
-  b.onclick=()=>{if(me[0])pick(me[0],i);b.blur()};return b}))}
+ const p=+mode,cur=p?chars[p].tool:0;
+ $('bar').replaceChildren(...SLOTS.map(q=>{const grp=q==='bau'?GEB:q==='gel'?GEL:null,t=grp?(grp.includes(TOOLS[cur].k)?TOOLS[cur]:null):TOOLS[q],on=grp?!!t:cur===q;
+  const top=grp?(q==='bau'?'🏗️ ':'⛰️ ')+(t?t.n:q==='bau'?'Gebäude':'Gelände'):t.i+' '+t.n,sub=t?(t.coin?t.coin+' Perlen':Object.entries(t.c).map(([r,n])=>n+RES[r]).join(' ')||'frei'):'auswählen';
+  return el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();if(p)slot(p,q)}},top,el('small',{},sub))}))}
+const slot=(p,q)=>Number.isInteger(q)?pick(p,q):openPanel(q);
 
 function hud(){
  hint();
  const line=[coins(),...Object.keys(RES).map(r=>r==='fish'?fishStock():Math.max(0,have(r)))].join();
  if(line!==hud.l){hud.l=line;const v=line.split(',');$('res').replaceChildren(money(+v[0]),...Object.values(RES).map((q,k)=>el('span',{},q+' '+v[k+1])))}
- const n={house:0,field:0,path:0,lamp:0,shop:0};for(const k in tiles){const t=tiles[k].k;if(t in n)n[t]++}
+ const n={house:0,field:0,path:0,lamp:0,shop:0,rathaus:0};for(const k in tiles){const t=tiles[k].k;if(t in n)n[t]++}
  const s={n,total:Object.fromEntries(Object.keys(RES).map(r=>[r,sum('got',r)]))};s.total.fish+=sum('got','nfish');
  const open=GOALS.filter(q=>q[1](s)<q[2]);
  const offen=[0,1,2].filter(i=>!isDone(i)).length;$('dayB').textContent='📋 Aufgaben'+(offen?' ('+offen+')':' ✓');
@@ -248,29 +265,31 @@ function hud(){
 
 // Die 3D-Welt steht in world.js
 $('col').value=['#ff8a5c','#5c93ee','#ffc33d','#4fbf8b','#e8628a','#9a7be0'][Math.floor(Math.random()*6)];
-try{const me=JSON.parse(localStorage.getItem('insel-ich'));if(me){$('name').value=me.name;$('col').value=me.col;if(me.look){$('hs').value=me.look.h;$('hc').value=me.look.c;$('sk').value=me.look.s;$('of').value=me.look.o||0}}}catch(e){}
+let extra={}; // zuletzt getragene Accessoires
+try{const me=JSON.parse(localStorage.getItem('insel-ich'));if(me){$('name').value=me.name;$('col').value=me.col;if(me.look){$('hs').value=me.look.h;$('hc').value=me.look.c;$('sk').value=me.look.s;if(me.look.o>2&&cloth('o',me.look.o))$('of').append(new Option(cloth('o',me.look.o).n,me.look.o));$('of').value=me.look.o||0;extra={t:me.look.t,g:me.look.g,b:me.look.b}}}}catch(e){}
 $('link').onclick=()=>navigator.clipboard.writeText(location.href).then(()=>say('Link kopiert. Schick ihn an deine zweite Person.'),()=>say('Kopiere die Adresse oben aus der Adresszeile.'));
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
  if(!ready)return say('Die Insel lädt noch …');
  const p=+b.dataset.m,name=$('name').value.trim();
  if(remote[p]&&Date.now()-remote[p].seen<4000)return say('Diese Figur spielt gerade schon. Nimm die andere.');
  if(!name){$('name').focus();return say('Gib zuerst deinen Namen ein.')}
- const col=$('col').value;const look={h:+$('hs').value,c:$('hc').value,s:$('sk').value,o:+$('of').value};
+ const col=$('col').value;const look=cleanLook({...extra,h:+$('hs').value,c:$('hc').value,s:$('sk').value,o:+$('of').value});
  mode=String(p);Object.assign(chars[p],{name,col,look});stats[p].look=look;
  stats[p].name=name;stats[p].col=col;save('players/p'+p,clone(stats[p]));
  try{localStorage.setItem('insel-ich',JSON.stringify({name,col,look}))}catch(e){}
  $('start').style.display='none';document.body.classList.remove('menu');document.activeElement.blur();bar();if(checkDay(p))savePlayer(p)});
-for(const[b,k]of[['bagB','bag'],['katB','kat'],['lexB','lex'],['dayB','day']])$(b).onclick=e=>{e.currentTarget.blur();panel===k?closePanel():openPanel(k)};
+for(const[b,k]of[['bagB','bag'],['katB','kat'],['gardB','gard'],['lexB','lex'],['dayB','day']])$(b).onclick=e=>{e.currentTarget.blur();panel===k?closePanel():openPanel(k)};
 $('panelX').onclick=closePanel;$('panel').onclick=e=>{if(e.target===$('panel'))closePanel()};
 
 async function load(){
  const{data,error}=await sb.rpc('load_island',{p_island:island});
  if(error){$('net').textContent='Spielstand kann nicht geladen werden.';setTimeout(load,4000);return}
- const old=rooms;rooms={};
+ const old=rooms,oldL=landmap;rooms={};landmap={};landV++;
  const n={};for(const r of data)r.path.startsWith('tiles/')?n[r.path.slice(6)]=r.data:apply(r.path,r.data);
  for(const p of [...pending.keys(),...busy])if(p.startsWith('tiles/')){const k=p.slice(6);tiles[k]?n[k]=tiles[k]:delete n[k]}
+ else if(p.startsWith('land/')){const k=p.slice(5);oldL[k]?landmap[k]=oldL[k]:delete landmap[k]}
  else if(p.startsWith('rooms/')){const[,h,c]=p.split('/');applyRoom(h,c,c?old[h]?.items[c]:old[h]?.cfg)}
- tiles=n;ready=true;$('net').textContent='✅ Insel verbunden'}
+ tiles=n;ready=true;landCheck();$('net').textContent='✅ Insel verbunden'}
 if(!window.supabase)$('net').textContent='Verbindung nicht möglich. Bitte Seite neu laden.';
 else{
  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
@@ -285,5 +304,5 @@ else{
 bar();hud();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=9"></script>
+<script type="module" src="./world.js?v=10"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

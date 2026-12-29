@@ -127,5 +127,5 @@ function hint(){let t='';const p=+mode;
   if(c.room){const S=sizeOf(c.room),o=occ(c.room,'');if(c.sit)t='E: aufstehen';else{let k;for(const r of[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;const it=k&&itemOf(roomOf(c.room).items[k].i);
     if(it)t=it.id==='werkbank'?'E: Werkbank benutzen':it.sit?'E: hinsetzen':'';else if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)t='E: hinausgehen'}}
   else if(TOOLS[c.tool].k==='hand'){const q=target(c);let o=thing(q.x,q.y),k=q.x+'_'+q.y;if(o?.k==='part'){k=o.x+'_'+o.y;o=tiles[k]}
-   if(o?.k==='shop')t='E: Supermarkt';if(o?.k==='house')t='E: eintreten · '+ownerText(o.o)}}
+   if(o?.k==='shop')t='E: Supermarkt';if(o?.k==='rathaus')t='E: Rathaus';if(o?.k==='boutique')t='E: Kleiderladen';if(o?.k==='house')t='E: eintreten · '+ownerText(o.o)}}
  const e=$('hint');if(e.textContent!==t){e.textContent=t;e.style.display=t?'block':'none'}}
