@@ -131,24 +131,25 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="net">Verbinde …</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./spiel.js?v=27"></script>
-<script src="./haus.js?v=27"></script>
-<script src="./insel.js?v=27"></script>
-<script src="./welt.js?v=27"></script>
-<script src="./werk.js?v=27"></script>
-<script src="./beruf.js?v=27"></script>
-<script src="./leben.js?v=27"></script>
-<script src="./truhe.js?v=27"></script>
-<script src="./menu.js?v=27"></script>
-<script src="./bewohner.js?v=27"></script>
-<script src="./tiere.js?v=27"></script>
-<script src="./hotel.js?v=27"></script>
-<script src="./nachbarn.js?v=27"></script>
-<script src="./laeden.js?v=27"></script>
-<script src="./stile.js?v=27"></script>
-<script src="./karte.js?v=27"></script>
-<script src="./boden.js?v=27"></script>
-<script src="./stadt.js?v=27"></script>
+<script src="./spiel.js?v=28"></script>
+<script src="./haus.js?v=28"></script>
+<script src="./insel.js?v=28"></script>
+<script src="./welt.js?v=28"></script>
+<script src="./werk.js?v=28"></script>
+<script src="./beruf.js?v=28"></script>
+<script src="./leben.js?v=28"></script>
+<script src="./truhe.js?v=28"></script>
+<script src="./menu.js?v=28"></script>
+<script src="./bewohner.js?v=28"></script>
+<script src="./tiere.js?v=28"></script>
+<script src="./hotel.js?v=28"></script>
+<script src="./nachbarn.js?v=28"></script>
+<script src="./laeden.js?v=28"></script>
+<script src="./stile.js?v=28"></script>
+<script src="./karte.js?v=28"></script>
+<script src="./sichern.js?v=28"></script>
+<script src="./boden.js?v=28"></script>
+<script src="./stadt.js?v=28"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
@@ -234,7 +235,7 @@ let ep=1;
 // hält die Spielerdaten klein: Gekauftes und Verbrauchtes gegeneinander aufrechnen, der Bestand bleibt gleich
 const FLX=new RegExp('^fl:('+Object.keys(TIERE).join('|')+')[1-5]$');
 function kompakt(s){for(const k in s.got)if(FLX.test(k))delete s.got[k];for(const k in s.spent){if(!/^(f|fo|d|b|m):/.test(k))continue;const w=k[0]==='m'&&SBIT[k.slice(2)];if(w)merkeStil(s,k.slice(2));const n=Math.min((s.got[k]||0)-(k[0]==='m'&&!w?1:0),s.spent[k]);if(n>0){s.got[k]-=n;s.spent[k]-=n;if(!s.spent[k])delete s.spent[k];if(!s.got[k])delete s.got[k]}}}
-function save(path,data){if(data&&path.startsWith('players/')){const s=stats[+path.slice(-1)];kompakt(s);data=clone(s)}pending.set(path,data&&{...data,e:ep});flush(path)}
+function save(path,data){if(data&&path.startsWith('players/')){const s=stats[+path.slice(-1)];kompakt(s);data=clone(s)}if(horcht)geaendert.add(path);pending.set(path,data&&{...data,e:ep});flush(path)}
 const epOf=d=>Number.isInteger(d?.e)&&d.e>0&&d.e<1e6?d.e:0;
 const kern=l=>l&&{h:l.h,c:l.c,s:l.s,o:[1,2].includes(l.o)?l.o:0};
 const ORT={1:[17,14],2:[19,14]};
@@ -244,14 +245,17 @@ function newStart(e){if(plan){plan=null;document.body.classList.remove('plant');
  aim=null;extra={};landCheck();
  if(mode){if(deco)setDeco(false);if(panel)closePanel();bar();checkDay(+mode);savePlayer(+mode)}}
 function resetIsland(){newStart(ep+1);if(!mode&&mySlot)savePlayer(mySlot);say('Eure Insel ist wieder ganz neu. Viel Spaß!',5000)}
+// höchstens zwölf Schreibvorgänge gleichzeitig; was schiefgeht, bleibt vorgemerkt und wird wiederholt
+const pause=new Set(),geaendert=new Set();let horcht=0; // geaendert: Pfade, die sich während eines Ladevorgangs ändern
+function weiter(){for(const p of pending.keys()){if(busy.size>=12)return;flush(p)}}
 async function flush(path){
- if(busy.has(path)||!pending.has(path))return;busy.add(path);
- const d=pending.get(path);pending.delete(path);
- const{error}=await sb.rpc('save_doc',{p_island:island,p_path:path,p_data:d});
+ if(busy.has(path)||pause.has(path)||!pending.has(path)||busy.size>=12)return;busy.add(path);
+ const d=pending.get(path);pending.delete(path);let error;
+ try{const q=sb.rpc('save_doc',{p_island:island,p_path:path,p_data:d});({error}=await(q.abortSignal?q.abortSignal(AbortSignal.timeout(15000)):q))}catch(e){error={message:String(e)}}
  busy.delete(path);
  if(error&&/KEIN_ZUGRIFF/.test(error.message))return say('Diese Insel gehört jetzt zu Konten. Lade die Seite neu und melde dich an.',0);
- if(error){say('Speichern klappt gerade nicht, ich versuche es wieder.');if(!pending.has(path))pending.set(path,d);setTimeout(()=>flush(path),3000);return}
- send('doc',{path,data:d,e:ep});flush(path)}
+ if(error){say(/Speicher voll/.test(error.message)?'Der Speicher eurer Insel ist voll. Bitte gebt mir Bescheid.':'Speichern klappt gerade nicht, ich versuche es wieder.');if(!pending.has(path)&&(d?.e??ep)===ep)pending.set(path,d);pause.add(path);setTimeout(()=>{pause.delete(path);flush(path)},3000);return weiter()}
+ send('doc',{path,data:d,e:ep});flush(path);weiter()}
 function send(event,payload){if(online)channel.send({type:'broadcast',event,payload})}
 function apply(path,d,e=epOf(d)){plusT=0;tilesV++;
  const[kind,id]=String(path).split('/');
@@ -408,24 +412,29 @@ function startGame(p){
  mode=String(p);Object.assign(chars[p],{name,col,look});stats[p].look=look;
  stats[p].name=name;stats[p].col=col;save('players/p'+p,clone(stats[p]));
  try{localStorage.setItem('insel-ich',JSON.stringify({name,col,look}))}catch(e){}
- $('start').style.display='none';document.body.classList.remove('menu');document.activeElement.blur();bar();if(checkDay(p))savePlayer(p)}
+ $('start').style.display='none';document.body.classList.remove('menu');document.activeElement.blur();bar();if(checkDay(p))savePlayer(p);setTimeout(wirrHinweis,1500)}
 for(const[b,k]of[['pauseB','pause'],['gardB','gard'],['lexB','lex'],['dayB','day'],['jobB','job']])$(b).onclick=e=>{e.currentTarget.blur();panel===k?closePanel():openPanel(k)};
 $('panelX').onclick=closePanel;$('panelB').addEventListener('mousemove',e=>{if(!e.target.closest?.('button.fach'))drueber=null});$('panel').onclick=e=>{if(e.target===$('panel'))closePanel()};
 
+// Der Server liefert höchstens 1000 Einträge auf einmal, deshalb wird nach Pfad sortiert weitergeblättert, bis nichts mehr kommt
+async function ladeAlles(){const alle=[];let zuletzt='';for(let i=0;i<80;i++){const{data,error}=await sb.rpc('load_island',{p_island:island}).gt('path',zuletzt).order('path').limit(1000);if(error)return{error};if(!data?.length)return{data:alle};alle.push(...data);zuletzt=data[data.length-1].path}return{error:{message:'zu viele Einträge'}}}
+let laedt=0;
 async function load(){
- const{data,error}=await sb.rpc('load_island',{p_island:island});
+ if(laedt){laedt=2;return}laedt=1;geaendert.clear();horcht++;let data,error;
+ try{({data,error}=await ladeAlles())}catch(e){error={message:String(e)}}
+ horcht--;const nochmal=laedt===2;laedt=0;if(nochmal)return load();
  if(error){$('net').textContent=/KEIN_ZUGRIFF/.test(error.message)?'Diese Insel gehört zu anderen Konten.':'Spielstand kann nicht geladen werden.';setTimeout(load,4000);return}
  const top=Math.max(...data.map(r=>epOf(r.data)),0);if(top>ep){newStart(top);if(mode)say('Die Insel wurde zurückgesetzt. Ihr fangt neu an!',6000)}
  const old=rooms,oldL=landmap,oldB=bodenmap;rooms={};landmap={};landV++;bodenmap={};bodenV++;
- const n={};for(const r of data)if(!r.path.startsWith('tiles/'))apply(r.path,r.data);else if(epOf(r.data)===ep){const{e,...d}=r.data;n[r.path.slice(6)]=d}
- for(const p of [...pending.keys(),...busy])if(p.startsWith('tiles/')){const k=p.slice(6);tiles[k]?n[k]=tiles[k]:delete n[k]}
+ const n={};for(const r of data)if(r.path.startsWith('players/')&&geaendert.has(r.path))continue;else if(!r.path.startsWith('tiles/'))apply(r.path,r.data);else if(epOf(r.data)===ep){const{e,...d}=r.data;n[r.path.slice(6)]=d}
+ for(const p of new Set([...pending.keys(),...busy,...geaendert]))if(p.startsWith('tiles/')){const k=p.slice(6);tiles[k]?n[k]=tiles[k]:delete n[k]}
  else if(p.startsWith('land/')){const k=p.slice(5);oldL[k]?landmap[k]=oldL[k]:delete landmap[k];oldB[k]?bodenmap[k]=oldB[k]:delete bodenmap[k]}
  else if(p.startsWith('rooms/')){const[,h,c]=p.split('/');applyRoom(h,c,c?old[h]?.items[c]:old[h]?.cfg)}
- tiles=n;tilesV++;ready=true;landCheck();$('net').textContent='✅ Insel verbunden';fillLook()}
+ tiles=n;tilesV++;ready=true;landCheck();$('net').textContent='✅ Insel verbunden';fillLook();if(mode)wirrHinweis()}
 function connect(){
  note('net','Verbinde …');
  channel=lebenKanal(sb.channel('insel:'+island))
-  .on('broadcast',{event:'doc'},({payload:q})=>apply(q.path,q.data,q.data?epOf(q.data):epOf(q)))
+  .on('broadcast',{event:'doc'},({payload:q})=>{if(horcht)geaendert.add(String(q.path));apply(q.path,q.data,q.data?epOf(q.data):epOf(q))})
   .on('broadcast',{event:'tiere'},({payload:q})=>tierPos(q?.l))
   .on('broadcast',{event:'pos'},({payload:s})=>{
    if(!(s&&(s.slot===1||s.slot===2)&&[s.x,s.y,s.dx,s.dy].every(Number.isFinite)))return;
@@ -437,5 +446,5 @@ $('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('
 bar();hud();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=27"></script>
+<script type="module" src="./world.js?v=28"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

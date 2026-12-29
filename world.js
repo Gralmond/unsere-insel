@@ -2,12 +2,12 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=27';
-import {modell5} from './modelle5.js?v=27';
-import {modell6} from './modelle6.js?v=27';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=27';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=27';
-import {baukasten} from './modelle3.js?v=27';
+import {kleidung} from './kleider.js?v=28';
+import {modell5} from './modelle5.js?v=28';
+import {modell6} from './modelle6.js?v=28';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=28';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=28';
+import {baukasten} from './modelle3.js?v=28';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
