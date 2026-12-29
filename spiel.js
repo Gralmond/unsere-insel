@@ -156,19 +156,19 @@ const money=n=>el('span',{className:'geld'},n.toLocaleString('de-AT')+' ',pearl(
 let panel=null,tab='';
 function openPanel(k,t){
  if(!mode||!ready)return;if(fishing[+mode])endReel(+mode);
- for(const q in keys)keys[q]=false;panel=k;drueber=null;tab=t||{shop:'sell',lex:'alle',kat:'strand',rat:'stufe',hotel:'kasse',inv:'alles',bauen:'wege',mode:'t',gard:'stil'}[k]||LTABS[k]?.[0][0]||'';$('panel').style.display='flex';drawPanel()}
+ for(const q in keys)keys[q]=false;panel=k;drueber=null;tab=t||{shop:'sell',lex:'alle',kat:'strand',rat:'stufe',hotel:'kasse',inv:'alles',bauen:'wege',mode:'t',gard:'stil',karte:''}[k]||LTABS[k]?.[0][0]||'';if(k==='karte'){karteW=null;karteInfo=''}$('panel').style.display='flex';drawPanel()}
 function closePanel(){panel=null;$('panel').style.display='none';if(mode)bar()}
 const TITLE={shop:'🛒 Supermarkt',lex:'📖 Insel-Lexikon',day:'📋 Tagesaufgaben'};
 let drawn='';
 function drawPanel(){
  if(!panel)return;const top=$('panelB').scrollTop,p=+mode;
- $('panelT').textContent=TITLE[panel];$('panelM').replaceChildren(money(coins()));
- const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel'],['stil','🎨 Stilwelten']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer'],['b','Meeresboden'],['leute','Bewohner']],kat:[...Object.entries(SETS),['extra','Extras'],['stil','🎨 Stilwelten']],inv:INVTABS,bauen:BAUTABS,hotel:[['kasse','Empfang'],['zimmer','Zimmer']],rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete'],['bewohner','Bewohner'],...(meineWelt()?[['ziel','Das große Ziel']]:[])],mode:CTABS,gard:[['stil','Aussehen'],...CTABS],...LTABS}[panel]||[];
+ $('panelT').textContent=TITLE[panel];document.querySelector('.fenster').classList.toggle('breit',panel==='karte'||panel==='rat'&&tab==='karte');$('panelM').replaceChildren(money(coins()));
+ const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel'],['stil','🎨 Stilwelten']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer'],['b','Meeresboden'],['leute','Bewohner']],kat:[...Object.entries(SETS),['extra','Extras'],['stil','🎨 Stilwelten']],inv:INVTABS,bauen:BAUTABS,hotel:[['kasse','Empfang'],['zimmer','Zimmer']],rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete'],['bewohner','Bewohner'],...(meineWelt()?[['ziel','Das große Ziel'],['plan','📐 Stadtplaner']]:[])],mode:CTABS,gard:[['stil','Aussehen'],...CTABS],...LTABS}[panel]||[];
  $('panelN').replaceChildren(...tabs.map(([k,n])=>el('button',{className:k===tab?'p1':'',onclick(){tab=k;drawPanel();$('panelB').scrollTop=0}},n)));
- $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView,stil:p=>stilView(p,'shop')}[tab]||sellView,home:homeView,kat:tab==='stil'?p=>stilView(p,'shop'):katView,craft:craftView,rat:tab==='bewohner'?wohnView:ratView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:tab==='leute'?albumView:lexView,job:jobView,hotel:hotelView,gast:gastView,truhe:truheView,fab:fabView,tier:tierView,bag:bagView,day:dayView,...LVIEW}[panel](p));
+ $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView,stil:p=>stilView(p,'shop')}[tab]||sellView,home:homeView,kat:tab==='stil'?p=>stilView(p,'shop'):katView,craft:craftView,rat:tab==='bewohner'?wohnView:tab==='plan'&&meineWelt()?planView:ratView,karte:karteView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:tab==='leute'?albumView:lexView,job:jobView,hotel:hotelView,gast:gastView,truhe:truheView,fab:fabView,tier:tierView,bag:bagView,day:dayView,...LVIEW}[panel](p));
  $('panelB').scrollTop=top;drawn=snap()}
 // neu zeichnen, wenn der andere etwas verändert hat
-const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='truhe'?kInhalt():panel==='hotel'||panel==='gast'?[rooms,nachtNr()]:panel==='rat'?dabei().map(id=>id+jobVon(id)).concat(freieHaeuser()):panel==='fab'?Math.floor(Date.now()/4000):LVIEW[panel]?[lokalBlock(),nachtNr(),!!spieltGerade()]:0]);
+const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='truhe'?kInhalt():panel==='hotel'||panel==='gast'?[rooms,nachtNr()]:panel==='rat'?dabei().map(id=>id+jobVon(id)).concat(freieHaeuser()):panel==='karte'||panel==='rat'&&tab==='karte'?[tilesV,karteW]:panel==='fab'?Math.floor(Date.now()/4000):LVIEW[panel]?[lokalBlock(),nachtNr(),!!spieltGerade()]:0]);
 setInterval(()=>{if(panel&&snap()!==drawn)drawPanel()},700);
 
 // ---------- Supermarkt ----------

@@ -130,7 +130,7 @@ const furnView=p=>[shopKopf(),el('p',{className:'info'},'Heute im Angebot, morge
  return row(thumb(i.id),i.n,(deal?'⭐ Tagesangebot, 30 % günstiger · ':'')+(SETS[i.set]?'Stil '+SETS[i.set]+' · ':'')+'im Lager: '+stock(i.id),el('button',{className:'p1',onclick:()=>buy(p,c,()=>{getItem(p,i);say(i.n+' gekauft! Ihr findet es beim Einrichten.',2200)})},c+' ',pearl()))})];
 
 // kleiner Hinweis, was die Aktionstaste gerade tut
-function hint(){let t='';const p=+mode;
+function hint(){let t='';const p=+mode;if(plan){const e=$('hint');if(e.textContent){e.textContent='';e.style.display='none'}return}
  if(p&&!panel&&!deco&&!fishing[p]){const c=chars[p];
   if(c.room){const S=sizeOf(c.room),o=occ(c.room,'');if(c.sit)t='E: aufstehen';else if(nahDrin(c))t=nahDrin(c).lieg?'Pst! '+TIERE[nahDrin(c).id].n+' schläft':'E: mit '+wesen(nahDrin(c).id).n+' reden';else{let k;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;const it=k&&itemOf(roomOf(c.room).items[k].i);
     if(it)t=it.id==='werkbank'?'E: Werkbank benutzen':it.id==='truhe'?'E: Truhe öffnen':it.h||it.f?dingHint(c.room,k):it.sit?/bett$/.test(it.form)?'E: hinlegen':'E: hinsetzen':'';else if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)t='E: hinausgehen'}}

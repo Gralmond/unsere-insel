@@ -11,7 +11,7 @@ const schlange=[];function bildSpaeter(id,cls='mb tierb',fn=window.tierBild){con
 function male(){const t=performance.now();while(schlange.length&&performance.now()-t<14){const q=schlange[0];if(q[0].isConnected)q[0].src=q[2]?.(q[1])||'';schlange.shift()}if(schlange.length)setTimeout(male,12)}
 
 // ---------- Rathaus: Bewohner ----------
-const DACH=['rotes','blaues','oranges','lila','grünes'],dachVon=h=>{const[x,y]=h.split('_').map(Number);return DACH[Math.floor(rnd(x,y)*5)]+' Dach'+(y<11?' im Norden':y>17?' im Süden':'')};
+const DACH=['rotes','blaues','oranges','lila','grünes'],dachVon=h=>{const[x,y]=h.split('_').map(Number);return DACH[dachNr(x,y)]+' Dach'+(y<11?' im Norden':y>17?' im Süden':'')};
 const kurzInfo=id=>{const I=TIERE[id];return I.art+' · '+PERS[I.pers].n+' · '+HOBBY[I.hobby].i+' '+HOBBY[I.hobby].n+' · liebt '+I.liebT};
 function wohnView(){const w=meineWelt(),frei=freieHaeuser(),da=dabei().slice().sort((a,b)=>(weltVon(b)===w)-(weltVon(a)===w)),bew=bewerber().filter(id=>!bekannt(id)&&!da.includes(id)),alt=Object.keys(TIERE).filter(id=>(bekannt(id)||kennt(id)&&frei.some(h=>weltY(+h.split('_')[1])))&&!da.includes(id)&&!bew.includes(id));
  const wahl=(id,l,fn)=>wohnView.w===id?[el('div',{className:'reihe'},l.map(h=>el('button',{onclick(){wohnView.w=null;fn(id,h)}},'🏠 '+inselName(h)+' · '+dachVon(h))))]:[],auf=(id,l,fn,t)=>el('button',{className:t==='Einziehen'?'p1':'',onclick(){if(l.length<2)return fn(id,l[0]);wohnView.w=wohnView.w===id?null:id;drawPanel()}},wohnView.w===id?'Abbrechen':t);

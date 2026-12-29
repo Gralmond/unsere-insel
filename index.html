@@ -52,6 +52,12 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 .liste{display:grid;gap:2px}.liste .gross{max-width:none;font-size:16px;margin:4px 0;background:#fff;border-color:#e6d6b0}.liste .p1{background:#ffe08a}#opt{position:static;padding:0;font-size:14px}.tasten{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;text-align:left;font-weight:500;align-items:center}kbd{font:inherit;font-weight:700;background:#fff;border:2px solid #e6d6b0;border-radius:9px;padding:1px 9px}
 .faecher{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:9px;margin-top:6px}.fach{position:relative;background:#fff;border:2px solid #eadfc2;border-radius:18px;height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center}.fach .ic{font-size:36px;line-height:1.2;height:58px;display:grid;place-items:center}.fach .pic{width:72px}.fach small{font-size:12px;line-height:1.15}.fach .zahl{position:absolute;top:5px;right:9px;font-size:14px;background:#fff3c9;border-radius:9px;padding:0 7px}.leer2{background:#f4ecd6;border-style:dashed}
 .stile{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:8px}.stile button{display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left}.stile small{font-weight:700;line-height:1.15}.tupf{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+#mini{position:fixed;z-index:2;right:10px;bottom:10px;padding:0;border:4px solid #fff8e6;border-radius:20px;overflow:hidden;line-height:0;box-shadow:0 3px 14px #2a4a2a55;background:#5cbbe4}#mini canvas{width:212px;height:150px;display:block}#mini span{position:absolute;left:6px;top:6px;background:#fff8e6e0;border-radius:9px;padding:9px 7px;font-size:12px;font-weight:700}#mini[hidden]{display:none}@media(max-width:1020px){#mini{bottom:84px}#mini canvas{width:150px;height:106px}}
+#msg,#hint{pointer-events:none}
+.karte2{position:relative;border-radius:20px;overflow:hidden;border:4px solid #fff;box-shadow:0 2px 10px #0002;margin-top:10px}.karte2 canvas{width:100%!important;height:auto!important;display:block}.karteinfo{text-align:center;font-weight:700;min-height:1.4em}
+.pin{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;display:grid;place-items:center;line-height:1}.pin.geb{width:32px;height:32px;border-radius:50% 50% 50% 8px;border:3px solid #fff;font-size:16px;box-shadow:0 2px 5px #0005}.pin.boot{background:#fff;border-radius:50%}.pin.haus{width:28px;height:28px;border-radius:50%}.pin.haus img{width:26px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 2px #0008)}.pin:hover{z-index:3;transform:translate(-50%,-50%) scale(1.25)}
+.ich{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 2px 6px #0007;pointer-events:none;z-index:4}.ich.selbst{animation:puls 1.4s infinite}.ich span{position:absolute;left:50%;bottom:17px;transform:translateX(-50%);background:#fff8e6f0;border-radius:9px;padding:1px 7px;font-size:12px;font-weight:800;white-space:nowrap}@keyframes puls{50%{box-shadow:0 0 0 9px #ffffff66}}
+.fenster.breit{width:min(1080px,96vw);height:min(860px,94vh)}.karte2{margin-left:auto;margin-right:auto}body.plant #mini{bottom:84px}.plant #goal,.plant .tag{display:none!important}
 .bauteile .karte{font-weight:600;display:flex;flex-direction:column;align-items:center}.bauteile .karte:not(:disabled):hover{border-color:#e0a92e}.preis{margin-top:auto;padding-top:6px;font-size:14px;font-weight:800;white-space:nowrap}.knapp .preis,.rot{color:#b3341f;opacity:1!important}.gross2{font-size:52px;line-height:104px;height:104px}.aktiv{display:flex;align-items:center;gap:10px;padding:0 8px 0 2px;white-space:nowrap}.aktiv .gross2{font-size:32px;line-height:56px;height:56px}.aktiv small{display:block;font-size:12.5px}
 .reihe{align-items:center;margin-top:10px}#goal{font-size:13px;padding:7px 14px}#res{font-size:17px}
 .link.rot{color:#b3341f}dialog{border:0;border-radius:26px;background:#fff8e4;color:inherit;padding:22px 26px;max-width:430px;font:inherit;box-shadow:0 12px 40px #0006}dialog::backdrop{background:#17303f99}dialog h2{margin:0 0 8px}dialog input{font:inherit;padding:9px 12px;border:2px solid #e0cf9f;border-radius:12px;width:100%;box-sizing:border-box;margin:6px 0 14px}dialog .weg{background:#e8574a;border-color:#c23f33;color:#fff}
@@ -68,6 +74,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <canvas id="c"></canvas>
 <div class="box" id="res"></div>
 <div class="box" id="goal"></div>
+<button id="mini" hidden title="Inselkarte öffnen (M)" aria-label="Inselkarte öffnen"><canvas></canvas><span>🗺️ M</span></button>
 <div class="box" id="msg"></div>
 <div class="box" id="luft">Luft<div><span id="luftB"></span></div></div>
 <div class="box" id="emos"></div><div class="box" id="verlauf"></div>
@@ -106,21 +113,22 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="net">Verbinde …</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./spiel.js?v=20"></script>
-<script src="./haus.js?v=20"></script>
-<script src="./insel.js?v=20"></script>
-<script src="./welt.js?v=20"></script>
-<script src="./werk.js?v=20"></script>
-<script src="./beruf.js?v=20"></script>
-<script src="./leben.js?v=20"></script>
-<script src="./truhe.js?v=20"></script>
-<script src="./menu.js?v=20"></script>
-<script src="./bewohner.js?v=20"></script>
-<script src="./tiere.js?v=20"></script>
-<script src="./hotel.js?v=20"></script>
-<script src="./nachbarn.js?v=20"></script>
-<script src="./laeden.js?v=20"></script>
-<script src="./stile.js?v=20"></script>
+<script src="./spiel.js?v=21"></script>
+<script src="./haus.js?v=21"></script>
+<script src="./insel.js?v=21"></script>
+<script src="./welt.js?v=21"></script>
+<script src="./werk.js?v=21"></script>
+<script src="./beruf.js?v=21"></script>
+<script src="./leben.js?v=21"></script>
+<script src="./truhe.js?v=21"></script>
+<script src="./menu.js?v=21"></script>
+<script src="./bewohner.js?v=21"></script>
+<script src="./tiere.js?v=21"></script>
+<script src="./hotel.js?v=21"></script>
+<script src="./nachbarn.js?v=21"></script>
+<script src="./laeden.js?v=21"></script>
+<script src="./stile.js?v=21"></script>
+<script src="./karte.js?v=21"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
@@ -209,7 +217,7 @@ function save(path,data){if(data&&path.startsWith('players/')){const s=stats[+pa
 const epOf=d=>Number.isInteger(d?.e)&&d.e>0&&d.e<1e6?d.e:0;
 const kern=l=>l&&{h:l.h,c:l.c,s:l.s,o:[1,2].includes(l.o)?l.o:0};
 const ORT={1:[17,14],2:[19,14]};
-function newStart(e){ep=e;tiles={};tilesV++;rooms={};landmap={};landV++;pending.clear();undo.length=0;
+function newStart(e){if(plan){plan=null;document.body.classList.remove('plant');window.planZoom?.(0)}ep=e;tiles={};tilesV++;rooms={};landmap={};landV++;pending.clear();undo.length=0;
  for(const p of[1,2]){const s=stats[p],c=chars[p];stats[p]={...blank(),name:s.name,col:s.col,look:kern(s.look)};c.look=kern(c.look);
   if(!remote[p]||p===+mode){c.x=ORT[p][0]*T;c.y=ORT[p][1]*T;c.room=null;c.sit=0;c.swim=c.tauch=0;c.leaving=false}c.tool=0;delete fishing[p]}
  aim=null;extra={};landCheck();
@@ -251,7 +259,7 @@ function thing(x,y){
  if(t){if(t.k==='frei')return null;if(t.k==='cut'){return!n?null:Date.now()-t.t>REGROW[n]?{k:n}:{k:'stump',was:n}}return t}
  return n?{k:n}:null}
 // alle Felder, die ein Bauteil belegt; das erste ist der Anker
-function spots(c,k){const{x,y}=target(c);if(k==='deko')k=dekoArt(dekoWahl);if(k==='dekob'){const ax=c.dx<0?x-1:x;return[[ax,y],[ax+1,y]]}if(!BIG.includes(k))return[[x,y]];
+function spots(c,k){const{x,y}=target(c);if(k==='deko')k=dekoArt(dekoWahl);if(c.tool&&aim&&mode&&c===chars[+mode]&&!c.room)return felder(k,x,y);if(k==='dekob'){const ax=c.dx<0?x-1:x;return[[ax,y],[ax+1,y]]}if(!BIG.includes(k))return[[x,y]];
  const ax=c.dx<0?x-1:x,ay=c.dx?y-1:c.dy<0?y-1:y;return[[ax,ay],[ax+1,ay],[ax,ay+1],[ax+1,ay+1]]}
 // Baufeld unter dem Mauszeiger, sonst das Feld vor der Figur
 let aim=null;
@@ -261,7 +269,7 @@ function target(c){if(c.tool){if(aim&&mode&&c===chars[+mode]&&!c.room)return aim
 const fishing={},acts={1:0,2:0};
 function act(p){
  if(!ready)return say('Die Insel lädt noch …');
- if(chars[p].room)return actIn(p);
+ if(chars[p].room)return actIn(p);if(plan&&!chars[p].tool)return;
  if(chars[p].swim)return wasserAct(p);if(chars[p].sit)return standUp(chars[p]);
  if(chars[p].tool&&aim===false)return say('Zeig mit der Maus auf ein Feld.',1500);
  const c=chars[p];let{x,y}=target(c);const tool=TOOLS[c.tool],now=Date.now();let o=thing(x,y);
@@ -303,6 +311,7 @@ function act(p){
  if(tool.coin)return shape(p,tool.k,x,y);
  if(tool.k==='steg'){if(ground(x,y)!=='water'||o||bridgeSite(x+.5,y+.5)||x<1||x>W-2||y<regVon(y).y0+1||y>regVon(y).y1-2)return say('Ein Steg gehört aufs Wasser.');
   if(have('wood')<4)return say('Es fehlt: 4 '+RES.wood);bump(p,'build',1);pay(p,tool.c);return setTile(x,y,{k:'steg',t:now})}
+ if(tool.k==='fence'&&o?.k==='fence')return zaunDrehen(x,y);
  const need=spots(c,tool.k);
  for(const[a,b]of need){const q=thing(a,b),gr=ground(a,b);
   if(gr==='water'||(q&&q.k!=='stump')||bridgeSite(a+.5,b+.5))return say(gr!=='water'&&!q?'Dieser Platz bleibt für eine Brücke frei.':BIG.includes(tool.k)?'Dafür braucht ihr 2×2 freie Felder.':'Hier ist kein Platz.');
@@ -312,7 +321,7 @@ function act(p){
  const wl=weltY(y);if(tool.ab2&&(!wl||lvl2()<tool.ab2))return say(wl?'Das geht hier ab der Stufe „'+LEVELS2[tool.ab2-1].n+'“.':'Das gibt es nur auf der großen Insel.',2500);
  if(tool.ab&&lvl()<tool.ab)return say('Das geht ab der Stufe „'+LEVELS[tool.ab-1].n+'“.',2500);
  if(EINMAL.includes(tool.k)&&ix().k[wl][tool.k])return say('Das steht schon auf eurer Insel.');
- bump(p,'build',1);pay(p,tool.c);setTile(need[0][0],need[0][1],{k:tool.k,t:now})}
+ bump(p,'build',1);pay(p,tool.c);setTile(need[0][0],need[0][1],{k:tool.k,t:now,...(tool.k==='fence'&&zaunR?{r:zaunR}:{})})}
 
 // Bedienung
 const keys={};
@@ -322,18 +331,19 @@ addEventListener('keydown',e=>{
  if(chatAuf){if(e.code==='Escape'){e.preventDefault();closeChat()}return}
  if(emoMenu){const n=/^Digit([0-9])$/.exec(e.code);if(n)return mach(EMOS[(+n[1]+9)%10].k);if(e.code==='Escape'||e.code==='KeyC')return zeigEmos(false)}
  if(!panel&&!e.repeat&&!e.ctrlKey&&!e.metaKey){if(e.code==='KeyC')return zeigEmos(true);if((e.code==='KeyT'||/Enter/.test(e.code))&&!fishing[+mode]?.reel){e.preventDefault();return openChat()}}
- const hot={KeyI:'inv',KeyL:'lex',KeyJ:'day',KeyK:'kat',KeyG:'gard',KeyP:'job',...(myRoom()?{KeyH:inFab()?'fab':festRoom(myRoom())?null:'home'}:{})}[e.code];
+ const hot={KeyI:'inv',KeyL:'lex',KeyJ:'day',KeyK:'kat',KeyG:'gard',KeyP:'job',KeyM:'karte',...(myRoom()?{KeyH:inFab()?'fab':festRoom(myRoom())?null:'home'}:{})}[e.code];
  if(panel&&drueber&&(panel==='inv'||panel==='truhe')&&(e.code==='KeyE'||e.code==='KeyR')){e.preventDefault();return drueber(e.code==='KeyR')}
  if(panel){if(/INPUT|SELECT/.test(document.activeElement?.tagName)&&e.code!=='Escape')return;if(e.code==='Escape'||hot===panel||(e.code==='KeyE'&&!e.repeat)||(e.code==='KeyB'&&panel==='bauen'))closePanel();else if(hot)openPanel(hot);return}
  if(hot&&!e.repeat)return openPanel(hot);
  if(myRoom()&&!e.repeat){if(e.code==='KeyB')return setDeco(!deco);if(deco){if(e.code==='Escape')return deco.id?hold(deco.id):deco.rm?setRm(false):setDeco(false);if(e.code==='KeyR')return turn();if(e.code==='KeyX')return inFab()?setRm(!deco.rm):deco.id&&hold(deco.id)}}
- keys[e.code]=true;
+ keys[e.code]=true;if(plan&&!e.repeat&&planTaste(+mode,e)!==false){if(e.code==='Space')e.preventDefault();return}
  if(/Arrow|Space|Enter|NumpadEnter/.test(e.code))e.preventDefault();
  if(e.repeat)return;
  const a=+mode;
  if(['KeyE','Space'].includes(e.code))act(a);
  if(e.code==='Escape'){if(!chars[a].room&&chars[a].tool)return pick(a,0);return openPanel('pause')}
  if(chars[a].room)return;
+ if(e.code==='KeyR'&&TOOLS[chars[a].tool].k==='fence'){if(!(aim&&zaunDrehen(aim.x,aim.y))){zaunR=(zaunR+1)%3;say('Neue Zäune: '+ZAUNT[zaunR],1300);bar()}return}
  if(e.code==='KeyR'&&TOOLS[chars[a].tool].k==='deko'){dekoR=(dekoR+1)&3;return}
  if(e.code==='KeyF')return chars[a].swim?chars[a].tauch?tauchen(a,0):wasserAct(a):springen(a);
  if(chars[a].swim)return;
@@ -345,6 +355,7 @@ addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 function pick(p,i){if(fishing[p]?.reel)return;chars[p].tool=i;aim=null;delete fishing[p];bar()}
 function bar(){
+ if(plan&&!myRoom())return $('bar').replaceChildren(...planBar());
  if(myRoom())return $('bar').replaceChildren(...roomBar());
  $('bar').replaceChildren(...outBar())}
 const slot=(p,q)=>Number.isInteger(q)?pick(p,q):openPanel('bauen',q==='bau'?'haus':'land');
@@ -398,9 +409,9 @@ function connect(){
    s.rm=/^\d{1,2}_\d{1,2}$/.test(s.rm)?s.rm:null;const jump=(chars[s.slot].room||null)!==s.rm;remote[s.slot]={...s,seen:Date.now()};chars[s.slot].room=s.rm;chars[s.slot].sit=Number.isFinite(s.st)?Math.min(2,s.st):0;chars[s.slot].swim=s.sw>0?1:0;chars[s.slot].tauch=s.sw>1?1:0;if(jump){chars[s.slot].x=s.x;chars[s.slot].y=s.y}chars[s.slot].name=String(s.name).slice(0,14);if(/^#[0-9a-f]{6}$/i.test(s.col))chars[s.slot].col=s.col;setLook(s.slot,s.look)})
   .subscribe(st=>{online=st==='SUBSCRIBED';if(online)load()});
 }
-$('chat').onsubmit=sendeChat;$('s-help').append(keysHelp());setupMenu();
+$('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('karte')};$('s-help').append(keysHelp());setupMenu();
 bar();hud();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=20"></script>
+<script type="module" src="./world.js?v=21"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

@@ -17,6 +17,7 @@ const feste={};
 function festRoom(h){const k=kindOf(h);if(k==='house')return tiles[h].b?wohnung(h):null;if(LADEN[k])return ladenRaum(k);if(k==='museum'||k==='halle')return museumRaum(h);if(k==='shop'){const l=shopLvl();return feste[l]=feste[l]||{cfg:{w:'laden',f:'ladenboden',lv:l},items:setz(EINR[l-1]),S:SHOPS[l-1]}}
  if(k==='hotel')return feste.hotel=feste.hotel||{cfg:{w:'hotel',f:'parkett'},items:setz(HOTELRAUM),S:{w:12,d:9}};
  if(k==='boutique')return feste.mode=feste.mode||{cfg:{w:'mode',f:'parkett'},items:setz(MODERAUM),S:{w:10,d:7}};
+ if(k==='rathaus'&&weltY(+h.split('_')[1]))return feste.rat2=feste.rat2||{cfg:{w:'rat',f:'parkett'},items:setz([...RATRAUM,['planertisch',9,6]]),S:{w:12,d:8}};
  if(k==='rathaus')return feste.rat=feste.rat||{cfg:{w:'rat',f:'parkett'},items:setz(RATRAUM),S:{w:12,d:8}};return null}
 const FABRIK={w:15,d:15};
 const XWALLS=[{id:'hotel',a:'#dfeaf7',b:'#c9dbf0',m:'streifen'},{id:'mode',a:'#fde4ec',b:'#f9d0de',m:'streifen'},{id:'laden',a:'#e3f5ec',b:'#c3e8d8',m:'streifen'},{id:'rat',a:'#efe6f7',b:'#ded0ee',m:'streifen'},{id:'werk',a:'#d8dfe4',b:'#c7d0d7',m:'fliesen'}],

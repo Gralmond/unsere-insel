@@ -37,15 +37,7 @@ function worth(){const n={};for(const k in tiles){if(weltY(+k.slice(k.indexOf('_
   ['Deko (Bänke, Laternen, Blumen, Zäune)',Math.min(160,(c('bench')+c('lamp')+c('flower')+c('fence'))*4),160],['Wege und Stege',Math.min(60,c('path')+c('steg')),60],['Felder',Math.min(45,c('field')*3),45],['Stempel aus Tagesaufgaben',Math.min(300,sum('got','stamp')*15),300],['Neue Gebiete',Object.keys(gebiet).length*50,150]]}
 const points=()=>worth().reduce((a,q)=>a+q[1],0);
 function ascend(p){const l=lvl(),n=LEVELS[l];if(!n||points()<n.p)return;const s=stats[p];s.got['st:'+(l+1)]=1;s.got.coin=(s.got.coin||0)+n.lohn;savePlayer(p);say('🎉 Eure Insel ist jetzt: '+n.n+'! +'+n.lohn+' Perlen',6000);drawPanel();bar()}
-function islandMap(){const z=9,Q=REG[meineWelt()],c=el('canvas',{width:Q.x1*z,height:(Q.y1-Q.y0)*z,className:'karteninsel'}),g=c.getContext('2d');g.fillStyle='#4fb3df';g.fillRect(0,0,c.width,c.height);g.translate(0,-Q.y0*z);
- const col={grass:'#8fd45a',sand:'#f3dca0'},ob={house:'#e8574a',shop:'#35ab84',rathaus:'#9a6bd0',boutique:'#f07fa8',fabrik:'#5b6a78',hotel:'#5b8fd6',moebelhaus:'#e8803c',angler:'#2f6f9f',cafe:'#7a4a30',gaertnerei:'#c9f0e4',museum:'#f5efe0',restaurant:'#b8382f',musik:'#ff9fc0',path:'#c9b17a',field:'#9b6a45',steg:'#c98f4c',lamp:'#ffd45e'};
- for(let y=Q.y0;y<Q.y1;y++)for(let x=0;x<Q.x1;x++){const r=ground(x,y);if(r!=='water'){g.fillStyle=col[r];g.fillRect(x*z,y*z,z,z);const n=natural(x,y),t=tiles[x+'_'+y];if(n==='tree'&&!t){g.fillStyle='#3f9950';g.beginPath();g.arc(x*z+z/2,y*z+z/2,z*.42,0,7);g.fill()}}
-  else for(const k in AREAS)if(!gebiet[k]&&inArea(k,x,y)&&!land(x,y)){g.fillStyle='#ffffff55';g.fillRect(x*z+1,y*z+1,z-2,z-2)}}
- for(const k in tiles){const t=tiles[k],q=ob[t.k];if(!q)continue;const[x,y]=k.split('_').map(Number),b=BIG.includes(t.k)?2:1;g.fillStyle=q;g.beginPath();g.roundRect(x*z+1,y*z+1,b*z-2,b*z-2,3);g.fill()}
- g.fillStyle='#c98f4c';for(const b of BRIDGES)if(anB(b))g.fillRect(b.x0*z,b.y0*z,(b.x1-b.x0)*z,(b.y1-b.y0)*z);
- g.textAlign='center';g.font='800 15px sans-serif';for(const k in AREAS)if(!gebiet[k]){const a=AREAS[k];g.fillStyle='#17455c';g.fillText('🔒 '+a.n,a.cx*z,(k==='ost'?a.cy:a.cy+1.5)*z+5)}
- for(const p of[1,2])if(!chars[p].room&&(p===+mode||(remote[p]&&Date.now()-remote[p].seen<4000))){g.fillStyle=chars[p].col;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(chars[p].x/T*z,chars[p].y/T*z,7,0,7);g.fill();g.stroke()}
- return c}
+const islandMap=()=>grosseKarte();
 function ratView(p){if(meineWelt())return ratView2(p);const l=lvl(),n=LEVELS[l],w=worth(),sumP=points();
  if(tab==='karte')return[islandMap(),...Object.entries(AREAS).map(([k,a])=>row('🗺️',a.n,a.d,gebiet[k]?el('span',{className:'ok'},'✓ gehört euch'):l<a.l?el('span',{className:'zu'},'ab Stufe '+LEVELS[a.l-1].n):k==='insel'&&!gebiet.ost&&!gebiet.sued?el('span',{className:'zu'},'erst ein anderes Gebiet'):el('button',{className:'p1',onclick:()=>buy(p,a.p,s=>{s.got['area:'+k]=1;landCheck();say('🎉 '+a.n+' gehört jetzt euch!',5000)})},a.p+' ',pearl())))];
  return[personalKopf('rathaus'),el('p',{className:'info'},'Eure Insel ist ein ',el('b',{},LEVELS[l-1].n),n?'':' – die höchste Stufe!'),
