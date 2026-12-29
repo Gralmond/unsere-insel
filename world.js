@@ -539,9 +539,20 @@ const ray=new THREE.Raycaster();
 function pickPoint(){const h=myRoom();if(!h||!mouse)return null;const S=sizeOf(h);ray.setFromCamera(new THREE.Vector2(mouse[0]/innerWidth*2-1,1-mouse[1]/innerHeight*2),camera);
  const o=ray.ray.origin,d=ray.ray.direction,t=-o.y/d.y,x=o.x+d.x*t,z=o.z+d.z*t,tw=-o.z/d.z,wx=o.x+d.x*tw,wy=o.y+d.y*tw,wall=z<0||t<0;
  if(!wall&&(x<-1||x>S.w+1||z>S.d+1.5))return null;return{x,z:Math.max(0,z),wall:wall&&wy<WH,wx:Math.max(0,Math.min(S.w-.01,wall?wx:x))}}
-canvas.addEventListener('pointermove',e=>{mouse=[e.clientX,e.clientY]});canvas.addEventListener('pointerleave',()=>{mouse=null;if(deco)deco.cell=null});
-canvas.addEventListener('pointerdown',e=>{if(!deco||e.button)return;mouse=[e.clientX,e.clientY];decoClick(pickPoint());syncT=-1e9});
+let moved=false;canvas.addEventListener('pointermove',e=>{mouse=[e.clientX,e.clientY];moved=true});canvas.addEventListener('pointerleave',()=>{mouse=null;if(deco)deco.cell=null});
+canvas.addEventListener('pointerdown',e=>{if(mode&&!myRoom()&&!e.button&&chars[+mode].tool&&!panel){mouse=[e.clientX,e.clientY];if(takeAim())act(+mode);syncT=-1e9;return}
+ if(!deco||e.button)return;mouse=[e.clientX,e.clientY];decoClick(pickPoint());syncT=-1e9});
 canvas.addEventListener('contextmenu',e=>{if(deco){e.preventDefault();turn()}});
+// draußen bauen: Feld unter der Maus, höchstens 6 Felder von der Figur entfernt
+function takeAim(){ray.setFromCamera(new THREE.Vector2(mouse[0]/innerWidth*2-1,1-mouse[1]/innerHeight*2),camera);const o=ray.ray.origin,d=ray.ray.direction,t=-o.y/d.y,c=chars[+mode],x=o.x+d.x*t,z=o.z+d.z*t,ex=x-c.x/T,ez=z-c.y/T;
+ if(!(t>0)||Math.hypot(ex,ez)>6){aim=null;return false}const k=BIG.includes(TOOLS[c.tool].k)?.5:0;aim={x:Math.floor(x-k),y:Math.floor(z-k)};if(Math.abs(ex)>Math.abs(ez)){c.dx=Math.sign(ex);c.dy=0}else{c.dx=0;c.dy=Math.sign(ez)||1}return true}
+const BM={path:'path',fence:'fence',field:'field0',flower:'flower',bench:'bench',lamp:'lamp',house:'house0',shop:'houseShop',rathaus:'houseRat',boutique:'houseMode',steg:'steg0'};
+let bp=null,bpK='';
+function buildPreview(c){const k=c&&!fishing[+mode]?BM[TOOLS[c.tool].k]:'';if(k!==bpK){if(bp)scene.remove(bp);bp=null;bpK=k||'';if(k){bp=new THREE.Mesh(G[k],preMat);bp.renderOrder=2;scene.add(bp)}}
+ if(bp){const s=spots(c,TOOLS[c.tool].k),h=s.length>1?1:.5,x=s[0][0]+h,z=s[0][1]+h;bp.position.set(x,bpK==='steg0'?0:Math.max(heightAt(x,z),WATER)+.02,z)}}
+const bauPics={};window.bauBild=k=>{if(!BM[k])return'';if(bauPics[k])return bauPics[k];
+ try{window.moebelBild('pflanze');const o=new THREE.Mesh(G[BM[k]],new THREE.MeshLambertMaterial({vertexColors:true}));ts2.add(o);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(V(0,0,0)),D=b.getSize(V(0,0,0)).length()/2/Math.sin(12*Math.PI/180)*.92;
+  tc.position.set(c.x+D*.4,c.y+D*.42,c.z+D*.82);tc.lookAt(c);tr.render(ts2,tc);bauPics[k]=tr.domElement.toDataURL();ts2.remove(o);o.material.dispose();return bauPics[k]}catch(e){return''}};
 // Vorschaubilder für Katalog und Leiste, einmalig mit einem kleinen zweiten Zeichner
 const pics={};let tr=null,ts2,tc;
 const figPics=new Map();
@@ -573,7 +584,7 @@ function frame(ts){
  const p=+mode||0;
  if(p){const c=chars[p];let dx=0,dy=0;
   for(const[u,d,l,r]of MOVE){if(keys[u])dy=-1;if(keys[d])dy=1;if(keys[l])dx=-1;if(keys[r])dx=1}
-  if((dx||dy)&&!fishing[p]?.reel&&!c.leaving){if(c.sit)standUp(c);delete fishing[p];c.dx=dx;c.dy=dx?0:dy;const s=3.5*dt/Math.hypot(dx,dy),x=c.x/T,z=c.y/T,m=.16;
+  if((dx||dy)&&!fishing[p]?.reel&&!c.leaving){aim=null;if(c.sit)standUp(c);delete fishing[p];c.dx=dx;c.dy=dx?0:dy;const s=3.5*dt/Math.hypot(dx,dy),x=c.x/T,z=c.y/T,m=.16;
    const ok=(a,b)=>walkable(a-m,b)&&walkable(a+m,b)&&walkable(a,b-m)&&walkable(a,b+m),stuck=!ok(x,z);
    let nx=x,nz=z;if(stuck||ok(x+dx*s,z))nx+=dx*s;if(stuck||ok(nx,z+dy*s))nz+=dy*s;
    if(c.room){const S=sizeOf(c.room);nx=Math.max(.3,Math.min(S.w-.3,nx));nz=Math.max(.35,Math.min(S.d-.15,nz));if(dy>0&&nz>S.d-.32&&Math.abs(nx-S.w/2)<.95)leaveHouse(p)}
@@ -620,6 +631,8 @@ function frame(ts){
   if(!/tree|fruit|house/.test(o.g)||o.g[0]==='s')continue;const hs=o.g[0]==='h',dz=o.m.position.z-cam.z,ddx=Math.abs(o.m.position.x-chars[p].x/T);
   const hide=dz>.25&&dz<(hs?3.4:3.2)&&ddx<(hs?1.35:1.15);
   if(hide!==fade.has(o)){hide?fade.add(o):fade.delete(o);o.m.material=hide?ghost:mat;o.m.renderOrder=hide?2:0}}
+ if(p&&!home&&moved&&mouse&&chars[p].tool&&!panel){moved=false;takeAim()}
+ buildPreview(p&&!home?chars[p]:null);
  if(p&&!home){const c=chars[p],s=spots(c,TOOLS[c.tool].k),b=s.length>1;marker.visible=!fishing[p];marker.scale.setScalar(b?2:1);
   const mx=s[0][0]+(b?1:.5),mz=s[0][1]+(b?1:.5);marker.position.set(mx,Math.max(heightAt(mx,mz),WATER)+.05,mz)}
  // Bildgröße richtet sich nach dem Pixelbudget der Stufe
@@ -629,7 +642,7 @@ function frame(ts){
  if(raw<1500&&ts>4000){slow+=raw;frames++;if(slow>2000){const ms=slow/frames;slow=frames=0;fps(ms);
   if(choice==='auto'&&ms>25&&level>0){level--;let ok=true;try{localStorage.setItem('insel-stufe',level)}catch(e){ok=false}
    // Kantenglättung lässt sich nur beim Laden abschalten: im Startfenster einmal neu laden
-   if(ok&&level===1&&!mode&&document.activeElement===document.body&&!document.getElementById('name').value)location.reload()}}}
+   if(ok&&level===1&&!mode&&document.activeElement===document.body&&!document.getElementById('name').value&&!document.getElementById('mail').value&&document.getElementById('s-guest').hidden)location.reload()}}}
  if(!home){const sx=Math.round(cam.x/4)*4,sz=Math.round(cam.z/4)*4-2;if(sx!==frame.sx||sz!==frame.sz){frame.sx=sx;frame.sz=sz;moveSun(sx,sz)}}
  if(shadowDirty&&++shadowTick%2===0){renderer.shadowMap.needsUpdate=true;shadowDirty=false}
  if(ts-hudT>300){hudT=ts;hud()}

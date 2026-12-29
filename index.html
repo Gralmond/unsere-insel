@@ -46,40 +46,56 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 .karteninsel{width:100%;height:auto;border-radius:18px;display:block;margin-bottom:10px}.zeile{display:flex;justify-content:space-between;padding:6px 12px;border-bottom:1px solid #eadfc2}
 .garderobe{display:flex;gap:18px;align-items:flex-start}.spiegel{width:210px;flex:none;border-radius:22px;background:linear-gradient(#cfeefb,#b9e38f);position:sticky;top:0}.schrank{flex:1;min-width:0}.kleider{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}.kleider .mb{width:100px;height:100px}.farben label{display:flex;align-items:center;gap:6px;margin-right:12px}.schrank input[type=color]{width:52px;height:34px;padding:2px}
 @media(max-width:700px){.garderobe{flex-direction:column}.spiegel{position:static;width:140px}}
+#start{padding:18px 22px}#start h1{font-size:34px;margin:4px 0 12px}#start form{display:grid;gap:12px;max-width:320px;margin:0 auto}#start form label{text-align:left;display:grid;gap:4px}#start form input{width:100%;padding:9px 12px;border-color:#e0cf9f}
+.gross,#start .gross{display:block;width:100%;max-width:320px;margin:8px auto;padding:13px 18px;font-size:18px;background:#8fd488;border-color:#6cbb64}.gross:disabled{background:#e9e2cc;border-color:#d8cba4}#start .link{background:none;border:0;text-decoration:underline;font-size:14px;margin-top:12px}.fehler{color:#b3341f;min-height:1.3em}
+.mitte{justify-content:center}#start .reihe button{margin:0;padding:9px 13px}#net{font-size:13px;margin-top:8px}#hello{text-align:center!important;font-size:18px;font-weight:700!important}[hidden]{display:none!important}
+.liste{display:grid;gap:2px}.liste .gross{max-width:none;font-size:16px;margin:4px 0;background:#fff;border-color:#e6d6b0}.liste .p1{background:#ffe08a}#opt{position:static;padding:0;font-size:14px}.tasten{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;text-align:left;font-weight:500;align-items:center}kbd{font:inherit;font-weight:700;background:#fff;border:2px solid #e6d6b0;border-radius:9px;padding:1px 9px}
+.faecher{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:9px;margin-top:6px}.fach{position:relative;background:#fff;border:2px solid #eadfc2;border-radius:18px;height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center}.fach .ic{font-size:36px;line-height:1.2;height:58px;display:grid;place-items:center}.fach .pic{width:72px}.fach small{font-size:12px;line-height:1.15}.fach .zahl{position:absolute;top:5px;right:9px;font-size:14px;background:#fff3c9;border-radius:9px;padding:0 7px}.leer2{background:#f4ecd6;border-style:dashed}
+.bauteile .karte{font-weight:600;display:flex;flex-direction:column;align-items:center}.bauteile .karte:not(:disabled):hover{border-color:#e0a92e}.preis{margin-top:auto;padding-top:6px;font-size:14px;font-weight:800;white-space:nowrap}.knapp .preis,.rot{color:#b3341f;opacity:1!important}.gross2{font-size:52px;line-height:104px;height:104px}.aktiv{display:flex;align-items:center;gap:10px;padding:0 8px 0 2px;white-space:nowrap}.aktiv .gross2{font-size:32px;line-height:56px;height:56px}.aktiv small{display:block;font-size:12.5px}
+.reihe{align-items:center;margin-top:10px}#goal{font-size:13px;padding:7px 14px}#res{font-size:17px}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="box" id="res"></div>
 <div class="box" id="goal"></div>
 <div class="box" id="msg"></div>
 <div class="box" id="bar"></div>
-<div id="menu"><button id="lexB">📖 Lexikon</button><button id="katB">📚 Möbel</button><button id="gardB">👕 Garderobe</button><button id="bagB">🎒 Köder</button><button id="dayB">📋 Aufgaben</button></div>
+<div id="menu"><button id="dayB">📋 Aufgaben</button><button id="lexB" title="Lexikon (L)">📖</button><button id="gardB" title="Garderobe (G)">👕</button><button id="pauseB" title="Menü (Esc)">☰</button></div>
 <div class="box" id="reel"><b id="reelT"></b><div class="b"><span id="reelP"></span></div><small>Schnurspannung</small><div class="b s"><span id="reelS"></span></div></div>
 <div class="box" id="catch"></div>
 <div class="box" id="hint"></div>
 <div id="fade"></div>
 <div id="panel"><div class="fenster"><header><h2 id="panelT"></h2><span id="panelM"></span><button id="panelX" title="Schließen (Esc)">✕</button></header><nav id="panelN"></nav><div id="panelB"></div></div></div>
-<details class="box" id="opt"><summary>⚙️ Grafik</summary>
+<div hidden><div id="opt">
 <label>Stufe <select id="gfx"><option value="auto">Automatisch</option><option value="0">Sehr niedrig</option><option value="1">Niedrig</option><option value="2">Mittel</option><option value="3">Hoch</option></select></label>
-<div id="fps">Messe …</div><div id="gpu"></div></details>
+<div id="fps">Messe …</div><div id="gpu"></div></div></div>
 <div class="box" id="start">
 <h1>🏝️ Unsere Insel</h1>
-<p><b>Laufen:</b> WASD oder Pfeiltasten · <b>Aktion:</b> E, Leertaste oder Enter · <b>Werkzeug:</b> Q oder 1–0<br>
-Mit der <b>Hand</b> hackt ihr Bäume und Steine, pflückt Obst, angelt am Wasser und erntet Felder. <b>Angeln:</b> bei „!“ drücken, dann <b>E halten</b> und bei „Loslassen!“ kurz loslassen. <b>Mausrad:</b> Kamera näher oder weiter weg. <b>L</b> Lexikon · <b>K</b> Möbel · <b>G</b> Garderobe · <b>I</b> Köder · <b>J</b> Aufgaben</p>
-<div class="row"><label>Dein Name <input id="name" maxlength="14" autocomplete="off"></label>
+<div id="s-login" hidden><form id="loginF">
+<label>E-Mail<input id="mail" type="email" autocomplete="username" required></label>
+<label>Passwort<input id="pass" type="password" autocomplete="current-password" required></label>
+<button class="gross" id="loginB">Anmelden</button><div class="fehler" id="loginE"></div></form>
+<button class="link" id="guestB" hidden>Vorerst ohne Konto spielen</button></div>
+<div id="s-join" hidden><div id="joinL"></div><div class="fehler" id="joinE"></div><button id="newB">🌱 Neue Insel gründen</button><button id="outB2">Abmelden</button></div>
+<div id="s-home" hidden><p id="hello"></p><button class="gross" id="playB" disabled>▶ Spielen</button>
+<div class="reihe mitte"><button id="lookB">👕 Figur anpassen</button><button id="inviteB">🔗 Einladen</button><button id="helpB">❓ Steuerung</button><button id="outB">🚪 Abmelden</button></div></div>
+<div id="s-look" hidden>
+<div class="row"><label>Name <input id="name" maxlength="14" autocomplete="off"></label>
 <label>Farbe <input id="col" type="color" value="#ff8a5c"></label></div>
-<div class="row"><label>Kleidung <select id="of"><option value="0">Pulli</option><option value="1">Kleid</option><option value="2">Latzhose</option></select></label></div>
-<div class="row"><label>Frisur <select id="hs"><option value="1">Bob</option><option value="0">Kurz</option><option value="2">Zöpfe</option><option value="3">Dutt</option><option value="4">Lang</option></select></label>
-<label>Haare <input id="hc" type="color" value="#8a4b2d"></label><label>Haut <input id="sk" type="color" value="#ffd9b8"></label></div>
-<div>Deine Figur (jeder nimmt eine andere):</div>
+<div class="row"><label>Kleidung <select id="of"><option value="0">Pulli</option><option value="1">Kleid</option><option value="2">Latzhose</option></select></label>
+<label>Frisur <select id="hs"><option value="1">Bob</option><option value="0">Kurz</option><option value="2">Zöpfe</option><option value="3">Dutt</option><option value="4">Lang</option></select></label></div>
+<div class="row"><label>Haare <input id="hc" type="color" value="#8a4b2d"></label><label>Haut <input id="sk" type="color" value="#ffd9b8"></label></div></div>
+<div id="s-guest" hidden><div>Deine Figur (jeder nimmt eine andere):</div>
 <button data-m="1">Figur 1</button><button data-m="2">Figur 2</button><br>
-<button id="link">🔗 Einladungslink kopieren</button>
+<button id="link">🔗 Einladungslink kopieren</button><button id="backB">Doch anmelden</button></div>
+<div id="s-help" hidden></div>
 <div id="soft" hidden>⚠️ Dein Browser zeichnet ohne Grafikkarte, deshalb ruckelt es. Schalte in den Browser-Einstellungen unter „System“ die <b>Hardware-/Grafikbeschleunigung</b> ein und starte den Browser neu.</div>
-<div id="net" style="font-size:13px">Verbinde …</div>
+<div id="net">Verbinde …</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./spiel.js?v=10"></script>
-<script src="./haus.js?v=10"></script>
-<script src="./insel.js?v=10"></script>
+<script src="./spiel.js?v=11"></script>
+<script src="./haus.js?v=11"></script>
+<script src="./insel.js?v=11"></script>
+<script src="./menu.js?v=11"></script>
 <script>
 const W=44,H=32,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕'};
@@ -138,12 +154,9 @@ let msgT;function say(t,ms=2500){const m=$('msg');m.textContent=t;m.style.displa
 
 // Speichern: je Eintrag immer nur ein Schreibvorgang
 const SB_URL='https://mepzhecipgefryluhidv.supabase.co',SB_KEY='sb_publishable_EFempy60F9-TZY5x9GfMKQ_5y2OblA5';
+const CODE=/^[a-z0-9]{16,40}$/;
 let island=location.hash.slice(1);
-if(!/^[a-z0-9]{16,40}$/.test(island)){
- try{island=localStorage.getItem('insel-code')||''}catch(e){island=''}
- if(!/^[a-z0-9]{16,40}$/.test(island))island=[...crypto.getRandomValues(new Uint8Array(20))].map(v=>(v%36).toString(36)).join('');
- history.replaceState(null,'','#'+island)}
-try{localStorage.setItem('insel-code',island)}catch(e){}
+if(!CODE.test(island)){try{island=localStorage.getItem('insel-code')||''}catch(e){island=''}if(!CODE.test(island))island=''}
 addEventListener('hashchange',()=>location.reload());
 const pending=new Map(),busy=new Set();
 function save(path,data){pending.set(path,data);flush(path)}
@@ -152,6 +165,7 @@ async function flush(path){
  const d=pending.get(path);pending.delete(path);
  const{error}=await sb.rpc('save_doc',{p_island:island,p_path:path,p_data:d});
  busy.delete(path);
+ if(error&&/KEIN_ZUGRIFF/.test(error.message))return say('Diese Insel gehört jetzt zu Konten. Lade die Seite neu und melde dich an.',0);
  if(error){say('Speichern klappt gerade nicht, ich versuche es wieder.');if(!pending.has(path))pending.set(path,d);setTimeout(()=>flush(path),3000);return}
  send('doc',{path,data:d});flush(path)}
 function send(event,payload){if(online)channel.send({type:'broadcast',event,payload})}
@@ -181,7 +195,9 @@ function thing(x,y){
 // alle Felder, die ein Bauteil belegt; das erste ist der Anker
 function spots(c,k){const{x,y}=target(c);if(!BIG.includes(k))return[[x,y]];
  const ax=c.dx<0?x-1:x,ay=c.dx?y-1:c.dy<0?y-1:y;return[[ax,ay],[ax+1,ay],[ax,ay+1],[ax+1,ay+1]]}
-const target=c=>({x:Math.floor(c.x/T+c.dx*.85),y:Math.floor(c.y/T+c.dy*.85)});
+// Baufeld unter dem Mauszeiger, sonst das Feld vor der Figur
+let aim=null;
+const target=c=>aim&&mode&&c===chars[+mode]&&c.tool&&!c.room?aim:({x:Math.floor(c.x/T+c.dx*.85),y:Math.floor(c.y/T+c.dy*.85)});
 const fishing={},acts={1:0,2:0};
 function act(p){
  if(!ready)return say('Die Insel lädt noch …');
@@ -230,8 +246,8 @@ const keys={};
 const MOVE=[['KeyW','KeyS','KeyA','KeyD'],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']];
 addEventListener('keydown',e=>{
  if(!mode)return;
- const hot={KeyI:'bag',KeyL:'lex',KeyJ:'day',KeyK:'kat',KeyG:'gard',...(myRoom()?{KeyH:'home'}:{})}[e.code];
- if(panel){if(e.code==='Escape'||hot===panel||(e.code==='KeyE'&&!e.repeat))closePanel();else if(hot)openPanel(hot);return}
+ const hot={KeyI:'inv',KeyL:'lex',KeyJ:'day',KeyK:'kat',KeyG:'gard',...(myRoom()?{KeyH:'home'}:{})}[e.code];
+ if(panel){if(/INPUT|SELECT/.test(document.activeElement?.tagName)&&e.code!=='Escape')return;if(e.code==='Escape'||hot===panel||(e.code==='KeyE'&&!e.repeat)||(e.code==='KeyB'&&panel==='bauen'))closePanel();else if(hot)openPanel(hot);return}
  if(hot&&!e.repeat)return openPanel(hot);
  if(myRoom()&&!e.repeat){if(e.code==='KeyB')return setDeco(!deco);if(deco){if(e.code==='Escape')return deco.id?hold(deco.id):setDeco(false);if(e.code==='KeyR')return turn();if(e.code==='KeyX'&&deco.id)return hold(deco.id)}}
  keys[e.code]=true;
@@ -239,24 +255,24 @@ addEventListener('keydown',e=>{
  if(e.repeat)return;
  const a=+mode;
  if(['KeyE','Space','Enter','NumpadEnter'].includes(e.code))act(a);
+ if(e.code==='Escape'){if(!chars[a].room&&chars[a].tool)return pick(a,0);return openPanel('pause')}
  if(chars[a].room)return;
- if(e.code==='KeyQ'){const l=SLOTS.filter(Number.isInteger);pick(a,l[(l.indexOf(chars[a].tool)+1)%l.length])}
+ if(e.code==='KeyB')return openPanel('bauen');
+ if(e.code==='KeyX')return pick(a,chars[a].tool===9?0:9);
+ if(e.code==='KeyQ')pick(a,chars[a].tool?0:lastTool)
  const n=/^Digit([0-9])$/.exec(e.code);if(n)slot(a,SLOTS[(+n[1]+9)%10])});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-function pick(p,i){if(fishing[p]?.reel)return;chars[p].tool=i;delete fishing[p];bar()}
+function pick(p,i){if(fishing[p]?.reel)return;chars[p].tool=i;aim=null;delete fishing[p];bar()}
 function bar(){
  if(myRoom())return $('bar').replaceChildren(...roomBar());
- const p=+mode,cur=p?chars[p].tool:0;
- $('bar').replaceChildren(...SLOTS.map(q=>{const grp=q==='bau'?GEB:q==='gel'?GEL:null,t=grp?(grp.includes(TOOLS[cur].k)?TOOLS[cur]:null):TOOLS[q],on=grp?!!t:cur===q;
-  const top=grp?(q==='bau'?'🏗️ ':'⛰️ ')+(t?t.n:q==='bau'?'Gebäude':'Gelände'):t.i+' '+t.n,sub=t?(t.coin?t.coin+' Perlen':Object.entries(t.c).map(([r,n])=>n+RES[r]).join(' ')||'frei'):'auswählen';
-  return el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();if(p)slot(p,q)}},top,el('small',{},sub))}))}
-const slot=(p,q)=>Number.isInteger(q)?pick(p,q):openPanel(q);
+ $('bar').replaceChildren(...outBar())}
+const slot=(p,q)=>Number.isInteger(q)?pick(p,q):openPanel('bauen',q==='bau'?'haus':'land');
 
 function hud(){
  hint();
  const line=[coins(),...Object.keys(RES).map(r=>r==='fish'?fishStock():Math.max(0,have(r)))].join();
- if(line!==hud.l){hud.l=line;const v=line.split(',');$('res').replaceChildren(money(+v[0]),...Object.values(RES).map((q,k)=>el('span',{},q+' '+v[k+1])))}
+ if(line!==hud.l){hud.l=line;const v=line.split(',');$('res').replaceChildren(money(+v[0]));if(mode&&!myRoom())bar()}
  const n={house:0,field:0,path:0,lamp:0,shop:0,rathaus:0};for(const k in tiles){const t=tiles[k].k;if(t in n)n[t]++}
  const s={n,total:Object.fromEntries(Object.keys(RES).map(r=>[r,sum('got',r)]))};s.total.fish+=sum('got','nfish');
  const open=GOALS.filter(q=>q[1](s)<q[2]);
@@ -267,32 +283,31 @@ function hud(){
 $('col').value=['#ff8a5c','#5c93ee','#ffc33d','#4fbf8b','#e8628a','#9a7be0'][Math.floor(Math.random()*6)];
 let extra={}; // zuletzt getragene Accessoires
 try{const me=JSON.parse(localStorage.getItem('insel-ich'));if(me){$('name').value=me.name;$('col').value=me.col;if(me.look){$('hs').value=me.look.h;$('hc').value=me.look.c;$('sk').value=me.look.s;if(me.look.o>2&&cloth('o',me.look.o))$('of').append(new Option(cloth('o',me.look.o).n,me.look.o));$('of').value=me.look.o||0;extra={t:me.look.t,g:me.look.g,b:me.look.b}}}}catch(e){}
-$('link').onclick=()=>navigator.clipboard.writeText(location.href).then(()=>say('Link kopiert. Schick ihn an deine zweite Person.'),()=>say('Kopiere die Adresse oben aus der Adresszeile.'));
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>startGame(+b.dataset.m));
+function startGame(p){
  if(!ready)return say('Die Insel lädt noch …');
- const p=+b.dataset.m,name=$('name').value.trim();
+ const name=$('name').value.trim();
  if(remote[p]&&Date.now()-remote[p].seen<4000)return say('Diese Figur spielt gerade schon. Nimm die andere.');
  if(!name){$('name').focus();return say('Gib zuerst deinen Namen ein.')}
  const col=$('col').value;const look=cleanLook({...extra,h:+$('hs').value,c:$('hc').value,s:$('sk').value,o:+$('of').value});
  mode=String(p);Object.assign(chars[p],{name,col,look});stats[p].look=look;
  stats[p].name=name;stats[p].col=col;save('players/p'+p,clone(stats[p]));
  try{localStorage.setItem('insel-ich',JSON.stringify({name,col,look}))}catch(e){}
- $('start').style.display='none';document.body.classList.remove('menu');document.activeElement.blur();bar();if(checkDay(p))savePlayer(p)});
-for(const[b,k]of[['bagB','bag'],['katB','kat'],['gardB','gard'],['lexB','lex'],['dayB','day']])$(b).onclick=e=>{e.currentTarget.blur();panel===k?closePanel():openPanel(k)};
+ $('start').style.display='none';document.body.classList.remove('menu');document.activeElement.blur();bar();if(checkDay(p))savePlayer(p)}
+for(const[b,k]of[['pauseB','pause'],['gardB','gard'],['lexB','lex'],['dayB','day']])$(b).onclick=e=>{e.currentTarget.blur();panel===k?closePanel():openPanel(k)};
 $('panelX').onclick=closePanel;$('panel').onclick=e=>{if(e.target===$('panel'))closePanel()};
 
 async function load(){
  const{data,error}=await sb.rpc('load_island',{p_island:island});
- if(error){$('net').textContent='Spielstand kann nicht geladen werden.';setTimeout(load,4000);return}
+ if(error){$('net').textContent=/KEIN_ZUGRIFF/.test(error.message)?'Diese Insel gehört zu anderen Konten.':'Spielstand kann nicht geladen werden.';setTimeout(load,4000);return}
  const old=rooms,oldL=landmap;rooms={};landmap={};landV++;
  const n={};for(const r of data)r.path.startsWith('tiles/')?n[r.path.slice(6)]=r.data:apply(r.path,r.data);
  for(const p of [...pending.keys(),...busy])if(p.startsWith('tiles/')){const k=p.slice(6);tiles[k]?n[k]=tiles[k]:delete n[k]}
  else if(p.startsWith('land/')){const k=p.slice(5);oldL[k]?landmap[k]=oldL[k]:delete landmap[k]}
  else if(p.startsWith('rooms/')){const[,h,c]=p.split('/');applyRoom(h,c,c?old[h]?.items[c]:old[h]?.cfg)}
- tiles=n;ready=true;landCheck();$('net').textContent='✅ Insel verbunden'}
-if(!window.supabase)$('net').textContent='Verbindung nicht möglich. Bitte Seite neu laden.';
-else{
- sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+ tiles=n;ready=true;landCheck();$('net').textContent='✅ Insel verbunden';fillLook()}
+function connect(){
+ note('net','Verbinde …');
  channel=sb.channel('insel:'+island)
   .on('broadcast',{event:'doc'},({payload})=>apply(payload.path,payload.data))
   .on('broadcast',{event:'pos'},({payload:s})=>{
@@ -301,8 +316,9 @@ else{
    s.rm=/^\d{1,2}_\d{1,2}$/.test(s.rm)?s.rm:null;const jump=(chars[s.slot].room||null)!==s.rm;remote[s.slot]={...s,seen:Date.now()};chars[s.slot].room=s.rm;chars[s.slot].sit=Number.isFinite(s.st)?Math.min(1,s.st):0;if(jump){chars[s.slot].x=s.x;chars[s.slot].y=s.y}chars[s.slot].name=String(s.name).slice(0,14);if(/^#[0-9a-f]{6}$/i.test(s.col))chars[s.slot].col=s.col;setLook(s.slot,s.look)})
   .subscribe(st=>{online=st==='SUBSCRIBED';if(online)load()});
 }
+$('s-help').append(keysHelp());setupMenu();
 bar();hud();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=10"></script>
+<script type="module" src="./world.js?v=11"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

@@ -90,7 +90,7 @@ const stars=n=>{const k=n?Math.min(5,1+Math.floor(n/110)):0;return'★'.repeat(k
 // ---------- Leiste im Haus ----------
 const thumb=id=>{const u=window.moebelBild?.(id);return u?el('img',{src:u,className:'mb',alt:''}):'🪑'};
 function roomBar(){const b=(t,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},t,el('small',{},s));
- if(!deco)return[b('🛋️ Einrichten','Taste B',()=>setDeco(true)),b('🏠 Haus','Taste H',()=>openPanel('home')),b('📚 Katalog','Taste K',()=>openPanel('kat')),b('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];
+ if(!deco)return[b('🛋️ Einrichten','Taste B',()=>setDeco(true)),b('🏠 Haus','Taste H',()=>openPanel('home')),b('🎒 Inventar','Taste I',()=>openPanel('inv')),b('🚪 Raus','oder zur Tür',()=>leaveHouse(+mode))];
  const own=ITEMS.filter(i=>stock(i.id)>0);
  return[b('✅ Fertig','Esc',()=>setDeco(false)),b('🔄 Drehen','Taste R',turn),...(deco.id?[b('📦 Einpacken','Taste X',()=>hold(deco.id))]:[]),
   ...own.map(i=>el('button',{className:'mbt'+(deco.id===i.id?' p1':''),title:i.n,onclick(e){e.currentTarget.blur();hold(i.id)}},thumb(i.id),el('small',{},i.n+(stock(i.id)>1?' ×'+stock(i.id):'')))),
@@ -126,6 +126,6 @@ function hint(){let t='';const p=+mode;
  if(p&&!panel&&!deco&&!fishing[p]){const c=chars[p];
   if(c.room){const S=sizeOf(c.room),o=occ(c.room,'');if(c.sit)t='E: aufstehen';else{let k;for(const r of[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;const it=k&&itemOf(roomOf(c.room).items[k].i);
     if(it)t=it.id==='werkbank'?'E: Werkbank benutzen':it.sit?'E: hinsetzen':'';else if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)t='E: hinausgehen'}}
-  else if(TOOLS[c.tool].k==='hand'){const q=target(c);let o=thing(q.x,q.y),k=q.x+'_'+q.y;if(o?.k==='part'){k=o.x+'_'+o.y;o=tiles[k]}
+  else if(!c.tool){const q=target(c);let o=thing(q.x,q.y),k=q.x+'_'+q.y;if(o?.k==='part'){k=o.x+'_'+o.y;o=tiles[k]}
    if(o?.k==='shop')t='E: Supermarkt';if(o?.k==='rathaus')t='E: Rathaus';if(o?.k==='boutique')t='E: Kleiderladen';if(o?.k==='house')t='E: eintreten · '+ownerText(o.o)}}
  const e=$('hint');if(e.textContent!==t){e.textContent=t;e.style.display=t?'block':'none'}}

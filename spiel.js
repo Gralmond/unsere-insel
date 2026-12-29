@@ -131,16 +131,16 @@ const money=n=>el('span',{className:'geld'},n.toLocaleString('de-AT')+' ',pearl(
 let panel=null,tab='';
 function openPanel(k,t){
  if(!mode||!ready)return;if(fishing[+mode])endReel(+mode);
- for(const q in keys)keys[q]=false;panel=k;tab=t||{shop:'sell',lex:'alle',kat:'strand',rat:'stufe',mode:'t',gard:'stil'}[k]||'';$('panel').style.display='flex';drawPanel()}
+ for(const q in keys)keys[q]=false;panel=k;tab=t||{shop:'sell',lex:'alle',kat:'strand',rat:'stufe',inv:'vorrat',bauen:'wege',mode:'t',gard:'stil'}[k]||'';$('panel').style.display='flex';drawPanel()}
 function closePanel(){panel=null;$('panel').style.display='none';if(mode)bar()}
-const TITLE={shop:'🛒 Supermarkt',lex:'📖 Insel-Lexikon',bag:'🎒 Angelkoffer',day:'📋 Tagesaufgaben'};
+const TITLE={shop:'🛒 Supermarkt',lex:'📖 Insel-Lexikon',day:'📋 Tagesaufgaben'};
 let drawn='';
 function drawPanel(){
  if(!panel)return;const top=$('panelB').scrollTop,p=+mode;
  $('panelT').textContent=TITLE[panel];$('panelM').replaceChildren(money(coins()));
- const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer']],kat:[...Object.entries(SETS),['extra','Extras']],rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete']],mode:CTABS,gard:[['stil','Aussehen'],...CTABS]}[panel]||[];
+ const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer']],kat:[...Object.entries(SETS),['extra','Extras']],inv:INVTABS,bauen:BAUTABS,rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete']],mode:CTABS,gard:[['stil','Aussehen'],...CTABS]}[panel]||[];
  $('panelN').replaceChildren(...tabs.map(([k,n])=>el('button',{className:k===tab?'p1':'',onclick(){tab=k;drawPanel();$('panelB').scrollTop=0}},n)));
- $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView}[tab]||sellView,home:homeView,kat:katView,craft:craftView,rat:ratView,bau:bauView,gel:gelView,mode:clothView,gard:clothView,lex:lexView,bag:bagView,day:dayView}[panel](p));
+ $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView}[tab]||sellView,home:homeView,kat:katView,craft:craftView,rat:ratView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:lexView,bag:bagView,day:dayView}[panel](p));
  $('panelB').scrollTop=top;drawn=snap()}
 // neu zeichnen, wenn der andere etwas verändert hat
 const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:0]);

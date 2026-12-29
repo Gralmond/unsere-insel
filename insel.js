@@ -54,15 +54,10 @@ function ratView(p){const l=lvl(),n=LEVELS[l],w=worth(),sumP=points();
   el('h3',{},'So setzen sich eure Punkte zusammen'),...w.map(([t,v,m])=>el('div',{className:'zeile'},el('span',{},t),el('b',{},v+' / '+m)))]}
 // ---------- Auswahl: Gebäude und Gelände ----------
 const costOf=t=>t.coin?[t.coin+' ',pearl(),' pro Feld']:[Object.entries(t.c).map(([r,n])=>n+' '+RES[r]).join('  ')];
-const choose=(p,t,sub,zu)=>row(t.i,t.n,sub,zu?el('span',{className:'zu'},zu):el('button',{className:'p1',onclick(){pick(p,TOOLS.indexOf(t));closePanel()}},'Auswählen'));
 const GEB=['house','shop','rathaus','boutique'],GEL=['dig','fill','steg'];
 const toolOf=k=>TOOLS.find(t=>t.k===k);
 const BSUB={house:'Zum Einrichten und Wohnen',shop:'Verkaufen und einkaufen',rathaus:'Inselstufen, Karte und neue Gebiete',boutique:'Hüte, Brillen, Rucksäcke und mehr'};
-const bauView=p=>GEB.map(k=>{const t=toolOf(k);return choose(p,t,el('span',{},BSUB[k]+' · ',costOf(t)),k!=='house'&&Object.values(tiles).some(q=>q.k===k)?'steht schon':'')});
 const GSUB={dig:'Grabt Teiche, Buchten und Flüsse',fill:'Macht Wasser zu Land',steg:'Holzsteg über das Wasser'};
-const gelView=p=>[lvl()<2?el('p',{className:'info'},'Wasser und Land formt ihr ab der Stufe ',el('b',{},'Dorf'),'. Steigt im Rathaus auf! Stege könnt ihr schon jetzt bauen.'):el('p',{className:'info'},'Auswählen, vor das Feld stellen und E drücken.'),
- ...GEL.map(k=>{const t=toolOf(k);return choose(p,t,el('span',{},GSUB[k]+' · ',costOf(t)),t.coin&&lvl()<2?'ab Dorf':'')}),
- undo.length?row('↩️','Letzte Änderung rückgängig','Ihr bekommt die Perlen zurück',el('button',{className:'p1',onclick:()=>undoLand(p)},'Rückgängig')):''];
 
 // ---------- Kleidung: gehört euch beiden, jeder kann alles tragen ----------
 const CLOTHES=[
@@ -88,5 +83,5 @@ function clothView(p){const shop=panel==='mode',l=chars[p].look,q=3-p;
    el('div',{className:'lex kleider'},list.map(c=>{const on=tab==='o'?(l.o||0)===c.id:l[tab]===c.id,own=ownsC(c),src=window.figurBild?.(cleanLook({...l,[tab]:c.id}),chars[p].col,tab);
     return el('div',{className:'karte'+(on?' r4':own?' r2':'')},src?el('img',{src,className:'mb',alt:''}):'',el('b',{},c.n),on?el('span',{className:'ok'},'✓ an'):own?el('button',{className:'p1',onclick:()=>wear({[tab]:c.id})},'Anziehen'):lvl()<c.l?el('span',{className:'zu'},'ab '+LEVELS[c.l-1].n):el('button',{className:'p1',onclick:()=>buy(p,c.p,s=>{s.got['k:'+c.s+c.id]=1;wear({[tab]:c.id})})},c.p+' ',pearl()))}))]}
  return[el('div',{className:'garderobe'},big,el('div',{className:'schrank'},right))]}
-Object.assign(TITLE,{rat:'🏛️ Rathaus',bau:'🏗️ Gebäude',gel:'⛰️ Gelände',mode:'👗 Kleiderladen',gard:'👕 Garderobe'});
+Object.assign(TITLE,{rat:'🏛️ Rathaus',mode:'👗 Kleiderladen',gard:'👕 Garderobe'});
 const CTABS=[...Object.entries(SLOT)];
