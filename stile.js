@@ -72,12 +72,12 @@ const STUT={kaffee:p=>{flott[p]={bis:Date.now()+6e4,f:1.2};return'☕ Lecker! Ei
 const benutzen=(p,it)=>{if(it.open)openPanel(...it.open);else if(it.ton)klang(typeof it.ton==='string'?it.ton:it.id);else if(it.tut)say(STUT[it.tut](p),3000);else return false;return true};
 
 // ---------- Möbel draußen: ein Feld (deko), zwei nebeneinander (dekob) oder 2x2 (dekog) ----------
-let dekoR=0;const dekoIt=d=>SBIT[d]?itemOf(d):null,dekoName=d=>PFL[d]?.[0]||dekoIt(d)?.n||'',dekoArt=d=>{const i=dekoIt(d);return!i||i.w<2?'deko':i.d>1?'dekog':'dekob'},istDeko=k=>k==='deko'||k==='dekob'||k==='dekog';
-const dekoTausch=(p,d,n)=>{const s=stats[p],k=(PFL[d]?'d:':'m:')+d,f=n>0?s.got:s.spent;f[k]=(f[k]||0)+1;savePlayer(p)};
+let dekoR=0;const dekoIt=d=>Object.hasOwn(STADT,d)?STADT[d]:SBIT[d]?itemOf(d):null,dekoName=d=>PFL[d]?.[0]||dekoIt(d)?.n||'',dekoArt=(d,r=dekoR)=>{const i=dekoIt(d);return!i||i.w<2?'deko':i.d>1?'dekog':r&1?'dekov':'dekob'},istDeko=k=>k==='deko'||k==='dekob'||k==='dekov'||k==='dekog';
+const dekoTausch=(p,d,n)=>{const s=stats[p];if(STADT[d]){const f=n>0?s.got:s.spent;f.coin=(f.coin||0)+STADT[d].p;return savePlayer(p)}const k=(PFL[d]?'d:':'m:')+d,f=n>0?s.got:s.spent;f[k]=(f[k]||0)+1;savePlayer(p)};
 const basis=o=>o?.k==='part'?tiles[o.x+'_'+o.y]:o,dekoDurch=o=>{const b=basis(o);return istDeko(b?.k)&&(PWEICH.includes(b.d)||!!dekoIt(b.d)?.durch)};
 function aussenNah(c){if(c.room||c.swim||c.tool)return null;const q=target(c);let o=thing(q.x,q.y),{x,y}=q;if(o?.k==='part'){({x,y}=o);o=tiles[x+'_'+y]}const it=istDeko(o?.k)&&dekoIt(o.d);return it&&(it.sit||it.open||it.ton||it.tut)?{o,x,y,it}:null}
 // Sitzplätze: wo man auf einem Möbel sitzt, gemessen von seiner Mitte (vor dem Drehen)
-function sitzOrt(it,mx,my,r,px,py){const q=r*Math.PI/2,s=Math.sin(q),c=Math.cos(q),dreh=(x,z)=>[mx+x*c+z*s,my-x*s+z*c],l=it.form==='whirlpool'?[[0,-.5,0,1],[0,.5,0,-1],[-.5,0,1,0],[.5,0,-1,0]]:it.form==='lagerfeuer'?[[-.68,0,1,0],[.68,0,-1,0]]:it.w>1?[[-.42,.04,0,1],[.42,.04,0,1]]:[[0,.04,0,1]];
+function sitzOrt(it,mx,my,r,px,py){const q=r*Math.PI/2,s=Math.sin(q),c=Math.cos(q),dreh=(x,z)=>[mx+x*c+z*s,my-x*s+z*c],l=SPLATZ[it.id]||(it.form==='whirlpool'?[[0,-.5,0,1],[0,.5,0,-1],[-.5,0,1,0],[.5,0,-1,0]]:it.form==='lagerfeuer'?[[-.68,0,1,0],[.68,0,-1,0]]:it.w>1?[[-.42,.04,0,1],[.42,.04,0,1]]:[[0,.04,0,1]]);
  const o=chars[3-+mode],frei=l.map(([x,z,dx,dz])=>{const[a,b]=dreh(x,z);return{x:a,y:b,dx:dx*c+dz*s,dy:-dx*s+dz*c}}).filter(z=>!(partnerDa()&&(o.room||null)===(chars[+mode].room||null)&&o.sit&&Math.hypot(o.x/T-z.x,o.y/T-z.y)<.3)).sort((a,b)=>Math.hypot(a.x-px,a.y-py)-Math.hypot(b.x-px,b.y-py));return frei[0]}
 function setzen(p,it,mx,my,r){const c=chars[p],z=sitzOrt(it,mx,my,r,c.x/T,c.y/T);if(!z)return say('Hier ist gerade kein Platz frei.',1500);c.back=[c.x,c.y];c.x=z.x*T;c.y=z.y*T;c.dx=Math.round(z.dx);c.dy=Math.round(z.dy);c.sit=it.sit;sofort=1}
-function aussenAct(p,q){acts[p]++;if(q.it.sit)return setzen(p,q.it,q.x+q.it.w/2,q.y+q.it.d/2,q.o.r|0);benutzen(p,q.it)}
+function aussenAct(p,q){acts[p]++;if(q.it.sit)return setzen(p,q.it,q.x+(q.o.k==='dekov'?q.it.d:q.it.w)/2,q.y+(q.o.k==='dekov'?q.it.w:q.it.d)/2,q.o.r|0);benutzen(p,q.it)}

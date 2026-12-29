@@ -60,7 +60,7 @@ function pauseView(){const pw=el('input',{type:'password',placeholder:'Neues Pas
    el('button',{className:'gross',onclick:()=>location.reload()},'🏝️ Zum Hauptmenü'),mySlot?el('button',{className:'gross',onclick:logout},'🚪 Abmelden'):''),
   el('div',{className:'liste'},el('button',{className:'gross',onclick:askReset},'🔄 Insel zurücksetzen')),el('h3',{},'Grafik'),OPT(),el('div',{className:'reihe'},el('button',{onclick(){miniWahl(!miniAn);drawPanel()}},miniAn?'🗺️ Kleine Karte ausblenden':'🗺️ Kleine Karte einblenden')),el('h3',{},'Steuerung'),keysHelp(),
   ...(mySlot?[el('h3',{},'Passwort ändern'),el('form',{className:'reihe',onsubmit:async e=>{e.preventDefault();if(pw.value.length<8)return say('Mindestens 8 Zeichen, bitte.');const{error}=await sb.auth.updateUser({password:pw.value});pw.value='';say(error?FEHLER(error.message):'Passwort geändert.',4000)}},pw,el('button',{},'Ändern'))]:[])]}
-const KEYS=[['WASD / Pfeile','Laufen'],['E','Aktion: hacken, ernten, angeln, eintreten'],['I','Inventar'],['B','Bauen, im Haus einrichten'],['F','Ins Wasser springen, auftauchen'],['T / Enter','Nachricht schreiben'],['C','Gesten: winken, umarmen, anstupsen …'],['Q','Letztes Bauteil wieder nehmen'],['X','Entfernen: Gebautes, Bäume, Sträucher, Steine'],['Maus','Beim Bauen: zeigen und klicken, am Bildrand wandert der Blick'],['L','Lexikon'],['G','Garderobe'],['J','Aufgaben'],['P','Beruf und Aufträge'],['K','Möbelkatalog'],['M','Inselkarte'],['R','Beim Bauen: Möbel und Zäune drehen'],['Mausrad','Kamera näher oder weiter'],['Esc','Fertig, schließen, Menü']];
+const KEYS=[['WASD / Pfeile','Laufen'],['E','Aktion: hacken, ernten, angeln, eintreten'],['I','Inventar'],['B','Bauen, im Haus einrichten'],['F','Ins Wasser springen, auftauchen'],['T / Enter','Nachricht schreiben'],['C','Gesten: winken, umarmen, anstupsen …'],['Q','Letztes Bauteil wieder nehmen'],['X','Entfernen: Gebautes, Bäume, Sträucher, Steine'],['Maus','Beim Bauen: zeigen und klicken, am Bildrand wandert der Blick'],['L','Lexikon'],['G','Garderobe'],['J','Aufgaben'],['P','Beruf und Aufträge'],['K','Möbelkatalog'],['M','Inselkarte'],['R','Beim Bauen: Boden, Möbel und Zäune drehen'],['F','Beim Aufstellen: Farbe wechseln'],['H','Vor einem Haus: Fassade gestalten, im Haus: Haus-Menü'],['Mausrad','Kamera näher oder weiter'],['Esc','Fertig, schließen, Menü']];
 const keysHelp=()=>el('div',{className:'tasten'},KEYS.flatMap(([k,t])=>[el('kbd',{},k),el('span',{},t)]));
 
 // ---------- Inventar ----------
@@ -73,22 +73,22 @@ function invView(p){
 }
 
 // ---------- Baumenü ----------
-const BGROUP={wege:['path','fence','steg'],garten:['field','flower'],deko:['bench','lamp','truhe'],haus:GEB,land:['dig','fill']};
+const BGROUP={wege:['path','steg'],garten:['field','flower'],deko:['bench','lamp','truhe'],haus:GEB,land:['dig','fill']};
 const BINFO={path:'Steinplatten',fence:'Verbindet sich von selbst, R dreht',steg:'Holzsteg über das Wasser',field:'Möhren, wachsen in einer Minute',flower:'Bunte Blüten',bench:'Zum Ausruhen',lamp:'Gemütliches Licht',truhe:'Lagert, was ihr hineinlegt',...BSUB,...GSUB};
 let lastTool=0;
-function bauMenu(p){const l=lvl();
+function bauMenu(p){const l=lvl();if(tab==='boden')return bodenKarten(p);if(tab==='stadt')return stadtKarten(p,SKATS,stadtKat,k=>stadtKat=k);if(tab==='natur')return stadtKarten(p,NKATS,naturKat,k=>naturKat=k);
  return[tab==='land'&&l<2?el('p',{className:'info'},'Wasser und Land formt ihr ab der Stufe ',el('b',{},'Dorf'),'. Steigt im Rathaus auf!'):'',
-  el('div',{className:'lex bauteile'},...(tab==='garten'?dekoKarten(p):[]),BGROUP[tab].filter(k=>!toolOf(k).ab2||meineWelt()).map(k=>{const t=toolOf(k),wl=meineWelt(),da=EINMAL.includes(k)&&!!ix().k[wl][k],zu=t.coin&&l<2||t.ab>l||t.ab2>lvl2(),fehlt=t.coin?coins()<t.coin:Object.entries(t.c).some(([r,n])=>have(r)<n),src=window.bauBild?.(k);
+  el('div',{className:'lex bauteile'},...(tab==='garten'?dekoKarten(p):tab==='wege'?zaunKarten(p):[]),BGROUP[tab].filter(k=>!toolOf(k).ab2||meineWelt()).map(k=>{const t=toolOf(k),wl=meineWelt(),da=EINMAL.includes(k)&&!!ix().k[wl][k],zu=t.coin&&l<2||t.ab>l||t.ab2>lvl2(),fehlt=t.coin?coins()<t.coin:Object.entries(t.c).some(([r,n])=>have(r)<n),src=window.bauBild?.(k);
    return el('button',{className:'karte'+(fehlt?' knapp':''),disabled:da||zu,onclick(){pick(p,TOOLS.indexOf(t));closePanel()}},src?el('img',{src,className:'mb',alt:''}):el('span',{className:'gross2'},t.i),el('b',{},t.n==='Wasser'?'Wasser graben':t.n==='Land'?'Land aufschütten':t.n),el('small',{},BINFO[k]),
     el('span',{className:'preis'},da?'steht schon':zu?'ab '+(t.ab2?LEVELS2[t.ab2-1].n:'Dorf'):costOf(t)))})),
   tab==='land'&&undo.length?row('↩️','Letzte Änderung rückgängig','Ihr bekommt die Perlen zurück',el('button',{className:'p1',onclick:()=>undoLand(p)},'Rückgängig')):'',
   el('div',{className:'reihe'},el('button',{onclick(){pick(p,9);closePanel()}},'🧹 Entfernen (X)'),el('span',{className:'info'},'Entfernt auch Bäume, Sträucher und Steine. Vorrat: '+['wood','stone','berry','brett','ziegel'].map(r=>Math.max(0,have(r))+' '+RES[r]).join('  ')))]}
 Object.assign(TITLE,{inv:'🎒 Inventar',bauen:'🔨 Bauen',pause:'🏝️ Pause'});
-const INVTABS=[['alles','Alles'],['vorrat','Vorräte'],['fisch','Fische'],['koeder','Köder'],['moebel','Möbel'],['kleid','Kleidung']],BAUTABS=[['wege','Wege und Zäune'],['garten','Garten'],['deko','Deko'],['haus','Gebäude'],['land','Gelände']];
+const INVTABS=[['alles','Alles'],['vorrat','Vorräte'],['fisch','Fische'],['koeder','Köder'],['moebel','Möbel'],['kleid','Kleidung']],BAUTABS=[['boden','🎨 Boden malen'],['stadt','🏙️ Stadt'],['natur','🌳 Natur'],['wege','Wege und Zäune'],['garten','Garten'],['deko','Deko'],['haus','Gebäude'],['land','Gelände']];
 
 // Unten steht nur, was gerade gebraucht wird
-function outBar(){const p=+mode,i=p?chars[p].tool:0,t=TOOLS[i]?.k==='deko'?{...TOOLS[i],n:dekoName(dekoWahl)+' ('+dekoDa(dekoWahl)+')'}:TOOLS[i],b=(k,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},k,el('small',{},s));
+function outBar(){const p=+mode,i=p?chars[p].tool:0,t=i?{...TOOLS[i],n:toolName(TOOLS[i])}:TOOLS[i],b=(k,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},k,el('small',{},s));
  if(!i)return[b('🎒 Inventar','Taste I',()=>openPanel('inv')),b('🔨 Bauen','Taste B',()=>openPanel('bauen')),...sozial()];
- lastTool=i;const src=window.bauBild?.(t.k),fehlt=t.coin?coins()<t.coin:Object.entries(t.c).some(([r,n])=>have(r)<n);
- return[el('div',{className:'aktiv'},src?el('img',{src,className:'mb',alt:''}):el('span',{className:'gross2'},t.i),el('div',{},el('b',{},t.n),el('small',{className:fehlt?'rot':''},t.k==='remove'?'Gebautes, Bäume, Sträucher, Steine':t.coin?[t.coin+' ',pearl(),' pro Feld']:t.k==='deko'?dekoIt(dekoWahl)?'Taste R dreht':'':t.k==='fence'?'1 '+RES.wood+' · R: '+ZAUNT[zaunR]:Object.entries(t.c).map(([r,n])=>n+' '+RES[r]+' (habt '+Math.max(0,have(r))+')').join('  ')))),
-  b('🔨 Anderes','Taste B',()=>openPanel('bauen')),b('✅ Fertig','Esc',()=>pick(p,0))]}
+ lastTool=i;const src=t.k==='boden'?bodenSrc():t.k==='deko'?dekoIt(dekoWahl)?window.moebelBild?.(stadtId(dekoWahl)):window.bauBild?.('d_'+dekoWahl):window.bauBild?.(t.k),fehlt=t.k==='deko'?!dekoDa(dekoWahl):t.coin?coins()<t.coin:Object.entries(t.c).some(([r,n])=>have(r)<n);
+ return[el('div',{className:'aktiv'},src?el('img',{src,className:'mb',alt:''}):el('span',{className:'gross2'},t.i),el('div',{},el('b',{},t.n),el('small',{className:fehlt?'rot':''},t.k==='remove'?'Gebautes, Bäume, Sträucher, Steine':t.coin?[t.coin+' ',pearl(),' pro Feld']:t.k==='deko'?dekoInfo():t.k==='fence'?costText(ZART[zaunA][2])+' · R: '+ZAUNT[zaunR]:Object.entries(t.c).map(([r,n])=>n+' '+RES[r]+' (habt '+Math.max(0,have(r))+')').join('  ')))),
+  b('🔨 Anderes','Taste B',()=>openPanel('bauen',tabVon(t))),b('✅ Fertig','Esc',()=>pick(p,0))]}

@@ -15,7 +15,7 @@ const groundAt=(x,y)=>!solid(x,y)?'water':sea(x+1,y)||sea(x-1,y)||sea(x,y+1)||se
 function landCheck(){const s=Object.keys(AREAS).filter(k=>sum('got','area:'+k)>0).join()+'|'+landV;if(s===landCheck.s)return;landCheck.s=s;landCheck.v=(landCheck.v||0)+1;
  gebiet={};for(const k in AREAS)if(sum('got','area:'+k)>0)gebiet[k]=1;
  for(let i=0;i<W*H;i++)GR[i]=groundAt(i%W,Math.floor(i/W));for(let i=0;i<W*H;i++)NT[i]=naturalAt(i%W,Math.floor(i/W))}
-function setLand(x,y,v){const k=x+'_'+y;v?landmap[k]=v:delete landmap[k];landV++;save('land/'+k,v?{g:v}:null);landCheck()}
+function setLand(x,y,v){const k=x+'_'+y;v?landmap[k]=v:delete landmap[k];landV++;if(v==='w'&&bodenmap[k]){delete bodenmap[k];bodenV++}save('land/'+k,landDoc(k));landCheck()}
 const undo=[];
 function shape(p,k,x,y){const id=x+'_'+y,o=thing(x,y),gr=ground(x,y),cost=TOOLS.find(t=>t.k===k).coin;
  if(lvl()<2)return say('Das Gelände formt ihr ab der Stufe „Dorf“.');
@@ -34,7 +34,7 @@ const LEVELS=[{n:'Lager',p:0},{n:'Dorf',p:220,lohn:300,f:'Gelände formen und da
 const lvl=()=>1+[2,3,4].filter(k=>sum('got','st:'+k)>0).length;
 function worth(){const n={};for(const k in tiles){if(weltY(+k.slice(k.indexOf('_')+1)))continue;const t=tiles[k].k;n[t]=(n[t]||0)+1}const c=k=>n[k]||0;
  return[['Häuser',Math.min(6,c('house'))*40,240],['Laden, Rathaus, Kleiderladen, Fabrik, Hotel',Math.min(5,c('shop')+c('rathaus')+c('boutique')+c('fabrik')+c('hotel'))*40,200],['Wohnlichkeit',Math.min(300,Math.round(Object.keys(rooms).filter(h=>tiles[h]?.k==='house'&&!festRoom(h)&&!weltY(+h.split('_')[1])).reduce((a,h)=>a+score(h),0)/5)),300],['Entdeckte Fische',known()*10,FISH.length*10],
-  ['Deko (Bänke, Laternen, Blumen, Zäune)',Math.min(160,(c('bench')+c('lamp')+c('flower')+c('fence'))*4),160],['Wege und Stege',Math.min(60,c('path')+c('steg')),60],['Felder',Math.min(45,c('field')*3),45],['Stempel aus Tagesaufgaben',Math.min(300,sum('got','stamp')*15),300],['Neue Gebiete',Object.keys(gebiet).length*50,150]]}
+  ['Deko (Bänke, Laternen, Blumen, Zäune)',Math.min(160,(c('bench')+c('lamp')+c('flower')+c('fence')+c('deko')+c('dekob')+c('dekov')+c('dekog'))*4),160],['Wege und Stege',Math.min(60,c('path')+c('steg')+bodenZahl(0)),60],['Felder',Math.min(45,c('field')*3),45],['Stempel aus Tagesaufgaben',Math.min(300,sum('got','stamp')*15),300],['Neue Gebiete',Object.keys(gebiet).length*50,150]]}
 const points=()=>worth().reduce((a,q)=>a+q[1],0);
 function ascend(p){const l=lvl(),n=LEVELS[l];if(!n||points()<n.p)return;const s=stats[p];s.got['st:'+(l+1)]=1;s.got.coin=(s.got.coin||0)+n.lohn;savePlayer(p);say('🎉 Eure Insel ist jetzt: '+n.n+'! +'+n.lohn+' Perlen',6000);drawPanel();bar()}
 const islandMap=()=>grosseKarte();
