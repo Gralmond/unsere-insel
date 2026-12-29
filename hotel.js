@@ -9,15 +9,15 @@ const ARBEIT={
 const werArbeitet=k=>{const h=Object.keys(tiles).find(h=>tiles[h].k==='house'&&tiles[h].j===k&&TIERE[tiles[h].b]);return h?tiles[h].b:null};
 const jobVon=id=>{const h=hausVon(id),j=h&&tiles[h].j;return ARBEIT[j]?j:null};
 const steht=k=>Object.values(tiles).some(t=>t.k===k);
-let plusC={},plusT=0;const plus=k=>{const n=performance.now();if(n-plusT>300){plusC={};plusT=n}if(plusC[k]==null){const id=werArbeitet(k);plusC[k]=id&&steht(k)?ARBEIT[k].g(herzen(id)):0}return plusC[k]}; // Prozent, gilt rund um die Uhr
+let plusC={},plusT=0;const plus=k=>{const n=performance.now();if(n-plusT>300){plusC={};plusT=n}if(plusC[k]==null){const id=werArbeitet(k);plusC[k]=id&&steht(k)?bonusVon(id,k):0}return plusC[k]}; // Prozent, gilt rund um die Uhr
 const mitPlus=(k,n)=>Math.round(n*(1+plus(k)/100)),modePreis=n=>Math.round(n*(1-plus('boutique')/100));
 const amDienst=id=>{const j=jobVon(id);return!!j&&!isNight()&&steht(j)};
-const draussenTiere=()=>dabei().filter(id=>!amDienst(id));
+const draussenTiere=()=>dabei().filter(id=>!amDienst(id)&&!schlaeft(id));
 function anstellen(id,j){const h=hausVon(id);if(!h)return;const[x,y]=h.split('_').map(Number);
  alleFab(()=>{if(j){const o=werArbeitet(j);if(o&&o!==id){const q=hausVon(o),[a,b]=q.split('_').map(Number),{j:_,...r}=tiles[q];setTile(a,b,r)}}const{j:_,...r}=tiles[h];setTile(x,y,j?{...r,j}:r)});
- say(j?TIERE[id].n+' arbeitet jetzt hier: '+ARBEIT[j].n+' · '+ARBEIT[j].vt(ARBEIT[j].g(herzen(id))):TIERE[id].n+' hat jetzt frei.',3500);drawPanel()}
+ say(j?TIERE[id].n+' arbeitet jetzt hier: '+ARBEIT[j].n+' · '+ARBEIT[j].vt(bonusVon(id,j)):TIERE[id].n+' hat jetzt frei.',3500);drawPanel()}
 function jobWahl(id){const s=el('select',{ariaLabel:'Arbeitsplatz von '+TIERE[id].n,onchange:e=>{e.target.blur();anstellen(id,e.target.value||null)}},el('option',{value:''},'Keine Arbeit'),...Object.entries(ARBEIT).map(([k,a])=>{const o=werArbeitet(k);return el('option',{value:k,disabled:!steht(k)},a.i+' '+a.n+(steht(k)?o&&o!==id?' (statt '+TIERE[o].n+')':'':' (noch nicht gebaut)'))}));s.value=jobVon(id)||'';return s}
-const jobText=id=>{const j=jobVon(id);return j?ARBEIT[j].i+' '+ARBEIT[j].n+': '+ARBEIT[j].vt(ARBEIT[j].g(herzen(id))):'Hat gerade keine Arbeit'};
+const jobText=id=>{const j=jobVon(id);return j?ARBEIT[j].i+' '+ARBEIT[j].n+': '+ARBEIT[j].vt(bonusVon(id,j)):'Hat gerade keine Arbeit'};
 let personalSatz={};
 // Kopfzeile in den Fenstern der Gebäude
 function personalKopf(k){const id=werArbeitet(k);if(!id||!steht(k))return'';const src=window.tierBild?.(id),da=amDienst(id);personalSatz[k]=personalSatz[k]||ARBEIT[k].s[Math.floor(Math.random()*3)];
@@ -47,7 +47,7 @@ const GAESTE={
 const wesen=id=>TIERE[id]||GAESTE[id];
 function gaesteHeute(n=nachtNr()){const frei=Object.keys(TIERE).filter(id=>!hausVon(id)),pool=[...frei,...Object.keys(GAESTE)],out=[];for(let i=0;i<HZ;i++){if(!bezugsfertig(i)){out.push(null);continue}const l=pool.filter(id=>!out.includes(id));
   // Tiere, die auch einziehen könnten, kommen etwas häufiger
-  const f=l.filter(id=>TIERE[id]),w=f.length&&dice(n+'art'+i,100)<55?f:l;out.push(w[dice(n+'gast'+i,w.length)])}return out}
+  const f=l.filter(id=>TIERE[id]),w=f.length&&dice(n+'art'+i,100)<55?f:l;out.push(ziehe(w,n+'gast'+i))}return out}
 const WUNSCH=[['bier','ein Inselbräu',70],['berry','frisches Obst',30],['veg','eine Möhre',35],['fish','einen Fisch',55],['wood','Holz fürs Lagerfeuer',30],['brett','ein Brett als Souvenir',40]];
 const wunschVon=(id,n=nachtNr())=>WUNSCH[dice(n+'wunsch'+id,WUNSCH.length)],wunschKey=(id,n=nachtNr())=>'h'+n+id;
 const wunschOk=id=>count(1,wunschKey(id))+count(2,wunschKey(id))>0;
@@ -56,7 +56,7 @@ function erfuellen(p,id){const w=wunschVon(id);if(wunschOk(id)||wunschHat(w[0])<
  s.spent[k]=(s.spent[k]||0)+1;const g=mitPlus('hotel',w[2]);s.got.coin=(s.got.coin||0)+g;bump(p,wunschKey(id),1);if(TIERE[id])mehrFr(p,id,4);savePlayer(p);say('Danke! '+g+' Perlen Trinkgeld'+(TIERE[id]?' und ein bisschen mehr Freundschaft.':'.'),3000);drawPanel()}
 const gastSatz=id=>TIERE[id]?dice(nachtNr()+id,2)?'Schön habt ihr es hier. Vielleicht ziehe ich eines Tages ein.':TIERE[id].s[dice(nachtNr()+id+'s',TIERE[id].s.length)]:GAESTE[id].s;
 function gastView(p){const id=tab,I=wesen(id),i=gaesteHeute().indexOf(id);if(!I||i<0)return[el('p',{className:'info'},'Dieser Gast ist schon abgereist.')];const src=window.tierBild?.(id),w=wunschVon(id),st=sterneVon(i);
- return[el('div',{className:'garderobe'},src?el('img',{className:'spiegel',src,alt:I.n}):'',el('div',{className:'schrank'},el('p',{className:'info'},el('b',{},I.n),' · '+I.art+' · Zimmer '+(i+1)),el('div',{className:'sprech'},gastSatz(id)),
+ return[el('div',{className:'garderobe'},src?el('img',{className:'spiegel',src,alt:I.n}):'',el('div',{className:'schrank'},el('p',{className:'info'},el('b',{},I.n),' · '+I.art+' · Zimmer '+(i+1)),TIERE[id]?steckbrief(id):'',el('div',{className:'sprech'},gastSatz(id)),
   el('div',{className:'sterne'},'★'.repeat(st)+'☆'.repeat(5-st)),el('small',{},st>3?'„Das schönste Zimmer meiner Reise!“':st>1?'„Gemütlich! Ein paar Möbel mehr wären fein.“':'„Ein Bett ist da. Immerhin.“'),
   el('h3',{},'Wunsch'),wunschOk(id)?el('p',{className:'info'},'Erfüllt! '+I.n+' ist rundum zufrieden.'):row(w[0]==='fish'?'🐟':RES[w[0]],I.n+' hätte gern '+w[1],'Ihr habt '+Math.max(0,wunschHat(w[0])),el('button',{className:'p1',disabled:wunschHat(w[0])<1,onclick:()=>erfuellen(p,id)},'Bringen +'+mitPlus('hotel',w[2])+' ',pearl()))))]}
 function zimmerKauf(p,i){const c=HPREIS[i];if(!c||zimmerDa(i)||!zimmerDa(i-1))return;for(const k in c)if(k!=='coin'&&have(k)<c[k])return say('Es fehlt: '+Object.entries(c).filter(([k])=>k!=='coin').map(([k,n])=>n+' '+RES[k]).join(' '),2500);
@@ -83,10 +83,11 @@ function drinnen(h){const jetzt=performance.now();if(h===drinH&&jetzt-drinT<400)
  if(id&&amDienst(id)){const[x,z]=theke[k]?theke[k]():freiePlatz(h,9.5,13.5);l.push({id,x,z,dx:0,dz:1,sit:0,dienst:k})}
  const G=()=>gaesteHeute(),n=nachtNr();
  if(k==='hotel'){let s=0;const orte=[[3.6,5.6,.6],[8.4,5.7,-.6],[1.6,7.5,.5],[10.3,7.5,-.5],[7.6,6.9,-.4],[4.4,7.4,.4]];G().forEach((id,i)=>{if(id&&!isNight()&&dice(n+'lobby'+i,100)<65){const o=orte[s++];l.push({id,x:o[0],z:o[1],dx:o[2],dz:1,sit:0,gast:i})}})}
+ if(k==='house'){const b=tiles[h].b;if(TIERE[b]&&schlaeft(b)){const q=bettPlatz(h);if(q)l.push({id:b,...q,sit:0,lieg:1})}}
  const r=raumNr(h);if(r>=0){const id=G()[r];if(id&&(isNight()||dice(n+'lobby'+r,100)>=65)){const[x,z]=freiePlatz(h,sizeOf(h).w-1.5,2.5);l.push({id,x,z,dx:-.3,dz:1,sit:isNight()?1:0,gast:r})}}
- for(const q of l)if(c.room===h){const ex=c.x/T-q.x,ez=c.y/T-q.z,d=Math.hypot(ex,ez);if(d<3.2&&(q.dienst==null||!theke[k]||ez>0)){q.dx=ex/d;q.dz=ez/d}}
+ for(const q of l)if(c.room===h&&!q.lieg){const ex=c.x/T-q.x,ez=c.y/T-q.z,d=Math.hypot(ex,ez);if(d<3.2&&(q.dienst==null||!theke[k]||ez>0)){q.dx=ex/d;q.dz=ez/d}}
  return drinL=l}
 function nahDrin(c){const x=c.x/T+c.dx*.4,z=c.y/T+c.dy*.4;let b=null,m=.95;for(const q of drinnen(c.room)){const d=Math.hypot(q.x-x,q.z-z);if(d<m){m=d;b=q}}return b}
-function anredenDrin(q){if(q.gast!=null)return openPanel('gast',q.id);tierSatz=ARBEIT[q.dienst].s[Math.floor(Math.random()*3)];openPanel('tier',q.id)}
+function anredenDrin(q){if(q.lieg)return say('Pst! '+TIERE[q.id].n+' schläft tief und fest.',2000);if(q.gast!=null)return openPanel('gast',q.id);tierSatz=ARBEIT[q.dienst].s[Math.floor(Math.random()*3)];openPanel('tier',q.id)}
 // Begrüßung als Sprechblase, wenn jemand hereinkommt
 const tierRuf={};function begruessen(h){const k=kindOf(h),id=k&&werArbeitet(k);if(id&&amDienst(id))tierRuf[id]={t:ARBEIT[k].s[Math.floor(Math.random()*3)],bis:Date.now()+5500}}

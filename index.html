@@ -62,6 +62,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 #chat{display:none;bottom:108px;left:50%;transform:translateX(-50%);width:min(520px,92vw);gap:8px}#chat input{flex:1;min-width:0;padding:9px 14px;border-color:#e0cf9f}#verlauf{display:none;left:10px;bottom:14px;max-width:min(300px,28vw);font-size:14px;font-weight:500;overflow-wrap:anywhere}
 .zwei{display:grid;grid-template-columns:1fr 1fr;gap:16px}.halb{min-width:0;background:#f6edd6;border-radius:20px;padding:4px 12px 12px}.halb .faecher{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));max-height:330px;overflow:auto}.halb .fach{height:96px}@media(max-width:640px){.zwei{grid-template-columns:1fr}}.mb.tierb{width:58px;height:66px}.ware{flex-wrap:wrap}.ware>.reihe{flex-basis:100%}
 .ware select{padding:8px 10px;border-color:#e0cf9f;max-width:210px}
+.rar{color:#fff;font-size:12px;font-weight:800;border-radius:10px;padding:2px 9px;white-space:nowrap;display:inline-block}.steck{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.steck span:not(.rar){background:#fff;border:1.5px solid #eadfc2;border-radius:12px;padding:1px 9px;font-size:13px}.albumb{height:120px;display:block;margin:-6px auto 0}.albumb.dunkel{filter:brightness(0);opacity:.25}.herzchen{color:#e8574a;opacity:1!important;font-size:15px!important}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="box" id="res"></div>
@@ -104,16 +105,18 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="net">Verbinde …</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./spiel.js?v=17"></script>
-<script src="./haus.js?v=17"></script>
-<script src="./insel.js?v=17"></script>
-<script src="./werk.js?v=17"></script>
-<script src="./beruf.js?v=17"></script>
-<script src="./leben.js?v=17"></script>
-<script src="./truhe.js?v=17"></script>
-<script src="./menu.js?v=17"></script>
-<script src="./tiere.js?v=17"></script>
-<script src="./hotel.js?v=17"></script>
+<script src="./spiel.js?v=18"></script>
+<script src="./haus.js?v=18"></script>
+<script src="./insel.js?v=18"></script>
+<script src="./werk.js?v=18"></script>
+<script src="./beruf.js?v=18"></script>
+<script src="./leben.js?v=18"></script>
+<script src="./truhe.js?v=18"></script>
+<script src="./menu.js?v=18"></script>
+<script src="./bewohner.js?v=18"></script>
+<script src="./tiere.js?v=18"></script>
+<script src="./hotel.js?v=18"></script>
+<script src="./nachbarn.js?v=18"></script>
 <script>
 const W=62,H=47,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
@@ -139,7 +142,7 @@ const TOOLS=[
 // Plätze in der Leiste (Tasten 1–0); 'bau' und 'gel' öffnen eine Auswahl
 const SLOTS=[0,1,2,3,4,5,6,'bau','gel',9];
 const GOALS=[
- ['Sammelt 12 Holz',s=>s.total.wood,12],['Fangt 3 Fische',s=>s.total.fish,3],['Baut den Supermarkt',s=>s.n.shop,1],['Entdeckt 5 Fischarten',()=>known(),5],['Baut euer erstes Haus',s=>s.n.house,1],['Stellt 8 Möbel auf',()=>Object.keys(rooms).filter(h=>kindOf(h)==='house').reduce((a,h)=>a+Object.keys(rooms[h].items).length,0),8],['Lasst im Rathaus jemanden einziehen',()=>dabei().length,1],['Gebt jemandem im Rathaus Arbeit',()=>Object.keys(ARBEIT).filter(werArbeitet).length,1],['Baut das Hotel',()=>hotelOrt()?1:0,1],['Bewirtet Gäste in zwei Zimmern',()=>hotelOrt()?[0,1,2,3,4,5].filter(bezugsfertig).length:0,2],['Schließt zwei Tierfreundschaften',()=>Object.keys(TIERE).filter(q=>herzen(q)>0).length,2],
+ ['Sammelt 12 Holz',s=>s.total.wood,12],['Fangt 3 Fische',s=>s.total.fish,3],['Baut den Supermarkt',s=>s.n.shop,1],['Entdeckt 5 Fischarten',()=>known(),5],['Baut euer erstes Haus',s=>s.n.house,1],['Stellt 8 Möbel auf',()=>Object.keys(rooms).filter(h=>kindOf(h)==='house').reduce((a,h)=>a+Object.keys(rooms[h].items).length,0),8],['Lasst im Rathaus jemanden einziehen',()=>dabei().length,1],['Gebt jemandem im Rathaus Arbeit',()=>Object.keys(ARBEIT).filter(werArbeitet).length,1],['Baut das Hotel',()=>hotelOrt()?1:0,1],['Bewirtet Gäste in zwei Zimmern',()=>hotelOrt()?[0,1,2,3,4,5].filter(bezugsfertig).length:0,2],['Lernt 10 Bewohner kennen',()=>Object.keys(TIERE).filter(kennt).length,10],['Schließt zwei Tierfreundschaften',()=>Object.keys(TIERE).filter(q=>herzen(q)>0).length,2],
  ['Baut das Rathaus',s=>s.n.rathaus,1],['Werdet ein Dorf',()=>lvl(),2],['Legt 4 Felder an',s=>s.n.field,4],['Erntet 6 Möhren',s=>s.total.veg,6],['Verlegt 15 Wege',s=>s.n.path,15],['Baut eine Fabrik',s=>s.n.fabrik,1],['Wählt beide einen Beruf',()=>[1,2].filter(p=>stats[p].job).length,2],['Erreicht in einem Beruf Stufe 5',()=>Math.max(jobLvl(1),jobLvl(2)),5],['Holt 100 Waren aus der Fabrik',()=>sum('got','fab'),100],
  ['Stellt 3 Laternen auf',s=>s.n.lamp,3],['Ein Dorf: 4 Häuser',s=>s.n.house,4],['Entdeckt 15 Fischarten',()=>known(),15],['Füllt das ganze Lexikon',()=>known(),FISH.length]];
 const GROW=60000,REGROW={tree:90000,rock:120000,bush:60000};
@@ -375,5 +378,5 @@ $('chat').onsubmit=sendeChat;$('s-help').append(keysHelp());setupMenu();
 bar();hud();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=17"></script>
+<script type="module" src="./world.js?v=18"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

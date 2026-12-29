@@ -52,7 +52,7 @@ function enterHouse(p,x,y){const h=x+'_'+y,c=chars[p];
  blink(()=>{const S=sizeOf(h);c.room=h;c.sit=0;c.x=S.w/2*T;c.y=(S.d-.7)*T;c.dx=0;c.dy=-1;bar();
   const k=kindOf(h);begruessen(h);if(k==='hotel')return say('Willkommen im Hotel!'+(kasse().g?' In der Kasse liegen '+kasse().g+' Perlen.':''),3000);if(k==='shop')return say('Willkommen im '+SHOPS[shopLvl()-1].n+'!',2500);if(k==='boutique')return say('Willkommen im Kleiderladen!',2500);if(k==='rathaus')return say('Willkommen im Rathaus!',2500);
   if(k==='fabrik')return say(kisten(h).length?'Willkommen in der Fabrik! E an einer Kiste öffnet sie.':'Leere Halle! Mit B baut ihr Betriebe und Förderbänder.',4000);
-  if(!tiles[h]?.o&&!TIERE[tiles[h]?.b])openPanel('home');else say(wohntIn(tiles[h])+(Object.keys(roomOf(h).items).length?'':' · Mit B richtet ihr es ein'),3000)})}
+  if(!tiles[h]?.o&&!TIERE[tiles[h]?.b])openPanel('home');else if(wohnung(h)){const I=TIERE[tiles[h].b];say('Zu Besuch bei '+I.n+' · Stil '+STILE[I.stil]+(schlaeft(tiles[h].b)?' · Pst, hier wird geschlafen!':''),3500)}else say(wohntIn(tiles[h])+(Object.keys(roomOf(h).items).length?'':' · Mit B richtet ihr es ein'),3000)})}
 function leaveHouse(p){const c=chars[p];if(c.leaving)return;
  {const i=raumNr(c.room),h=hotelOrt();if(i>=0&&h)return raumWechsel(p,h,TUERX[i]+.5,1.6,1)}c.leaving=true;setDeco(false);
  blink(()=>{let[x,y]=c.room.split('_').map(Number);if(x>89)[x,y]=[18,12];c.room=null;c.sit=0;c.leaving=false;c.x=(x+1)*T;c.y=(y+2.3)*T;c.dx=0;c.dy=1;bar()})}
@@ -71,7 +71,7 @@ function standUp(c){if(c.back){c.x=c.back[0];c.y=c.back[1]}c.sit=0;c.back=null}
 
 // ---------- Einrichten mit der Maus ----------
 let deco=null; // {id,r,cell:{x,y},ok}
-function setDeco(on){if(on&&(!myRoom()||festRoom(myRoom())))return;if(on&&chars[+mode].sit)standUp(chars[+mode]);deco=on?{id:null,r:0,cell:null}:null;document.body.classList.toggle('deco',!!on);if(mode)bar()}
+function setDeco(on){if(on&&(!myRoom()||festRoom(myRoom())))return myRoom()&&kindOf(myRoom())==='house'&&say('Hier hat '+TIERE[tiles[myRoom()].b].n+' selbst eingerichtet.',2000);if(on&&chars[+mode].sit)standUp(chars[+mode]);deco=on?{id:null,r:0,cell:null}:null;document.body.classList.toggle('deco',!!on);if(mode)bar()}
 function hold(id){if(!deco)setDeco(true);deco.id=deco.id===id?null:id;const it=id&&itemOf(id);if(it?.e==='w')deco.r=0;bar()}
 // Mausposition im Zimmer: Bodenpunkt x,z oder Wandpunkt wx
 function decoMove(m){if(!deco)return;const h=myRoom();if(!deco.id){deco.over=m?itemAt(h,m):null;deco.cell=null;return}
@@ -131,7 +131,7 @@ const furnView=p=>[shopKopf(),el('p',{className:'info'},'Heute im Angebot, morge
 // kleiner Hinweis, was die Aktionstaste gerade tut
 function hint(){let t='';const p=+mode;
  if(p&&!panel&&!deco&&!fishing[p]){const c=chars[p];
-  if(c.room){const S=sizeOf(c.room),o=occ(c.room,'');if(c.sit)t='E: aufstehen';else if(nahDrin(c))t='E: mit '+wesen(nahDrin(c).id).n+' reden';else{let k;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;const it=k&&itemOf(roomOf(c.room).items[k].i);
+  if(c.room){const S=sizeOf(c.room),o=occ(c.room,'');if(c.sit)t='E: aufstehen';else if(nahDrin(c))t=nahDrin(c).lieg?'Pst! '+TIERE[nahDrin(c).id].n+' schläft':'E: mit '+wesen(nahDrin(c).id).n+' reden';else{let k;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;const it=k&&itemOf(roomOf(c.room).items[k].i);
     if(it)t=it.id==='werkbank'?'E: Werkbank benutzen':it.id==='truhe'?'E: Truhe öffnen':it.h||it.f?dingHint(c.room,k):it.sit?/bett$/.test(it.form)?'E: hinlegen':'E: hinsetzen':'';else if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)t='E: hinausgehen'}}
   else if(c.swim)t=wasserHint(p);else if(!c.tool&&tierNah(c))t='E: mit '+TIERE[tierNah(c)].n+' reden';else if(!c.tool){const q=target(c);let o=thing(q.x,q.y),k=q.x+'_'+q.y;if(o?.k==='part'){k=o.x+'_'+o.y;o=tiles[k]}
    if(o?.k==='shop')t='E: '+SHOPS[shopLvl()-1].n+' betreten';if(o?.k==='rathaus')t='E: Rathaus betreten';if(o?.k==='hotel')t='E: Hotel betreten';if(o?.k==='fabrik')t='E: Fabrik betreten';if(o?.k==='boutique')t='E: Kleiderladen betreten';if(o?.k==='truhe')t='E: Truhe öffnen';if(o?.k==='house')t='E: eintreten · '+wohntIn(o);if(!t&&(!o||o.k==='stump')&&amWasser(c))t='E: angeln · F: schwimmen'}}
