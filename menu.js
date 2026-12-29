@@ -87,8 +87,8 @@ Object.assign(TITLE,{inv:'🎒 Inventar',bauen:'🔨 Bauen',pause:'🏝️ Pause
 const INVTABS=[['alles','Alles'],['vorrat','Vorräte'],['fisch','Fische'],['koeder','Köder'],['moebel','Möbel'],['kleid','Kleidung']],BAUTABS=[['wege','Wege und Zäune'],['garten','Garten'],['deko','Deko'],['haus','Gebäude'],['land','Gelände']];
 
 // Unten steht nur, was gerade gebraucht wird
-function outBar(){const p=+mode,i=p?chars[p].tool:0,t=TOOLS[i]?.k==='deko'?{...TOOLS[i],n:PFL[dekoWahl][0]+' ('+dekoDa(dekoWahl)+')'}:TOOLS[i],b=(k,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},k,el('small',{},s));
+function outBar(){const p=+mode,i=p?chars[p].tool:0,t=TOOLS[i]?.k==='deko'?{...TOOLS[i],n:dekoName(dekoWahl)+' ('+dekoDa(dekoWahl)+')'}:TOOLS[i],b=(k,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},k,el('small',{},s));
  if(!i)return[b('🎒 Inventar','Taste I',()=>openPanel('inv')),b('🔨 Bauen','Taste B',()=>openPanel('bauen')),...sozial()];
  lastTool=i;const src=window.bauBild?.(t.k),fehlt=t.coin?coins()<t.coin:Object.entries(t.c).some(([r,n])=>have(r)<n);
- return[el('div',{className:'aktiv'},src?el('img',{src,className:'mb',alt:''}):el('span',{className:'gross2'},t.i),el('div',{},el('b',{},t.n),el('small',{className:fehlt?'rot':''},t.k==='remove'?'Gebautes, Bäume, Sträucher, Steine':t.coin?[t.coin+' ',pearl(),' pro Feld']:Object.entries(t.c).map(([r,n])=>n+' '+RES[r]+' (habt '+Math.max(0,have(r))+')').join('  ')))),
+ return[el('div',{className:'aktiv'},src?el('img',{src,className:'mb',alt:''}):el('span',{className:'gross2'},t.i),el('div',{},el('b',{},t.n),el('small',{className:fehlt?'rot':''},t.k==='remove'?'Gebautes, Bäume, Sträucher, Steine':t.coin?[t.coin+' ',pearl(),' pro Feld']:t.k==='deko'?dekoIt(dekoWahl)?'Taste R dreht':'':Object.entries(t.c).map(([r,n])=>n+' '+RES[r]+' (habt '+Math.max(0,have(r))+')').join('  ')))),
   b('🔨 Anderes','Taste B',()=>openPanel('bauen')),b('✅ Fertig','Esc',()=>pick(p,0))]}

@@ -7,8 +7,8 @@ function ziehe(l,keim){const ges=l.reduce((a,id)=>a+(RAR[TIERE[id]?.rar||1].w),0
 function bewerber(n=nachtNr()){const l=[];for(let i=0;i<6;i++)l.push(ziehe(STECK.map(q=>q[0]).filter(id=>!l.includes(id)),n+'bewerbung'+i));return l}
 const schild=id=>{const r=RAR[TIERE[id].rar];return el('span',{className:'rar',style:'background:'+r.f},r.n)};
 // Bilder nacheinander zeichnen, damit das Fenster sofort aufgeht
-const schlange=[];function bildSpaeter(id,cls='mb tierb'){const e=el('img',{className:cls,alt:''});e.src=window.tierBild?.fertig?.(id)||'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';if(!window.tierBild?.fertig?.(id)){schlange.push([e,id]);if(schlange.length===1)setTimeout(male,30)}return e}
-function male(){const q=schlange[0];if(!q)return;if(q[0].isConnected)q[0].src=window.tierBild?.(q[1])||'';schlange.shift();if(schlange.length)setTimeout(male,8)}
+const schlange=[];function bildSpaeter(id,cls='mb tierb',fn=window.tierBild){const e=el('img',{className:cls,alt:''});e.src=fn?.fertig?.(id)||'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';if(!fn?.fertig?.(id)){schlange.push([e,id,fn]);if(schlange.length===1)setTimeout(male,30)}return e}
+function male(){const t=performance.now();while(schlange.length&&performance.now()-t<14){const q=schlange[0];if(q[0].isConnected)q[0].src=q[2]?.(q[1])||'';schlange.shift()}if(schlange.length)setTimeout(male,12)}
 
 // ---------- Rathaus: Bewohner ----------
 const DACH=['rotes','blaues','oranges','lila','grünes'],dachVon=h=>{const[x,y]=h.split('_').map(Number);return DACH[Math.floor(rnd(x,y)*5)]+' Dach'+(y<11?' im Norden':y>17?' im Süden':'')};
