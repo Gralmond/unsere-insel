@@ -113,22 +113,22 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="net">Verbinde …</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./spiel.js?v=21"></script>
-<script src="./haus.js?v=21"></script>
-<script src="./insel.js?v=21"></script>
-<script src="./welt.js?v=21"></script>
-<script src="./werk.js?v=21"></script>
-<script src="./beruf.js?v=21"></script>
-<script src="./leben.js?v=21"></script>
-<script src="./truhe.js?v=21"></script>
-<script src="./menu.js?v=21"></script>
-<script src="./bewohner.js?v=21"></script>
-<script src="./tiere.js?v=21"></script>
-<script src="./hotel.js?v=21"></script>
-<script src="./nachbarn.js?v=21"></script>
-<script src="./laeden.js?v=21"></script>
-<script src="./stile.js?v=21"></script>
-<script src="./karte.js?v=21"></script>
+<script src="./spiel.js?v=22"></script>
+<script src="./haus.js?v=22"></script>
+<script src="./insel.js?v=22"></script>
+<script src="./welt.js?v=22"></script>
+<script src="./werk.js?v=22"></script>
+<script src="./beruf.js?v=22"></script>
+<script src="./leben.js?v=22"></script>
+<script src="./truhe.js?v=22"></script>
+<script src="./menu.js?v=22"></script>
+<script src="./bewohner.js?v=22"></script>
+<script src="./tiere.js?v=22"></script>
+<script src="./hotel.js?v=22"></script>
+<script src="./nachbarn.js?v=22"></script>
+<script src="./laeden.js?v=22"></script>
+<script src="./stile.js?v=22"></script>
+<script src="./karte.js?v=22"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
@@ -373,7 +373,7 @@ function hud(){
 // Die 3D-Welt steht in world.js
 $('col').value=['#ff8a5c','#5c93ee','#ffc33d','#4fbf8b','#e8628a','#9a7be0'][Math.floor(Math.random()*6)];
 let extra={}; // zuletzt getragene Accessoires
-try{const me=JSON.parse(localStorage.getItem('insel-ich'));if(me){$('name').value=me.name;$('col').value=me.col;if(me.look){$('hs').value=me.look.h;$('hc').value=me.look.c;$('sk').value=me.look.s;if(me.look.o>2&&cloth('o',me.look.o))$('of').append(new Option(cloth('o',me.look.o).n,me.look.o));$('of').value=me.look.o||0;extra={t:me.look.t,g:me.look.g,b:me.look.b}}}}catch(e){}
+try{const me=JSON.parse(localStorage.getItem('insel-ich'));if(me){$('name').value=me.name;$('col').value=me.col;if(me.look){$('hs').value=me.look.h;$('hc').value=me.look.c;$('sk').value=me.look.s;if(me.look.o>2&&cloth('o',me.look.o))$('of').append(new Option(cloth('o',me.look.o).n,me.look.o));$('of').value=me.look.o||0;extra={l:me.look.l,u:me.look.u,t:me.look.t,g:me.look.g,b:me.look.b}}}}catch(e){}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>startGame(+b.dataset.m));
 function startGame(p){
  if(!ready)return say('Die Insel lädt noch …');
@@ -413,5 +413,5 @@ $('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('
 bar();hud();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=21"></script>
+<script type="module" src="./world.js?v=22"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

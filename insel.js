@@ -57,24 +57,41 @@ const CLOTHES=[
  ['t','holzm','Holzfällermütze',1,1,'holz'],['t','helm','Steinmetzhelm',1,1,'stein'],['t','blatt','Gärtnermütze',1,1,'garten'],['t','braum','Braumeisterkappe',1,1,'brau'],
  ['g','rund','Runde Brille',80],['g','sonne','Sonnenbrille',110],['g','rosa','Rosa Brille',140],
  ['b','ruck','Rucksack',160],['b','korb','Obstkorb',200],['b','panzer','Schildkrötenpanzer',350,3],['b','fluegel','Feenflügel',900,4],
- ['o',0,'Pulli',0],['o',1,'Kleid',0],['o',2,'Latzhose',0],['o',3,'Ringelshirt',120],['o',4,'Regenmantel',240]].map(a=>({s:a[0],id:a[1],n:a[2],p:a[3],l:a[4]||1,job:a[5]}));
-const SLOT={t:'Kopf',g:'Brille',b:'Rücken',o:'Kleidung'};
+ ['o',0,'Pulli',0],['o',1,'Kleid',0],['o',2,'Latzhose',0],['o',3,'Ringelshirt',120],['o',4,'Regenmantel',240],
+ // Alltag
+ ['o',6,'T-Shirt',80],['o',7,'Kapuzenpulli',160],['o',8,'Karohemd',150],['o',9,'Jeansjacke',220],['o',10,'Strickjacke',170],
+ ['l','jeans','Jeanshose',110],['l','jeansk','Kurze Jeans',90],['l','stoff','Stoffhose',90],['l','jogg','Jogginghose',100],['l','rock','Faltenrock',120],['l','jrock','Jeansrock',120],
+ ['u','sneaker','Turnschuhe',80],['u','gummi','Gummistiefel',90],['u','sandale','Sandalen',70],['u','stiefel','Lederstiefel',120],['u','ballerina','Ballerinas',80],['u','hase','Hasenpantoffeln',130],
+ ['t','kapuze','Kapuze',110],['t','beanie','Beanie',90],['t','barett','Baskenmütze',100],['t','kopfh','Kopfhörer',180],['t','katze','Katzenohren',160],['t','haarb','Herzspange',60],
+ ['g','lese','Lesebrille',70],['g','herzb','Herzbrille',130],['g','sternb','Sternbrille',140],['g','katzb','Katzenaugenbrille',120],['g','klappe','Augenklappe',90],
+ ['b','gitarre','Gitarrenkoffer',320],['b','schul','Schulranzen',150],['b','tasche','Umhängetasche',130],['b','teddy','Teddy-Rucksack',260],
+ // passend zu den Stilwelten
+ ...[['candy',['o',12,'Bonbonkleid',260],['l','tutu','Tutu',180],['t','lolli','Lolli-Haarreif',130],['b','lollir','Riesenlolli',240]],['pilz',['o',13,'Pilzkleid',260],['l','blatt','Blätterrock',160],['t','pilzhut','Pilzhut',180],['b','pilzr','Pilzrucksack',230]],
+  ['galaxie',['o',14,'Raumanzug',320],['l','galaxie','Galaxie-Leggings',160],['u','stern','Sternenschuhe',180],['t','fuehler','Sternenfühler',140],['b','jet','Jetpack',900]],['zen',['o',15,'Kimono',300],['u','geta','Holzsandalen',110],['t','nadel','Blütenhaarnadel',120],['b','schirm','Papierschirm',240]],
+  ['royal',['o',16,'Königsrobe',800],['l','pluder','Pluderhose',200],['t','diadem','Diadem',900],['g','monokel','Monokel',160],['b','umhang','Königsumhang',700]],['neon',['o',17,'Neon-Trainingsjacke',240],['l','neon','Neon-Leggings',140],['u','roller','Rollschuhe',220],['t','stirn','Schweißband',70],['g','neonb','Neonbrille',150],['b','rekorder','Kassettenrekorder',280]],
+  ['beach',['o',11,'Hawaiihemd',180],['t','strohb','Strandhut',140],['b','surf','Surfbrett',300]],['dampf',['o',18,'Steampunk-Weste',280],['t','zylinder','Zahnrad-Zylinder',240],['g','zahnb','Schutzbrille',180],['b','dampfr','Dampfrucksack',380]],
+  ['feen',['o',19,'Feenkleid',280],['t','kranz','Blumenkranz',130],['g','blumeb','Blumenbrille',130],['b','falterf','Schmetterlingsflügel',600]],['winter',['o',20,'Winterparka',260],['u','fell','Fellstiefel',140],['t','ohrw','Ohrenschützer',110],['g','skib','Skibrille',160],['b','schlitten','Schlitten',260]],
+  ['meer',['o',21,'Matrosenkleid',240],['t','koralle','Korallenkrone',190],['b','muschelr','Muschelrucksack',240]],['land',['o',22,'Schürzenkleid',240],['l','karo','Karohose',120],['t','tuch','Kopftuch',90],['b','picknick','Picknickkorb',180]],
+  ['gothic',['o',23,'Gothic-Kleid',300],['l','niete','Nietenhose',180],['u','plateau','Plateaustiefel',160],['t','fleder','Fledermaus-Haarreif',140],['b','flederf','Fledermausflügel',650]],['himmel',['o',24,'Wolkenpulli',240],['t','schein','Heiligenschein',260],['b','engel','Wolkenflügel',800]],['dino',['o',25,'Dino-Einteiler',300],['u','tatzen','Dinotatzen',160],['t','dinok','Dino-Kapuze',240],['b','dinos','Dinoschwanz',260]]].flatMap(([s,...l])=>l.map(a=>[...a,1,null,s]))].map(a=>({s:a[0],id:a[1],n:a[2],p:a[3],l:a[4]||1,job:a[5],st:a[6]}));
+const SLOT={o:'Oberteile',l:'Hosen',u:'Schuhe',t:'Kopf',g:'Brillen',b:'Rücken'},ZUS=['t','g','b','l','u'];
 const cloth=(s,id)=>CLOTHES.find(c=>c.s===s&&c.id===id);
 const ownsC=c=>!c.p||sum('got','k:'+c.s+c.id)>0;
-const cleanLook=l=>({h:l.h,c:l.c,s:l.s,o:cloth('o',l.o)?l.o:0,...Object.fromEntries(['t','g','b'].filter(s=>cloth(s,l[s])).map(s=>[s,l[s]]))});
+const cleanLook=l=>({h:l.h,c:l.c,s:l.s,o:cloth('o',l.o)?l.o:0,...Object.fromEntries(ZUS.filter(s=>cloth(s,l[s])).map(s=>[s,l[s]]))});
 function wear(patch,col){const p=+mode,l=cleanLook({...chars[p].look,...patch});chars[p].look=l;stats[p].look=l;if(col){chars[p].col=col;stats[p].col=col}savePlayer(p);
  try{localStorage.setItem('insel-ich',JSON.stringify({name:chars[p].name,col:chars[p].col,look:l}))}catch(e){}drawPanel()}
+let kStil='alle';
+function kleidBild(look,col,s){const f=()=>window.figurBild?.(look,col,s);f.fertig=()=>window.figurBild?.fertig?.(look,col,s);return bildSpaeter('','mb',f)}
 function clothView(p){const shop=panel==='mode',l=chars[p].look,q=3-p;
  const big=el('img',{className:'spiegel',src:window.figurBild?.(l,chars[p].col)||'',alt:'Deine Figur'});
  let right;
  if(tab==='stil'){const colIn=(v,fn)=>el('input',{type:'color',value:v,onchange:e=>fn(e.target.value)});
   right=[el('h3',{},'Frisur'),el('div',{className:'reihe'},['Kurz','Bob','Zöpfe','Dutt','Lang'].map((n,i)=>el('button',{className:l.h===i?'p1':'',onclick:()=>wear({h:i})},n))),
    el('h3',{},'Farben'),el('div',{className:'reihe farben'},el('label',{},'Kleidung ',colIn(chars[p].col,v=>wear({},v))),el('label',{},'Haare ',colIn(l.c,v=>wear({c:v}))),el('label',{},'Haut ',colIn(l.s,v=>wear({s:v})))),
-   el('h3',{},'Partnerlook'),el('button',{onclick(){const o=chars[q].look;wear({o:o.o||0,t:o.t,g:o.g,b:o.b},chars[q].col);say('Partnerlook!',1500)}},'💞 Anziehen wie '+chars[q].name)]}
- else{const list=CLOTHES.filter(c=>c.s===tab&&(shop&&!c.job||ownsC(c)));
-  right=[tab!=='o'&&l[tab]?el('button',{onclick:()=>wear({[tab]:null})},'Ablegen'):'',!list.length?el('p',{className:'info'},'Noch nichts im Schrank. Im Kleiderladen gibt es Neues!'):'',
-   el('div',{className:'lex kleider'},list.map(c=>{const on=tab==='o'?(l.o||0)===c.id:l[tab]===c.id,own=ownsC(c),src=window.figurBild?.(cleanLook({...l,[tab]:c.id}),chars[p].col,tab);
-    return el('div',{className:'karte'+(on?' r4':own?' r2':'')},src?el('img',{src,className:'mb',alt:''}):'',el('b',{},c.n),on?el('span',{className:'ok'},'✓ an'):own?el('button',{className:'p1',onclick:()=>wear({[tab]:c.id})},'Anziehen'):lvl()<c.l?el('span',{className:'zu'},'ab '+LEVELS[c.l-1].n):el('button',{className:'p1',onclick:()=>buy(p,modePreis(c.p),s=>{s.got['k:'+c.s+c.id]=1;wear({[tab]:c.id})})},modePreis(c.p)+' ',pearl()))}))]}
+   el('h3',{},'Partnerlook'),el('button',{onclick(){const o=chars[q].look;wear({o:o.o||0,...Object.fromEntries(ZUS.map(k=>[k,o[k]]))},chars[q].col);say('Partnerlook!',1500)}},'💞 Anziehen wie '+chars[q].name)]}
+ else{const list=CLOTHES.filter(c=>c.s===tab&&(shop&&!c.job||ownsC(c))&&(kStil==='alle'||(c.st||'')===kStil));
+  right=[el('div',{className:'reihe'},el('select',{ariaLabel:'Stil',onchange:e=>{e.target.blur();kStil=e.target.value;drawPanel()}},...[['alle','Alle Stile'],['','Alltag'],...Object.entries(STILW).map(([k,v])=>[k,v[2]+' '+v[0]])].map(([v,n])=>el('option',{value:v,selected:v===kStil},n)))),tab==='l'&&[1,4,12,13,15,16,19,20,21,22,23].includes(l.o)?el('p',{className:'info'},'Unter Kleidern und langen Mänteln sieht man Hosen nur am Bein, Röcke gar nicht.'):'',tab!=='o'&&l[tab]?el('button',{onclick:()=>wear({[tab]:null})},'Ablegen'):'',!list.length?el('p',{className:'info'},shop?'In diesem Stil gibt es hier nichts.':'Noch nichts im Schrank. Im Kleiderladen gibt es Neues!'):'',
+   el('div',{className:'lex kleider'},list.map(c=>{const on=tab==='o'?(l.o||0)===c.id:l[tab]===c.id,own=ownsC(c);
+    return el('div',{className:'karte'+(on?' r4':own?' r2':'')},kleidBild(cleanLook({...l,[tab]:c.id}),chars[p].col,tab),el('b',{},c.n),c.st?el('small',{},STILW[c.st][2]+' '+STILW[c.st][0]):'',on?el('span',{className:'ok'},'✓ an'):own?el('button',{className:'p1',onclick:()=>wear({[tab]:c.id})},'Anziehen'):lvl()<c.l?el('span',{className:'zu'},'ab '+LEVELS[c.l-1].n):el('button',{className:'p1',onclick:()=>buy(p,modePreis(c.p),s=>{s.got['k:'+c.s+c.id]=1;wear({[tab]:c.id})})},modePreis(c.p)+' ',pearl()))}))]}
  return[shop?personalKopf('boutique'):'',el('div',{className:'garderobe'},big,el('div',{className:'schrank'},right))]}
 Object.assign(TITLE,{rat:'🏛️ Rathaus',mode:'👗 Kleiderladen',gard:'👕 Garderobe'});
 const CTABS=[...Object.entries(SLOT)];

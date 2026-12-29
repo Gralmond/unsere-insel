@@ -36,7 +36,7 @@ const newCode=()=>[...crypto.getRandomValues(new Uint8Array(20))].map(v=>(v%36).
 function setIsland(c){island=c;history.replaceState(null,'','#'+c);try{localStorage.setItem('insel-code',c)}catch(e){}}
 // nach dem Laden des Spielstands: Eingaben mit der eigenen Figur füllen
 function fillLook(){if(!mySlot||mode||fillLook.done)return;fillLook.done=true;const s=stats[mySlot];
- if(s.name){$('name').value=s.name;if(s.col)$('col').value=s.col;const l=chars[mySlot].look;$('hs').value=l.h;$('hc').value=l.c;$('sk').value=l.s;if(l.o>2)$('of').append(new Option(cloth('o',l.o).n,l.o));$('of').value=l.o||0;extra={t:l.t,g:l.g,b:l.b};
+ if(s.name){$('name').value=s.name;if(s.col)$('col').value=s.col;const l=chars[mySlot].look;$('hs').value=l.h;$('hc').value=l.c;$('sk').value=l.s;if(l.o>2)$('of').append(new Option(cloth('o',l.o).n,l.o));$('of').value=l.o||0;extra={l:l.l,u:l.u,t:l.t,g:l.g,b:l.b};
   note('hello','Willkommen zurück, '+s.name+'!')}
  else{$('name').value='';extra={};note('hello','Schön, dass du da bist! Gestalte zuerst deine Figur.');screen('home','look')}
  $('playB').disabled=false}
@@ -69,7 +69,7 @@ const leer=(l,min=12)=>[...l,...[...Array(Math.max(0,min-l.length))].map(()=>el(
 function invView(p){
  if(tab!=='kleid')return invZwei(p);
  if(tab==='kleid'){const l=CLOTHES.filter(c=>c.p&&ownsC(c));
-  return[el('div',{className:'faecher'},leer(l.map(c=>{const src=window.figurBild?.(cleanLook({...chars[p].look,[c.s]:c.id}),chars[p].col,c.s);return fach(src?el('img',{src,className:'mb',alt:''}):'👕','',c.n,{on:chars[p].look[c.s]===c.id,onclick:()=>wear({[c.s]:chars[p].look[c.s]===c.id?(c.s==='o'?0:null):c.id})})}))),el('p',{className:'info'},l.length?'Anklicken zum An- und Ausziehen.':'Noch nichts gekauft. Baut einen Kleiderladen!'),el('button',{onclick:()=>openPanel('gard')},'👕 Garderobe öffnen')]}
+  return[el('div',{className:'faecher'},leer(l.map(c=>{return fach(kleidBild(cleanLook({...chars[p].look,[c.s]:c.id}),chars[p].col,c.s),'',c.n,{on:chars[p].look[c.s]===c.id,onclick:()=>wear({[c.s]:chars[p].look[c.s]===c.id?(c.s==='o'?0:null):c.id})})}))),el('p',{className:'info'},l.length?'Anklicken zum An- und Ausziehen.':'Noch nichts gekauft. Baut einen Kleiderladen!'),el('button',{onclick:()=>openPanel('gard')},'👕 Garderobe öffnen')]}
 }
 
 // ---------- Baumenü ----------
