@@ -9,8 +9,8 @@ const JMAX=10,jobAb=l=>40*l*(l-1); // Erfahrung, ab der die Stufe erreicht ist
 const lvlVon=x=>{let l=1;while(l<JMAX&&x>=jobAb(l+1))l++;return l};
 const jobXpOf=(p,j)=>stats[p].got['xp:'+j]||0,jobLvl=(p,j=stats[p].job)=>j?lvlVon(jobXpOf(p,j)):0;
 // Tempo eines Betriebs: 10 % je Stufe; bei zwei Leuten im selben Beruf zählt die höhere Stufe
-const tempo=id=>{let m=0;for(const p of[1,2]){const j=stats[p].job;if(j&&JOBS[j].best.includes(id))m=Math.max(m,jobLvl(p))}return 1+m*.1};
-const tempoSig=()=>[1,2].map(p=>(stats[p].job||'')+jobLvl(p)).join();
+const tempo=id=>{let m=0;for(const p of[1,2]){const j=stats[p].job;if(j&&JOBS[j].best.includes(id))m=Math.max(m,jobLvl(p))}return(1+m*.1)*(1+plus('fabrik')/100)};
+const tempoSig=()=>plus('fabrik')+'|'+[1,2].map(p=>(stats[p].job||'')+jobLvl(p)).join();
 const handPlus=(p,r)=>JOBS[stats[p].job]?.hand[r]?Math.floor(jobLvl(p)/3):0;
 const brauPreis=p=>stats[p].job==='brau'?1+.05*jobLvl(p):1;
 // Bevor sich das Tempo ändert, wird in allen Fabriken festgehalten, was schon in den Kisten liegt

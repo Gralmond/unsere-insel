@@ -1,5 +1,5 @@
 // Innenräume von Supermarkt und Rathaus, Ladenstufen, Fabrik mit Förderbändern. Wird vor dem Hauptskript geladen.
-const kindOf=h=>tiles[h]?.k;
+const kindOf=h=>raumNr(h)>=0?'gast':tiles[h]?.k;
 
 // ---------- Fest möblierte Räume ----------
 const SHOPS=[{n:'Kiosk',ab:0,w:6,d:5,m:3,f:'3 Möbel pro Tag, Würmer, Bambusrute und Holz'},{n:'Dorfladen',ab:500,w:8,d:7,m:5,f:'5 Möbel pro Tag, Taucheranzug, Garnelen, Profirute und Stein'},
@@ -15,10 +15,11 @@ const RATRAUM=[['laeufer',5,4],['tresen',4,2],['kartentisch',9,4],['aushang',1,3
 const MODERAUM=[['kleiderstange',0,0],['kleiderstange',2,0],['hutregal',4,0],['brillentisch',6,0],['taschenwand',7,0],['puppe',9,0],['anprobe',0,2],['puppe',9,3],['kleiderstange',7,3],['kuschel_sofa',2,3],['modekasse',7,5],['pflanze',0,6],['pflanze',9,6],['kuschel_teppich',4,3],['kuschel_bild',2,0],['plakat',1,0]];
 const feste={};
 function festRoom(h){const k=kindOf(h);if(k==='shop'){const l=shopLvl();return feste[l]=feste[l]||{cfg:{w:'laden',f:'ladenboden',lv:l},items:setz(EINR[l-1]),S:SHOPS[l-1]}}
+ if(k==='hotel')return feste.hotel=feste.hotel||{cfg:{w:'hotel',f:'parkett'},items:setz(HOTELRAUM),S:{w:12,d:9}};
  if(k==='boutique')return feste.mode=feste.mode||{cfg:{w:'mode',f:'parkett'},items:setz(MODERAUM),S:{w:10,d:7}};
  if(k==='rathaus')return feste.rat=feste.rat||{cfg:{w:'rat',f:'parkett'},items:setz(RATRAUM),S:{w:12,d:8}};return null}
 const FABRIK={w:15,d:15};
-const XWALLS=[{id:'mode',a:'#fde4ec',b:'#f9d0de',m:'streifen'},{id:'laden',a:'#e3f5ec',b:'#c3e8d8',m:'streifen'},{id:'rat',a:'#efe6f7',b:'#ded0ee',m:'streifen'},{id:'werk',a:'#d8dfe4',b:'#c7d0d7',m:'fliesen'}],
+const XWALLS=[{id:'hotel',a:'#dfeaf7',b:'#c9dbf0',m:'streifen'},{id:'mode',a:'#fde4ec',b:'#f9d0de',m:'streifen'},{id:'laden',a:'#e3f5ec',b:'#c3e8d8',m:'streifen'},{id:'rat',a:'#efe6f7',b:'#ded0ee',m:'streifen'},{id:'werk',a:'#d8dfe4',b:'#c7d0d7',m:'fliesen'}],
  XFLOORS=[{id:'ladenboden',a:'#fbf6ea',b:'#e6dcc4',m:'fliesen'},{id:'parkett',a:'#c98f56',b:'#b0763f',m:'dielen'},{id:'beton',a:'#c5c9c6',b:'#b3b8b5',m:'fliesen'}];
 // Wer drinnen steht, wenn der Laden wächst, landet vorn an der Tür
 function shopPaid(p,l){const n=shopLvl();if(n<=l)return;const c=chars[p],h=c.room;if(h&&kindOf(h)==='shop'){c.x=SHOPS[n-1].w/2*T;c.y=(SHOPS[n-1].d-.9)*T}
@@ -114,11 +115,11 @@ function fabView(){const h=inFab();if(!h)return[el('p',{className:'info'},'Geht 
  const F=flows(h),K=kisten(h),rein={},drin={};for(const n of K){for(const g in n.in)add(rein,g,n.in[g]);const c=inhalt(h,n.k);for(const g in c)add(drin,g,c[g])}
  const weh=F.L.map(n=>[n,lage(h,n)]).filter(q=>q[1]),dez=n=>(Math.round(n*10)/10).toLocaleString('de-AT'),r=total(rein);
  return[row('📦','In euren Kisten: '+Math.floor(total(drin)+1e-6)+' von '+K.length*KISTE,liste(drin)||'Noch leer',el('button',{className:'p1',onclick:abholen},'Alles abholen')),
-  row('⏱️','Pro Minute',r?Object.entries(rein).map(([g,n])=>dez(n)+' '+RES[g]).join('  '):'Noch kommt nichts in einer Kiste an',''),
+  personalKopf('fabrik'),row('⏱️','Pro Minute',r?Object.entries(rein).map(([g,n])=>dez(n)+' '+RES[g]).join('  '):'Noch kommt nichts in einer Kiste an',''),
   el('p',{className:'info'},'Die Fabrik läuft weiter, auch wenn ihr nicht spielt, bis die Kisten voll sind.'),
   ...(weh.length?[el('h3',{},'Hier hakt es'),...weh.map(([n,t])=>row('❗',itemOf(n.id).n,t))]:[]),
   el('h3',{},'So baut ihr'),el('p',{className:'info'},'Betrieb aufstellen, vom gelben Pfeil aus ein Förderband ziehen (Maustaste gedrückt halten) und in eine Lagerkiste oder den nächsten Betrieb führen.'),
-  el('h3',{},'Betriebe'),...Object.entries(MACH).map(([id,m])=>row(thumb(id),m.n,m.job+' · '+(m.in?mengen(m.in)+' → ':'')+mengen(m.out)+' pro Minute'+(tempo(id)>1?' · +'+Math.round((tempo(id)-1)*100)+' % durch euren Beruf':''),el('span',{className:'geld'},m.p+' ',pearl())))]}
+  el('h3',{},'Betriebe'),...Object.entries(MACH).map(([id,m])=>row(thumb(id),m.n,m.job+' · '+(m.in?mengen(m.in)+' → ':'')+mengen(m.out)+' pro Minute'+(tempo(id)>1?' · +'+Math.round((tempo(id)-1)*100)+' % Tempo':''),el('span',{className:'geld'},m.p+' ',pearl())))]}
 Object.assign(TITLE,{fab:'🏭 Fabrik'});
 // Hinweis für das, was vor der Figur steht
 function dingHint(h,k){const v=roomOf(h).items[k],it=itemOf(v.i);if(it.h)return it.h;if(!it.f||v.i==='band'||v.i==='weiche')return'';const n=flows(h).N[k],l=lage(h,n);

@@ -156,19 +156,19 @@ const money=n=>el('span',{className:'geld'},n.toLocaleString('de-AT')+' ',pearl(
 let panel=null,tab='';
 function openPanel(k,t){
  if(!mode||!ready)return;if(fishing[+mode])endReel(+mode);
- for(const q in keys)keys[q]=false;panel=k;drueber=null;tab=t||{shop:'sell',lex:'alle',kat:'strand',rat:'stufe',inv:'alles',bauen:'wege',mode:'t',gard:'stil'}[k]||'';$('panel').style.display='flex';drawPanel()}
+ for(const q in keys)keys[q]=false;panel=k;drueber=null;tab=t||{shop:'sell',lex:'alle',kat:'strand',rat:'stufe',hotel:'kasse',inv:'alles',bauen:'wege',mode:'t',gard:'stil'}[k]||'';$('panel').style.display='flex';drawPanel()}
 function closePanel(){panel=null;$('panel').style.display='none';if(mode)bar()}
 const TITLE={shop:'🛒 Supermarkt',lex:'📖 Insel-Lexikon',day:'📋 Tagesaufgaben'};
 let drawn='';
 function drawPanel(){
  if(!panel)return;const top=$('panelB').scrollTop,p=+mode;
  $('panelT').textContent=TITLE[panel];$('panelM').replaceChildren(money(coins()));
- const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer'],['b','Meeresboden']],kat:[...Object.entries(SETS),['extra','Extras']],inv:INVTABS,bauen:BAUTABS,rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete'],['bewohner','Bewohner']],mode:CTABS,gard:[['stil','Aussehen'],...CTABS]}[panel]||[];
+ const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer'],['b','Meeresboden']],kat:[...Object.entries(SETS),['extra','Extras']],inv:INVTABS,bauen:BAUTABS,hotel:[['kasse','Empfang'],['zimmer','Zimmer']],rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete'],['bewohner','Bewohner']],mode:CTABS,gard:[['stil','Aussehen'],...CTABS]}[panel]||[];
  $('panelN').replaceChildren(...tabs.map(([k,n])=>el('button',{className:k===tab?'p1':'',onclick(){tab=k;drawPanel();$('panelB').scrollTop=0}},n)));
- $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView}[tab]||sellView,home:homeView,kat:katView,craft:craftView,rat:tab==='bewohner'?wohnView:ratView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:lexView,job:jobView,truhe:truheView,fab:fabView,tier:tierView,bag:bagView,day:dayView}[panel](p));
+ $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView}[tab]||sellView,home:homeView,kat:katView,craft:craftView,rat:tab==='bewohner'?wohnView:ratView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:lexView,job:jobView,hotel:hotelView,gast:gastView,truhe:truheView,fab:fabView,tier:tierView,bag:bagView,day:dayView}[panel](p));
  $('panelB').scrollTop=top;drawn=snap()}
 // neu zeichnen, wenn der andere etwas verändert hat
-const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='truhe'?kInhalt():panel==='rat'?dabei().concat(freieHaeuser()):panel==='fab'?Math.floor(Date.now()/4000):0]);
+const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='truhe'?kInhalt():panel==='hotel'||panel==='gast'?[rooms,nachtNr()]:panel==='rat'?dabei().map(id=>id+jobVon(id)).concat(freieHaeuser()):panel==='fab'?Math.floor(Date.now()/4000):0]);
 setInterval(()=>{if(panel&&snap()!==drawn)drawPanel()},700);
 
 // ---------- Supermarkt ----------
@@ -178,18 +178,18 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const dice=(s,n)=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return(h>>>0)%n};
 // jeden Tag sind eine Ware und eine Fischart besonders gefragt (doppelter Preis)
 const hot=()=>[GOODS[dice(today()+'ware',4)][0],'f:'+FISH.filter(f=>f.r<3&&f.w!=='b')[dice(today()+'fisch',FISH.filter(f=>f.r<3&&f.w!=='b').length)].id];
-function sell(p,key,n,price){n=Math.min(n,have(key));if(n<=0)return;const s=stats[p],g=n*price;
+function sell(p,key,n,price){n=Math.min(n,have(key));if(n<=0)return;const s=stats[p],g=mitPlus('shop',n*price);
  s.spent[key]=(s.spent[key]||0)+n;s.got.coin=(s.got.coin||0)+g;s.got.sold=(s.got.sold||0)+g;bump(p,'sell',g);savePlayer(p);say('Verkauft: +'+g+' Perlen',1500);drawPanel()}
 function buy(p,price,fn){if(coins()<price)return say('Dafür habt ihr noch nicht genug Perlen.');
  const s=stats[p],l=shopLvl(),laden=panel==='shop';s.spent.coin=(s.spent.coin||0)+price;fn(s);if(laden){s.got.shop=(s.got.shop||0)+price;shopPaid(p,l)}savePlayer(p);drawPanel()}
 const row=(icon,name,sub,...right)=>el('div',{className:'ware'},el('span',{className:'ic'},icon),el('div',{className:'mid'},el('b',{},name),el('small',{},sub)),...right);
 function sellView(p){
- const h=hot(),out=[shopKopf()],items=[...GOODS.map(([k,n,c])=>({k,n,c,i:RES[k]})),...FISH.map(f=>({k:'f:'+f.id,n:f.n,c:f.p,i:pic(f)}))];
+ const h=hot(),out=[personalKopf('shop'),shopKopf()],items=[...GOODS.map(([k,n,c])=>({k,n,c,i:RES[k]})),...FISH.map(f=>({k:'f:'+f.id,n:f.n,c:f.p,i:pic(f)}))];
  const hs=items.filter(q=>h.includes(q.k)).map(q=>q.n);
  out.push(el('p',{className:'info'},'Heute besonders gefragt (doppelter Preis): ',el('b',{},hs.join(' und '))));
  let any=0,fishSum=0;
  for(const q of items){const n=have(q.k);if(n<=0)continue;any++;const c=Math.round(q.c*(h.includes(q.k)?2:1)*(q.k==='bier'?brauPreis(p):1));if(q.k[0]==='f')fishSum+=n*c;
-  out.push(row(q.i,q.n+' × '+n,c+' Perlen pro Stück'+(h.includes(q.k)?' · gefragt!':''),el('button',{onclick:()=>sell(p,q.k,1,c)},'1 verkaufen'),el('button',{className:'p1',onclick:()=>sell(p,q.k,n,c)},'Alle +'+n*c+' ',pearl())))}
+  out.push(row(q.i,q.n+' × '+n,c+' Perlen pro Stück'+(h.includes(q.k)?' · gefragt!':''),el('button',{onclick:()=>sell(p,q.k,1,c)},'1 verkaufen'),el('button',{className:'p1',onclick:()=>sell(p,q.k,n,c)},'Alle +'+mitPlus('shop',n*c)+' ',pearl())))}
  out.push(...privatVerkauf(p));
  if(!any)out.push(el('p',{className:'info'},'Euer Lager ist leer. Geht angeln, ernten oder sammeln und kommt wieder!'));
  return out}
@@ -226,13 +226,13 @@ const reached=q=>q.both?count(1,q.t[0])>=q.t[1]&&count(2,q.t[0])>=q.t[1]:count(1
 // eigene Aktion mitzählen; wer eine Aufgabe voll macht, bringt den Lohn aufs gemeinsame Konto
 function bump(p,k,n){const s=stats[p];s.day=dayOf(p);s.day.c[k]=(s.day.c[k]||0)+n;checkDay(p)}
 function checkDay(p){let ch=false;const s=stats[p];
- tasks().forEach((q,i)=>{if(!isDone(i)&&reached(q)){s.day=dayOf(p);s.day.done.push(i);s.got.coin=(s.got.coin||0)+q.lohn;ch=true;
-  setTimeout(()=>say('✅ Tagesaufgabe geschafft: +'+q.lohn+' Perlen',4000),1300);
+ tasks().forEach((q,i)=>{if(!isDone(i)&&reached(q)){s.day=dayOf(p);s.day.done.push(i);s.got.coin=(s.got.coin||0)+mitPlus('rathaus',q.lohn);ch=true;
+  setTimeout(()=>say('✅ Tagesaufgabe geschafft: +'+mitPlus('rathaus',q.lohn)+' Perlen',4000),1300);
   if([0,1,2].every(isDone)){s.got.stamp=(s.got.stamp||0)+1;const n=sum('got','stamp');if(n%5===0){s.got.coin+=400;setTimeout(()=>say('🎉 Stempelheft voll: +400 Perlen!',5000),5400)}}}});
  return ch}
 function dayView(){
  const st=sum('got','stamp'),voll=st%5||(st&&[0,1,2].every(isDone)?5:0);
  return[...tasks().map((q,i)=>{const[k,n,t]=q.t,ok=isDone(i),a=count(1,k),b=count(2,k);
-   return row(ok?'✅':q.both?'💞':'⭐',t(n),ok?'Geschafft!':q.both?`${chars[1].name}: ${Math.min(a,n)}/${n} · ${chars[2].name}: ${Math.min(b,n)}/${n}`:`${Math.min(a+b,n)} von ${n}`,el('span',{className:ok?'ok':'geld'},'+'+q.lohn+' ',pearl()))}),
+   return row(ok?'✅':q.both?'💞':'⭐',t(n),ok?'Geschafft!':q.both?`${chars[1].name}: ${Math.min(a,n)}/${n} · ${chars[2].name}: ${Math.min(b,n)}/${n}`:`${Math.min(a+b,n)} von ${n}`,el('span',{className:ok?'ok':'geld'},'+'+mitPlus('rathaus',q.lohn)+' ',pearl()))}),
   el('h3',{},'Stempelheft'),el('div',{className:'stempel'},[0,1,2,3,4].map(i=>el('span',{className:i<voll?'an':''},i<voll?'🐚':''))),
   el('p',{className:'info'},'Für jeden Tag mit allen drei Aufgaben gibt es einen Stempel. Fünf Stempel bringen 400 Perlen. Verpasste Tage kosten nichts, morgen gibt es neue Aufgaben.')]}

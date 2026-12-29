@@ -2,7 +2,7 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {modell2,waren,tierTeile} from './modelle2.js?v=16';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=17';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -300,6 +300,15 @@ const P4=Math.PI/4,disk=(x,y,z,r,d,c)=>({g:cyl(r,r,d,26),c,at:[x,y,z],rot:[Math.
  ps.push({g:box(.66,.74,.08,.03),c:'#fff0d6',at:[.42,.46,.6]},{g:box(.54,.66,.08,.025),c:'#5b6a78',at:[.42,.44,.625]});for(const y of[.26,.44,.62])ps.push({g:box(.5,.03,.08,.01),c:'#46525f',at:[.42,y,.635]});
  for(const x of[-.62,-.22])ps.push({g:box(.32,.34,.08,.03),c:'#fff0d6',at:[x,.66,.59]},{g:box(.23,.25,.08,.02),c:'#ffe08a',at:[x,.66,.61]});
  ps.push(disk(.42,.98,.6,.13,.08,'#ffc93d'),disk(.42,.98,.62,.055,.08,'#5b6a78'));for(let i=0;i<8;i++)ps.push({g:box(.06,.06,.07,.015),c:'#ffc93d',at:[.42+Math.cos(i*P4)*.14,.98+Math.sin(i*P4)*.14,.6],rot:[0,0,i*P4]});G.houseFab=build(ps)}
+{ // Hotel: drei Stockwerke mit Balkonen, blaues Dach und Leuchtschild
+ const w='#fff3da',b='#4f74b8',ps=[{g:box(1.9,.2,1.56,.09),c:'#b9b3ab',at:[0,.08,-.05]},{g:box(1.74,2.55,1.3,.1),c:w,at:[0,1.42,-.12]},{g:box(1.9,.16,1.46,.06),c:b,at:[0,2.74,-.12]},{g:box(1.5,.24,1.08,.07),c:'#6b92d2',at:[0,2.9,-.12]},{g:box(1.8,.09,1.36,.03),c:'#e3c79a',at:[0,1.06,-.12]}],z=.54;
+ for(const y of[1.48,2.18])for(const x of[-.54,0,.54]){ps.push({g:box(.36,.44,.08,.03),c:'#fff',at:[x,y,z]},{g:box(.27,.35,.08,.025),c:'#8fdcff',at:[x,y,z+.022]},{g:box(.44,.05,.2,.02),c:'#c98f4c',at:[x,y-.26,z+.09]},{g:box(.44,.035,.03,.012),c:'#fff',at:[x,y-.12,z+.18]});for(let i=-2;i<=2;i++)ps.push({g:cyl(.01,.01,.12,6),c:'#fff',at:[x+i*.095,y-.185,z+.18]})}
+ for(const s of[-1,1])for(const y of[1.48,2.18])ps.push({g:box(.08,.38,.34,.025),c:'#8fdcff',at:[s*.86,y,-.12]});
+ for(let k=0;k<6;k++)ps.push({g:box(.19,.07,.46,.03),c:k%2?'#ffffff':b,at:[-.475+k*.19,1.0,.72],rot:[.32,0,0]});
+ ps.push({g:box(.66,.76,.08,.03),c:'#fff',at:[0,.55,z]},{g:box(.26,.66,.08,.025),c:'#a9713f',at:[-.145,.53,z+.025]},{g:box(.26,.66,.08,.025),c:'#a9713f',at:[.145,.53,z+.025]});for(const x of[-.05,.05])ps.push({g:ball(7),c:'#ffd45e',at:[x,.52,z+.085],s:.028});
+ ps.push({g:box(.5,.03,.6,.01),c:'#d9485b',at:[0,.195,.78]},{g:box(1.12,.36,.1,.05),c:'#fff',at:[0,3.2,.2]},{g:box(1.0,.26,.1,.04),c:'#ffc93d',at:[0,3.2,.222]});for(const x of[-.4,.4])ps.push({g:cyl(.03,.03,.2,8),c:'#8795a3',at:[x,2.98,.2]});
+ for(let i=0;i<5;i++)for(let k=0;k<1;k++)ps.push({g:new THREE.ConeGeometry(.075,.1,5),c:'#fff',at:[-.32+i*.16,3.22,.285],rot:[Math.PI/2,0,0],s:[1,.35,1]});
+ for(const s of[-1,1])ps.push({g:cyl(.11,.085,.2,16),c:'#e8805c',at:[s*.52,.28,.72]},{g:ball(12),c:'#4fb845',at:[s*.52,.5,.72],s:[.15,.19,.15]});G.houseHotel=build(ps)}
 // Holzbrücken: sanfter Bogen, breite Bohlen, rundes Geländer, Laternen an den Enden
 for(const b of BRIDGES){const ps=[],L=bLen(b),B=b.q?b.x1-b.x0:b.y1-b.y0,n=Math.round(L/.42),y=x=>bArc(b,x/L+.5),tilt=x=>Math.atan2(y(x+.1)-y(x-.1),.2),R0=B/2-.02,col=['#e0a660','#d4964f','#eab573'];
  for(let i=0;i<n;i++){const x=(i+.5)*L/n-L/2;ps.push({g:box(L/n-.03,.13,B+.06,.05),c:col[i*7%3],at:[x,y(x)-.06,0],rot:[0,0,tilt(x)]});
@@ -340,7 +349,7 @@ function look(o,x,y){const k=o.k;
  if(k==='tree'){const z=zone(x,y);if(z==='ost'&&!fruity(x,y))return'treeK';if(z==='sued'||z==='insel')return'treeP'}
  if(k==='steg')return'steg'+(ground(x-1,y)!=='water'||ground(x+1,y)!=='water'||isSteg(x-1,y)||isSteg(x+1,y)?0:1);
  if(k==='rathaus')return'houseRat';
- if(k==='boutique')return'houseMode';if(k==='fabrik')return'houseFab';
+ if(k==='boutique')return'houseMode';if(k==='fabrik')return'houseFab';if(k==='hotel')return'houseHotel';
  if(k==='tree')return fruity(x,y)?'fruit':rnd(x+5,y+61)<.3?'tree2':'tree';
  if(k==='stump')return'stump_'+o.was;
  if(k==='field')return'field'+Math.min(3,Math.floor(Math.max(0,Date.now()-o.t)/GROW*3));
@@ -650,7 +659,7 @@ function drawFab(h,t){const an=kindOf(h)==='fabrik';if(!FB){if(!an)return;const 
    const o=FB.w[g];if(o&&o.count<500){const[x,y]=ort(u);set(o,x,.12,y,(u<.5?n.ed??n.r:n.r)*Math.PI/2)}}}
  for(const o of alle)if(o!==FB.bett)o.instanceMatrix.needsUpdate=true}
 // ---------- Tierbewohner ----------
-const TI={};function makeTier(id){const d=tierTeile(id,{THREE,box,cyl,ball,clay}),hund=!!d.wedel,g=new THREE.Group(),kl=new THREE.Group(),kopf=new THREE.Group(),sw=new THREE.Group(),m=(p,o,at)=>{const q=mesh(build(p),charMat);q.castShadow=false;if(at)q.position.set(...at);o.add(q);return q};
+const TI={};function makeTier(id){const G=GAESTE[id],d0=tierTeile(G?G.v:id,{THREE,box,cyl,ball,clay}),d=G?gefaerbt(d0,G.f):d0,hund=!!d.wedel,g=new THREE.Group(),kl=new THREE.Group(),kopf=new THREE.Group(),sw=new THREE.Group(),m=(p,o,at)=>{const q=mesh(build(p),charMat);q.castShadow=false;if(at)q.position.set(...at);o.add(q);return q};
  kl.position.y=d.hub;g.add(kl);m(d.body,kl);kopf.position.set(...d.hy);kopf.scale.setScalar(d.ks);kl.add(kopf);m(d.kopf,kopf);sw.position.set(...d.schwanz.at);kl.add(sw);m(d.schwanz.p,sw);
  const be=d.beine.map(b=>m(b.p,g,b.at)),ar=d.arme.map((p,i)=>m(p,kl,[(i?1:-1)*d.arm[0],d.arm[1],0])),blob=new THREE.Mesh(blobGeo,blobMat);blob.position.y=.025;blob.renderOrder=2;blob.scale.set(.85,1,.85);g.add(blob);return{g,kl,kopf,sw,be,ar,by:d.hub,hund,th:d.th,yaw:0,sit:0,gr:0}}
 function poseTier(f,t,walk,sit,dt,gruss=0){f.sit+=(sit-f.sit)*Math.min(1,dt*6);f.gr+=(gruss-f.gr)*Math.min(1,dt*8);const w=walk>0,s=w?Math.sin(walk):0,q=f.sit,ab=(f.by-.07)*q;
@@ -660,10 +669,11 @@ function poseTier(f,t,walk,sit,dt,gruss=0){f.sit+=(sit-f.sit)*Math.min(1,dt*6);f
  f.kl.position.y=f.by-ab+(w?Math.abs(Math.cos(walk))*.03:Math.sin(t*2.2)*.005);f.kl.rotation.x=w?.08:0;f.kl.rotation.z=w?Math.sin(walk)*.05:0;
  f.kopf.rotation.x=w?-.05:0;f.kopf.rotation.z=Math.sin(t*.8+(f.hund?0:2))*.07;
  f.sw.rotation.y=f.hund?Math.sin(t*(w?13:9))*.5:Math.sin(t*1.7)*.35;f.sw.rotation.x=f.hund?0:Math.sin(t*1.1)*.08}
-function drawTiere(t,dt,home,p){const wer=dabei();for(const id in TI)if(!wer.includes(id)&&TI[id].g.visible){TI[id].g.visible=false;TI[id].tag.style.display='none'}
- for(const id of wer){const f=TI[id]=TI[id]||(q=>{q.tag=document.createElement('div');q.tag.className='tag';q.tag.textContent=TIERE[id].n;document.body.append(q.tag);scene.add(q.g);return q})(makeTier(id)),q=tier[id];f.g.visible=!home&&!!p;
-  if(home||!p){f.tag.style.display='none';continue}f.g.position.set(q.x,floorAt(q.x,q.z),q.z);let d=Math.atan2(q.dx,q.dz)-f.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));f.yaw+=d*Math.min(1,dt*8);f.g.rotation.y=f.yaw;poseTier(f,t+(f.hund?0:3),q.walk,q.sit,dt,q.halt>Date.now()||panel==='tier'&&tab===id?1:0);
-  if(Math.hypot(q.x-chars[p].x/T,q.z-chars[p].y/T)<4.5)putTag(f.tag,V(q.x,f.g.position.y+(q.sit?-.18:0)+f.th,q.z));else f.tag.style.display='none'}}
+function drawTiere(t,dt,home,p){const wer=!p?[]:home?drinnen(home):draussenTiere().map(id=>({id,q:tier[id]})),da=wer.map(w=>w.id),S=home?inner:scene;for(const id in TI)if(!da.includes(id)&&TI[id].g.visible){TI[id].g.visible=false;TI[id].tag.style.display=TI[id].bl.style.display='none'}
+ for(const w of wer){const id=w.id,q=w.q||w,f=TI[id]=TI[id]||(q=>{q.tag=document.createElement('div');q.tag.className='tag';q.tag.textContent=wesen(id).n;q.bl=document.createElement('div');q.bl.className='blase';document.body.append(q.tag,q.bl);return q})(makeTier(id));if(f.g.parent!==S)S.add(f.g);f.g.visible=true;
+  f.g.position.set(q.x,home?0:floorAt(q.x,q.z),q.z);let d=Math.atan2(q.dx,q.dz)-f.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));f.yaw+=d*Math.min(1,dt*8);f.g.rotation.y=f.yaw;const R=tierRuf[id],ruft=R&&R.bis>Date.now();poseTier(f,t+(f.hund?0:3)+f.th*9,q.walk||0,q.sit,dt,q.halt>Date.now()||ruft||(panel==='tier'||panel==='gast')&&tab===id?1:0);
+  const oben=V(q.x,f.g.position.y+(q.sit?-.18:0)+f.th,q.z);if(home||Math.hypot(q.x-chars[p].x/T,q.z-chars[p].y/T)<4.5)putTag(f.tag,oben);else f.tag.style.display='none';
+  if(ruft&&home){f.bl.textContent=R.t;f.bl.style.display='block';const[x,y]=toScreen(oben);f.bl.style.transform=`translate(${x}px,${y-32}px) translate(-50%,-100%)`}else f.bl.style.display='none'}}
 const tiPics={};window.tierBild=id=>{if(tiPics[id])return tiPics[id];try{window.moebelBild('pflanze');const f=makeTier(id);for(let i=0;i<9;i++)poseTier(f,.14,0,0,1,1);f.kopf.rotation.z=.08;f.g.rotation.y=.35;tr.setSize(260,300);ts2.add(f.g);const c=new THREE.PerspectiveCamera(20,260/300,.1,30);c.position.set(0,.85,4.3);c.lookAt(0,.6,0);tr.render(ts2,c);const u=tr.domElement.toDataURL();ts2.remove(f.g);tr.setSize(144,144);return tiPics[id]=u}catch(e){return''}};
 // Vorschau beim Einrichten
 const preMat=curved(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.72}));
@@ -705,7 +715,7 @@ function takeAim(){const c=chars[+mode],tn=Math.tan(camera.fov*Math.PI/360),mx=(
 function fitsHere(k,s){const o=thing(...s[0]);if(k==='remove')return!!o;const w=ground(...s[0])==='water';
  if(s.some(([a,b])=>bridgeSite(a+.5,b+.5)))return false;if(k==='steg'||k==='fill')return w&&!o;
  return s.every(([a,b])=>{const q=thing(a,b),g=ground(a,b);return g!=='water'&&!(q&&q.k!=='stump')&&!(g==='sand'&&k==='field')})}
-const BM={path:'path',fence:'fence',field:'field0',flower:'flower',bench:'bench',lamp:'lamp',house:'house0',shop:'houseShop',rathaus:'houseRat',boutique:'houseMode',fabrik:'houseFab',steg:'steg0',truhe:'truhe'};
+const BM={path:'path',fence:'fence',field:'field0',flower:'flower',bench:'bench',lamp:'lamp',house:'house0',shop:'houseShop',rathaus:'houseRat',boutique:'houseMode',fabrik:'houseFab',hotel:'houseHotel',steg:'steg0',truhe:'truhe'};
 let bp=null,bpK='';
 function buildPreview(c){const k=c&&!fishing[+mode]?BM[TOOLS[c.tool].k]:'';if(k!==bpK){if(bp)scene.remove(bp);bp=null;bpK=k||'';if(k){bp=new THREE.Mesh(G[k],preMat);bp.renderOrder=2;scene.add(bp)}}
  if(bp){const s=spots(c,TOOLS[c.tool].k),h=s.length>1?1:.5,x=s[0][0]+h,z=s[0][1]+h;bp.position.set(x,bpK==='steg0'?0:Math.max(heightAt(x,z),WATER)+.02,z)}}
@@ -737,7 +747,7 @@ function draussen(x,z){
  if(onBridge(x,z))return true;
  const tx=Math.floor(x),ty=Math.floor(z);if(isSteg(tx,ty))return true;
  const o=thing(tx,ty),near=ground(tx,ty)!=='water'&&!(o&&o.k!=='path'&&o.k!=='stump'&&o.k!=='flower'&&o.k!=='field')&&((x-tx<.35&&isSteg(tx-1,ty))||(x-tx>.65&&isSteg(tx+1,ty))||(z-ty<.35&&isSteg(tx,ty-1))||(z-ty>.65&&isSteg(tx,ty+1)));if(near)return true;
- return sample(Lm,x,z)>.57&&!(o&&['tree','rock','bush','house','shop','rathaus','boutique','fabrik','part','fence','bench','lamp','truhe'].includes(o.k))}
+ return sample(Lm,x,z)>.57&&!(o&&['tree','rock','bush','house','shop','rathaus','boutique','fabrik','hotel','part','fence','bench','lamp','truhe'].includes(o.k))}
 let last=performance.now(),sent=0,hudT=0,syncT=-1e9,slow=0,frames=0,vw=0,vh=0;
 function frame(ts){
  requestAnimationFrame(frame);

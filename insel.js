@@ -33,12 +33,12 @@ function undoLand(p){const u=undo.pop();if(!u)return;if(tiles[u.x+'_'+u.y]&&tile
 const LEVELS=[{n:'Lager',p:0},{n:'Dorf',p:220,lohn:300,f:'Gelände formen und das Kirschblütenufer'},{n:'Kleinstadt',p:500,lohn:800,f:'den Palmenstrand und neue Kleidung'},{n:'Inselstadt',p:900,lohn:2000,f:'die Nebeninsel, Krone und Feenflügel'}];
 const lvl=()=>1+[2,3,4].filter(k=>sum('got','st:'+k)>0).length;
 function worth(){const n={};for(const k in tiles){const t=tiles[k].k;n[t]=(n[t]||0)+1}const c=k=>n[k]||0;
- return[['Häuser',Math.min(6,c('house'))*40,240],['Laden, Rathaus, Kleiderladen, Fabrik',Math.min(4,c('shop')+c('rathaus')+c('boutique')+c('fabrik'))*40,160],['Wohnlichkeit',Math.min(300,Math.round(Object.keys(rooms).filter(h=>tiles[h]?.k==='house').reduce((a,h)=>a+score(h),0)/5)),300],['Entdeckte Fische',known()*10,FISH.length*10],
+ return[['Häuser',Math.min(6,c('house'))*40,240],['Laden, Rathaus, Kleiderladen, Fabrik, Hotel',Math.min(5,c('shop')+c('rathaus')+c('boutique')+c('fabrik')+c('hotel'))*40,200],['Wohnlichkeit',Math.min(300,Math.round(Object.keys(rooms).filter(h=>tiles[h]?.k==='house').reduce((a,h)=>a+score(h),0)/5)),300],['Entdeckte Fische',known()*10,FISH.length*10],
   ['Deko (Bänke, Laternen, Blumen, Zäune)',Math.min(160,(c('bench')+c('lamp')+c('flower')+c('fence'))*4),160],['Wege und Stege',Math.min(60,c('path')+c('steg')),60],['Felder',Math.min(45,c('field')*3),45],['Stempel aus Tagesaufgaben',Math.min(300,sum('got','stamp')*15),300],['Neue Gebiete',Object.keys(gebiet).length*50,150]]}
 const points=()=>worth().reduce((a,q)=>a+q[1],0);
 function ascend(p){const l=lvl(),n=LEVELS[l];if(!n||points()<n.p)return;const s=stats[p];s.got['st:'+(l+1)]=1;s.got.coin=(s.got.coin||0)+n.lohn;savePlayer(p);say('🎉 Eure Insel ist jetzt: '+n.n+'! +'+n.lohn+' Perlen',6000);drawPanel();bar()}
 function islandMap(){const z=9,c=el('canvas',{width:W*z,height:H*z,className:'karteninsel'}),g=c.getContext('2d');g.fillStyle='#4fb3df';g.fillRect(0,0,c.width,c.height);
- const col={grass:'#8fd45a',sand:'#f3dca0'},ob={house:'#e8574a',shop:'#35ab84',rathaus:'#9a6bd0',boutique:'#f07fa8',fabrik:'#5b6a78',path:'#c9b17a',field:'#9b6a45',steg:'#c98f4c',lamp:'#ffd45e'};
+ const col={grass:'#8fd45a',sand:'#f3dca0'},ob={house:'#e8574a',shop:'#35ab84',rathaus:'#9a6bd0',boutique:'#f07fa8',fabrik:'#5b6a78',hotel:'#5b8fd6',path:'#c9b17a',field:'#9b6a45',steg:'#c98f4c',lamp:'#ffd45e'};
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=ground(x,y);if(r!=='water'){g.fillStyle=col[r];g.fillRect(x*z,y*z,z,z);const n=natural(x,y),t=tiles[x+'_'+y];if(n==='tree'&&!t){g.fillStyle='#3f9950';g.beginPath();g.arc(x*z+z/2,y*z+z/2,z*.42,0,7);g.fill()}}
   else for(const k in AREAS)if(!gebiet[k]&&inArea(k,x,y)&&!land(x,y)){g.fillStyle='#ffffff55';g.fillRect(x*z+1,y*z+1,z-2,z-2)}}
  for(const k in tiles){const t=tiles[k],q=ob[t.k];if(!q)continue;const[x,y]=k.split('_').map(Number),b=BIG.includes(t.k)?2:1;g.fillStyle=q;g.beginPath();g.roundRect(x*z+1,y*z+1,b*z-2,b*z-2,3);g.fill()}
@@ -48,15 +48,15 @@ function islandMap(){const z=9,c=el('canvas',{width:W*z,height:H*z,className:'ka
  return c}
 function ratView(p){const l=lvl(),n=LEVELS[l],w=worth(),sumP=points();
  if(tab==='karte')return[islandMap(),...Object.entries(AREAS).map(([k,a])=>row('🗺️',a.n,a.d,gebiet[k]?el('span',{className:'ok'},'✓ gehört euch'):l<a.l?el('span',{className:'zu'},'ab Stufe '+LEVELS[a.l-1].n):k==='insel'&&!gebiet.ost&&!gebiet.sued?el('span',{className:'zu'},'erst ein anderes Gebiet'):el('button',{className:'p1',onclick:()=>buy(p,a.p,s=>{s.got['area:'+k]=1;landCheck();say('🎉 '+a.n+' gehört jetzt euch!',5000)})},a.p+' ',pearl())))];
- return[el('p',{className:'info'},'Eure Insel ist ein ',el('b',{},LEVELS[l-1].n),n?'':' – die höchste Stufe!'),
+ return[personalKopf('rathaus'),el('p',{className:'info'},'Eure Insel ist ein ',el('b',{},LEVELS[l-1].n),n?'':' – die höchste Stufe!'),
   n?el('div',{className:'balken'},el('span',{style:'width:'+Math.min(100,sumP/n.p*100)+'%'}),el('b',{},sumP+' von '+n.p+' Punkten bis '+n.n)):el('p',{className:'info'},sumP+' Punkte'),
   n?row('🏅',n.n,'Schaltet '+n.f+' frei und bringt '+n.lohn+' Perlen',sumP>=n.p?el('button',{className:'p1',onclick:()=>ascend(p)},'Aufsteigen!'):el('span',{className:'zu'},'noch '+(n.p-sumP)+' Punkte')):'',
   el('h3',{},'So setzen sich eure Punkte zusammen'),...w.map(([t,v,m])=>el('div',{className:'zeile'},el('span',{},t),el('b',{},v+' / '+m)))]}
 // ---------- Auswahl: Gebäude und Gelände ----------
 const costOf=t=>t.coin?[t.coin+' ',pearl(),' pro Feld']:[Object.entries(t.c).map(([r,n])=>n+' '+RES[r]).join('  ')];
-const GEB=['house','shop','rathaus','boutique','fabrik'],GEL=['dig','fill','steg'];
+const GEB=['house','shop','rathaus','boutique','fabrik','hotel'],GEL=['dig','fill','steg'];
 const toolOf=k=>TOOLS.find(t=>t.k===k);
-const BSUB={house:'Zum Einrichten und Wohnen',shop:'Wächst, je mehr ihr einkauft',rathaus:'Inselstufen, Karte und neue Gebiete',boutique:'Hüte, Brillen, Rucksäcke und mehr',fabrik:'15×15 Felder Halle für Betriebe und Förderbänder'};
+const BSUB={house:'Zum Einrichten und Wohnen',shop:'Wächst, je mehr ihr einkauft',rathaus:'Inselstufen, Karte und neue Gebiete',boutique:'Hüte, Brillen, Rucksäcke und mehr',fabrik:'15×15 Felder Halle für Betriebe und Förderbänder',hotel:'Gäste wohnen in Zimmern, die ihr einrichtet'};
 const GSUB={dig:'Grabt Teiche, Buchten und Flüsse',fill:'Macht Wasser zu Land',steg:'Holzsteg über das Wasser'};
 
 // ---------- Kleidung: gehört euch beiden, jeder kann alles tragen ----------
@@ -82,7 +82,7 @@ function clothView(p){const shop=panel==='mode',l=chars[p].look,q=3-p;
  else{const list=CLOTHES.filter(c=>c.s===tab&&(shop&&!c.job||ownsC(c)));
   right=[tab!=='o'&&l[tab]?el('button',{onclick:()=>wear({[tab]:null})},'Ablegen'):'',!list.length?el('p',{className:'info'},'Noch nichts im Schrank. Im Kleiderladen gibt es Neues!'):'',
    el('div',{className:'lex kleider'},list.map(c=>{const on=tab==='o'?(l.o||0)===c.id:l[tab]===c.id,own=ownsC(c),src=window.figurBild?.(cleanLook({...l,[tab]:c.id}),chars[p].col,tab);
-    return el('div',{className:'karte'+(on?' r4':own?' r2':'')},src?el('img',{src,className:'mb',alt:''}):'',el('b',{},c.n),on?el('span',{className:'ok'},'✓ an'):own?el('button',{className:'p1',onclick:()=>wear({[tab]:c.id})},'Anziehen'):lvl()<c.l?el('span',{className:'zu'},'ab '+LEVELS[c.l-1].n):el('button',{className:'p1',onclick:()=>buy(p,c.p,s=>{s.got['k:'+c.s+c.id]=1;wear({[tab]:c.id})})},c.p+' ',pearl()))}))]}
- return[el('div',{className:'garderobe'},big,el('div',{className:'schrank'},right))]}
+    return el('div',{className:'karte'+(on?' r4':own?' r2':'')},src?el('img',{src,className:'mb',alt:''}):'',el('b',{},c.n),on?el('span',{className:'ok'},'✓ an'):own?el('button',{className:'p1',onclick:()=>wear({[tab]:c.id})},'Anziehen'):lvl()<c.l?el('span',{className:'zu'},'ab '+LEVELS[c.l-1].n):el('button',{className:'p1',onclick:()=>buy(p,modePreis(c.p),s=>{s.got['k:'+c.s+c.id]=1;wear({[tab]:c.id})})},modePreis(c.p)+' ',pearl()))}))]}
+ return[shop?personalKopf('boutique'):'',el('div',{className:'garderobe'},big,el('div',{className:'schrank'},right))]}
 Object.assign(TITLE,{rat:'🏛️ Rathaus',mode:'👗 Kleiderladen',gard:'👕 Garderobe'});
 const CTABS=[...Object.entries(SLOT)];

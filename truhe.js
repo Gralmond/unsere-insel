@@ -46,6 +46,6 @@ function truheView(p){if(!istKasten()){return[el('p',{className:'info'},'Diese T
   L?el('p',{className:'info'},'Die Fabrik füllt diese Kiste von selbst nach.'):'']}
 // Privates im Laden verkaufen
 function privatVerkauf(p){const l=[...GOODS.map(q=>[q[0],q[2]]),...FISH.map(f=>['f:'+f.id,f.p])].filter(q=>privat(p,q[0])>0);if(!l.length)return[];const h=hot();
- return[el('h3',{},'Aus deinem privaten Inventar'),...l.map(([k,c0])=>{const n=privat(p,k),q=infoVon(k),c=Math.round(c0*(h.includes(k)?2:1)*(k==='bier'?brauPreis(p):1)),los=m=>{const z=nimmP(p,k,m),s=stats[p],g=z*c;s.got.coin=(s.got.coin||0)+g;s.got.sold=(s.got.sold||0)+g;bump(p,'sell',g);savePlayer(p);say('Verkauft: +'+g+' Perlen',1500);drawPanel()};
-  return row(q.i(),q.n+' × '+n,c+' Perlen pro Stück',el('button',{onclick:()=>los(1)},'1 verkaufen'),el('button',{className:'p1',onclick:()=>los(n)},'Alle +'+n*c+' ',pearl()))})]}
+ return[el('h3',{},'Aus deinem privaten Inventar'),...l.map(([k,c0])=>{const n=privat(p,k),q=infoVon(k),c=Math.round(c0*(h.includes(k)?2:1)*(k==='bier'?brauPreis(p):1)),los=m=>{const z=nimmP(p,k,m),s=stats[p],g=mitPlus('shop',z*c);s.got.coin=(s.got.coin||0)+g;s.got.sold=(s.got.sold||0)+g;bump(p,'sell',g);savePlayer(p);say('Verkauft: +'+g+' Perlen',1500);drawPanel()};
+  return row(q.i(),q.n+' × '+n,c+' Perlen pro Stück',el('button',{onclick:()=>los(1)},'1 verkaufen'),el('button',{className:'p1',onclick:()=>los(n)},'Alle +'+mitPlus('shop',n*c)+' ',pearl()))})]}
 Object.assign(TITLE,{truhe:'🧰 Truhe'});
