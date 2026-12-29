@@ -1,22 +1,24 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Unsere Insel</title>
-<meta name="claude:search" content="Ein gemütliches Cartoon-Inselspiel für zwei: Holz hacken, angeln, gärtnern und zusammen bauen, jeder am eigenen PC.">
+<meta name="claude:search" content="Ein gemütliches 3D-Cartoon-Inselspiel für zwei: Holz hacken, angeln, gärtnern und zusammen bauen, jeder am eigenen PC.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--ink:#4a3526;--paper:#fff6df;--leaf:#5faf55}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#63c3dc;color:var(--ink);font:600 15px/1.35 ui-rounded,"Nunito","Trebuchet MS",sans-serif}
 canvas{display:block;width:100vw;height:100vh}
-.box{position:fixed;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:8px 14px;box-shadow:0 4px 0 #0003}
+.box{position:fixed;z-index:2;background:#fff8e6f2;border-radius:22px;padding:9px 16px;box-shadow:0 3px 14px #2a4a2a40}
 #res{top:10px;left:10px;display:flex;gap:14px;flex-wrap:wrap}
 #goal{top:10px;right:10px;max-width:270px}
 #bar{bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;width:max-content;max-width:98vw;overflow-x:auto}
-button{font:inherit;color:inherit;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:5px 9px;cursor:pointer}
+button{font:inherit;color:inherit;background:#fff;border:2px solid #e6d6b0;border-radius:14px;padding:5px 9px;cursor:pointer}
 button small{display:block;font-size:11px;opacity:.75}
-button.p1{background:#ffd9d2}#msg{top:64px;left:50%;transform:translateX(-50%);text-align:center;display:none}
+button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transform:translateX(-50%);text-align:center;display:none}
 #start{top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,94vw);max-height:94vh;overflow:auto;text-align:center}
 #start h1{margin:6px 0}#start button{margin:5px;padding:10px 16px;background:#cdeeb8}
-.row{display:flex;gap:14px;justify-content:center;margin:8px}input{font:inherit;border:2px solid var(--ink);border-radius:10px;padding:4px 8px}input[type=color]{width:52px;height:34px;padding:2px;vertical-align:middle}
+.row{display:flex;gap:14px;justify-content:center;margin:8px}input,select{font:inherit;background:#fff;color:inherit;border:2px solid var(--ink);border-radius:10px;padding:4px 8px}input[type=color]{width:52px;height:34px;padding:2px;vertical-align:middle}
 #start p{margin:8px 0;font-weight:500;text-align:left}
+.tag{position:fixed;left:0;top:0;padding:1px 10px;border-radius:12px;background:#fff6dfe8;font-size:14px;pointer-events:none;white-space:nowrap;will-change:transform}
+.bang{color:#e8483f;font-size:30px;font-weight:900;background:none;-webkit-text-stroke:5px #fff;paint-order:stroke fill}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="box" id="res"></div>
@@ -26,9 +28,11 @@ button.p1{background:#ffd9d2}#msg{top:64px;left:50%;transform:translateX(-50%);t
 <div class="box" id="start">
 <h1>🏝️ Unsere Insel</h1>
 <p><b>Laufen:</b> WASD oder Pfeiltasten · <b>Aktion:</b> E, Leertaste oder Enter · <b>Werkzeug:</b> Q oder 1–9<br>
-Mit der <b>Hand</b> hackt ihr Bäume und Steine, pflückt Beeren, angelt am Wasser und erntet Felder. Beim Angeln: warten, bis „!“ erscheint, dann nochmal drücken.</p>
+Mit der <b>Hand</b> hackt ihr Bäume und Steine, pflückt Obst, angelt am Wasser und erntet Felder. Beim Angeln: warten, bis „!“ erscheint, dann nochmal drücken. <b>Mausrad:</b> Kamera näher oder weiter weg.</p>
 <div class="row"><label>Dein Name <input id="name" maxlength="14" autocomplete="off"></label>
-<label>Farbe <input id="col" type="color" value="#ff8a5c"></label></div>
+<label>Pulli <input id="col" type="color" value="#ff8a5c"></label></div>
+<div class="row"><label>Frisur <select id="hs"><option value="1">Bob</option><option value="0">Kurz</option><option value="2">Zöpfe</option><option value="3">Dutt</option></select></label>
+<label>Haare <input id="hc" type="color" value="#8a4b2d"></label><label>Haut <input id="sk" type="color" value="#ffd9b8"></label></div>
 <div>Deine Figur (jeder nimmt eine andere):</div>
 <button data-m="1">Figur 1</button><button data-m="2">Figur 2</button><br>
 <button id="link">🔗 Einladungslink kopieren</button>
@@ -37,8 +41,7 @@ Mit der <b>Hand</b> hackt ihr Bäume und Steine, pflückt Beeren, angelt am Wass
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const W=30,H=22,T=48,$=id=>document.getElementById(id);
-const cv=$('c'),g=cv.getContext('2d');
-const RES={wood:'🪵',stone:'🪨',berry:'🫐',fish:'🐟',veg:'🥕'};
+const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕'};
 const TOOLS=[
  {k:'hand',n:'Hand',i:'✋',c:{}},
  {k:'path',n:'Weg',i:'🟫',c:{stone:1}},
@@ -56,15 +59,21 @@ const GOALS=[
 const GROW=60000,REGROW={tree:90000,rock:120000,bush:60000};
 function rnd(x,y){const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)}
 function land(x,y){const dx=(x-W/2+.5)/(W/2-2),dy=(y-H/2+.5)/(H/2-2);return dx*dx+dy*dy+(rnd(x,y)-.5)*.12<1}
-function pond(x,y){return (x-21)**2/6+(y-7)**2/3<1}
+// Fluss von Nord nach Süd, der sich in der Mitte zu einem Teich weitet
+const riverX=y=>21+(y<7?Math.sin((y-7)*.8)*1.1:Math.sin((y-7)*.45)*1.7);
+function pond(x,y){return (x-21)**2/7+(y-7)**2/4<1||Math.abs(x-riverX(y))<1.05}
 const ground=(x,y)=>!land(x,y)||pond(x,y)?'water':(!land(x+1,y)||!land(x-1,y)||!land(x,y+1)||!land(x,y-1))?'sand':'grass';
+// feste Holzbrücke (Angaben in Feldern)
+const BRIDGE={x0:riverX(12)-1.6,x1:riverX(12)+2.6,y0:11.95,y1:13.05};
+const onBridge=(x,y)=>x>BRIDGE.x0&&x<BRIDGE.x1&&y>BRIDGE.y0&&y<BRIDGE.y1;
+const fruity=(x,y)=>rnd(x+31,y+17)<.35;
 function natural(x,y){
- if(ground(x,y)!=='grass'||(Math.abs(x-15)<4&&Math.abs(y-11)<3))return null;
+ if(ground(x,y)!=='grass'||(y>10&&y<14&&x>BRIDGE.x0-3&&x<BRIDGE.x1+2)||(Math.abs(x-15)<4&&Math.abs(y-11)<3))return null;
  const r=rnd(x+9,y+4);return r<.13?'tree':r<.19?'rock':r<.25?'bush':null}
 
 let tiles={},stats={1:blank(),2:blank()},mode=null,sb=null,channel=null,ready=false,online=false;
 function blank(){return{got:{},spent:{}}}
-const chars={1:{x:14*T,y:11*T,dx:0,dy:1,tool:0,name:'Figur 1',hair:'#8a4b2d',col:'#ff8a5c',walk:0},2:{x:16*T,y:11*T,dx:0,dy:1,tool:0,name:'Figur 2',hair:'#3c2f2a',col:'#5c93ee',walk:0}};
+const chars={1:{x:14*T,y:11*T,dx:0,dy:1,tool:0,name:'Figur 1',look:{h:1,c:'#8a4b2d',s:'#ffd9b8'},col:'#ff8a5c',walk:0},2:{x:16*T,y:11*T,dx:0,dy:1,tool:0,name:'Figur 2',look:{h:0,c:'#3c2f2a',s:'#ffd9b8'},col:'#5c93ee',walk:0}};
 let remote={};
 const sum=(f,r)=>(stats[1][f][r]||0)+(stats[2][f][r]||0);
 const have=r=>sum('got',r)-sum('spent',r);
@@ -96,39 +105,53 @@ function apply(path,d){
  if(kind==='tiles'){d?tiles[id]=d:delete tiles[id]}
  else if(kind==='players'&&d){const p=id==='p1'?1:id==='p2'?2:0;if(!p)return;
   if(ready&&mine().includes(p))return;
-  stats[p]={got:{...d.got},spent:{...d.spent},name:d.name,col:d.col};
+  stats[p]={got:{...d.got},spent:{...d.spent},name:d.name,col:d.col,look:d.look};setLook(p,d.look);
   if(d.name)chars[p].name=String(d.name).slice(0,14);if(/^#[0-9a-f]{6}$/i.test(d.col))chars[p].col=d.col;
   if(!mode)document.querySelector('[data-m="'+p+'"]').textContent='Figur '+p+' ('+chars[p].name+')'}}
+function setLook(p,l){const hex=v=>/^#[0-9a-f]{6}$/i.test(v);
+ if(l&&[0,1,2,3].includes(l.h)&&hex(l.c)&&hex(l.s))chars[p].look={h:l.h,c:l.c,s:l.s}}
 function setTile(x,y,v){const k=x+'_'+y;v?tiles[k]=v:delete tiles[k];save('tiles/'+k,v)}
-function give(p,r,n=1){stats[p].got[r]=(stats[p].got[r]||0)+n;save('players/p'+p,clone(stats[p]));say('+'+n+' '+RES[r],1200)}
+function give(p,r,n=1,quiet){stats[p].got[r]=(stats[p].got[r]||0)+n;save('players/p'+p,clone(stats[p]));if(!quiet)say('+'+n+' '+RES[r],1200)}
 function pay(p,c){for(const r in c)stats[p].spent[r]=(stats[p].spent[r]||0)+c[r];if(Object.keys(c).length)save('players/p'+p,clone(stats[p]))}
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 function thing(x,y){
  const t=tiles[x+'_'+y],n=natural(x,y);
- if(t){if(t.k==='cut'){return n&&Date.now()-t.t>REGROW[n]?{k:n}:{k:'stump',was:n}}return t}
+ if(!t||t.k==='cut')for(const[a,b]of[[1,0],[0,1],[1,1]]){const h=tiles[(x-a)+'_'+(y-b)];if(h&&h.k==='house')return{k:'part',x:x-a,y:y-b}}
+ if(t){if(t.k==='cut'){return!n?null:Date.now()-t.t>REGROW[n]?{k:n}:{k:'stump',was:n}}return t}
  return n?{k:n}:null}
+// alle Felder, die ein Bauteil belegt; das erste ist der Anker
+function spots(c,k){const{x,y}=target(c);if(k!=='house')return[[x,y]];
+ const ax=c.dx<0?x-1:x,ay=c.dx?y-1:c.dy<0?y-1:y;return[[ax,ay],[ax+1,ay],[ax,ay+1],[ax+1,ay+1]]}
 const target=c=>({x:Math.floor(c.x/T+c.dx*.85),y:Math.floor(c.y/T+c.dy*.85)});
-const fishing={};
+const fishing={},acts={1:0,2:0};
 function act(p){
  if(!ready)return say('Die Insel lädt noch …');
- const c=chars[p],{x,y}=target(c),tool=TOOLS[c.tool],o=thing(x,y),gr=ground(x,y),now=Date.now();
+ const c=chars[p];let{x,y}=target(c);const tool=TOOLS[c.tool],now=Date.now();let o=thing(x,y);
+ if(o&&o.k==='part'){x=o.x;y=o.y;o=tiles[x+'_'+y]}
  if(tool.k==='hand'){
   if(fishing[p]){const f=fishing[p];delete fishing[p];
    if(now>f.at&&now<f.at+1200)give(p,'fish');else say(now<f.at?'Zu früh, der Fisch ist weg.':'Zu spät!');return}
-  if(o&&o.k==='tree'){give(p,'wood',3);setTile(x,y,{k:'cut',t:now})}
+  if(o)acts[p]++;
+  if(o&&o.k==='tree'){give(p,'wood',3);if(fruity(x,y))give(p,'berry',1,true);setTile(x,y,{k:'cut',t:now})}
   else if(o&&o.k==='rock'){give(p,'stone',2);setTile(x,y,{k:'cut',t:now})}
   else if(o&&o.k==='bush'){give(p,'berry',2);setTile(x,y,{k:'cut',t:now})}
   else if(o&&o.k==='field'){if(now-o.t>GROW){give(p,'veg',2);setTile(x,y,{k:'field',t:now})}else say('Wächst noch '+Math.ceil((GROW-(now-o.t))/1000)+' s')}
-  else if(gr==='water'){fishing[p]={at:now+1500+Math.random()*3500,x,y};say('Angel ausgeworfen …',1200)}
+  else if(!o||o.k==='stump'){
+   // auch vom Uferrand aus: Wasser ein kleines Stück weiter vorn zählt
+   for(const r of[.85,1.4,1.8]){const wx=c.x/T+c.dx*r,wy=c.y/T+c.dy*r;
+    if(ground(Math.floor(wx),Math.floor(wy))==='water'){acts[p]++;fishing[p]={at:now+1500+Math.random()*3500,x:c.x/T+c.dx*(r+.5),y:c.y/T+c.dy*(r+.5)};say('Angel ausgeworfen …',1200);break}}}
   return}
+ acts[p]++;
  if(tool.k==='remove'){
   const t=tiles[x+'_'+y];
   if(t&&t.k!=='cut')setTile(x,y,natural(x,y)?{k:'cut',t:now}:null);return}
- if(gr==='water'||(o&&o.k!=='stump'))return say('Hier ist kein Platz.');
- if(gr==='sand'&&tool.k==='field')return say('Auf Sand wächst nichts.');
+ const need=spots(c,tool.k);
+ for(const[a,b]of need){const q=thing(a,b),gr=ground(a,b);
+  if(gr==='water'||(q&&q.k!=='stump')||onBridge(a+.5,b+.5))return say(tool.k==='house'?'Ein Haus braucht 2×2 freie Felder.':'Hier ist kein Platz.');
+  if(gr==='sand'&&tool.k==='field')return say('Auf Sand wächst nichts.')}
  for(const r in tool.c)if(have(r)<tool.c[r])return say('Es fehlt: '+Object.entries(tool.c).map(([r,n])=>n+' '+RES[r]).join(' '));
- pay(p,tool.c);setTile(x,y,{k:tool.k,t:now})}
+ pay(p,tool.c);setTile(need[0][0],need[0][1],{k:tool.k,t:now})}
 
 // Bedienung
 const keys={};
@@ -158,86 +181,19 @@ function hud(){
  const open=GOALS.filter(q=>q[1](s)<q[2]);
  $('goal').textContent=open.length?'🎯 '+open[0][0]+' ('+open[0][1](s)+'/'+open[0][2]+') · '+(GOALS.length-open.length)+'/'+GOALS.length+' Ziele':'🎉 Alle Ziele geschafft!'}
 
-// Zeichnen
-function ell(x,y,a,b,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()}
-function rr(x,y,w,h,r,col,line){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill();if(line){g.strokeStyle='#4a3526';g.lineWidth=2;g.stroke()}}
-function drawGround(x,y,now){
- const px=x*T,py=y*T,k=ground(x,y);
- g.fillStyle=k==='water'?'#63c3dc':k==='sand'?'#f4dc9c':(x+y)%2?'#8ccf6a':'#86c964';g.fillRect(px,py,T+1,T+1);
- if(k==='water'&&rnd(x,y)>.7){g.strokeStyle='#bdeaf5';g.lineWidth=2;g.beginPath();g.arc(px+24+Math.sin(now/700+x)*5,py+26,9,.3,2.8);g.stroke()}
- if(k==='grass'&&rnd(y,x)>.72){g.strokeStyle='#6fb350';g.lineWidth=2;g.beginPath();g.moveTo(px+14,py+30);g.lineTo(px+17,py+23);g.lineTo(px+20,py+30);g.stroke()}}
-function drawThing(o,x,y,now){
- const px=x*T,py=y*T,cx=px+T/2,cy=py+T/2,k=o.k;
- if(k==='path'){rr(px+2,py+2,T-4,T-4,12,'#d8b47a');ell(cx-9,cy-6,6,4,'#c49c62');ell(cx+8,cy+9,7,4,'#c49c62')}
- else if(k==='tree'){ell(cx,py+43,17,6,'#0002');rr(cx-6,cy,12,20,4,'#9a6a43',1);ell(cx-11,cy-4,15,15,'#3f9950');ell(cx+11,cy-4,15,15,'#3f9950');ell(cx,cy-18,18,17,'#4fb05e');ell(cx-6,cy-23,6,5,'#7fd082')}
- else if(k==='rock'){ell(cx,cy+10,18,13,'#8e97a3');ell(cx-4,cy+6,13,11,'#aab3bd');ell(cx-8,cy+2,4,3,'#d3d9df')}
- else if(k==='bush'){ell(cx,cy+8,18,13,'#4c9a4a');ell(cx,cy+2,13,11,'#5fb259');for(const[a,b]of[[-8,6],[6,0],[9,11],[-1,12]])ell(cx+a,cy+b,4,4,'#6a5acd')}
- else if(k==='stump'){if(o.was==='tree'){ell(cx,cy+14,10,7,'#9a6a43');ell(cx,cy+11,10,6,'#d6a875')}else if(o.was==='rock')ell(cx,cy+14,7,4,'#aab3bd');else ell(cx,cy+12,11,7,'#5f9e4c')}
- else if(k==='fence'){rr(px+1,cy-2,T-2,7,3,'#e8c490',1);for(const a of[8,30])rr(px+a,cy-14,10,30,4,'#e8c490',1)}
- else if(k==='field'){rr(px+3,py+3,T-6,T-6,8,'#9b6a45');const s=Math.min(1,(now-o.t)/GROW);
-  for(const[a,b]of[[14,17],[34,17],[14,35],[34,35]]){ell(px+a,py+b,2+s*5,2+s*4,'#57b04c');if(s>=1)ell(px+a,py+b+4,4,5,'#f28c28')}}
- else if(k==='flower'){for(const[a,b,c]of[[-11,-6,'#ff7aa2'],[10,-2,'#ffd23f'],[-3,11,'#fff']]){for(let i=0;i<5;i++)ell(cx+a+Math.cos(i*1.257)*5,cy+b+Math.sin(i*1.257)*5,4,4,c);ell(cx+a,cy+b,3,3,'#e8871e')}}
- else if(k==='bench'){rr(px+6,cy-12,36,9,4,'#c98b55',1);rr(px+6,cy+2,36,11,4,'#dba06a',1);rr(px+10,cy+13,5,9,2,'#7a5134');rr(px+33,cy+13,5,9,2,'#7a5134')}
- else if(k==='lamp'){rr(cx-3,cy-10,6,32,2,'#5a5f6b');ell(cx,cy-14,18,18,'#ffe58a44');rr(cx-9,cy-25,18,19,8,'#ffd76a',1)}
- else if(k==='house'){const roof=['#e8635a','#5b8fd6','#e9a23b','#9b72c9'][Math.floor(rnd(x,y)*4)];
-  ell(cx,py+45,24,7,'#0002');rr(px+4,py+14,40,31,6,'#fff0cf',1);rr(cx-7,py+26,14,19,6,'#a8714a',1);rr(px+8,py+22,9,9,3,'#9bd7ee',1);rr(px+31,py+22,9,9,3,'#9bd7ee',1);
-  g.beginPath();g.moveTo(px-3,py+19);g.quadraticCurveTo(cx,py-30,px+T+3,py+19);g.closePath();g.fillStyle=roof;g.fill();g.strokeStyle='#4a3526';g.lineWidth=2;g.stroke()}}
-function drawChar(c){
- const x=c.x,y=c.y,b=Math.abs(Math.sin(c.walk))*4;
- ell(x,y+14,13,5,'#0003');ell(x-6,y+12-Math.max(0,Math.sin(c.walk))*4,5,4,'#4a3526');ell(x+6,y+12-Math.max(0,-Math.sin(c.walk))*4,5,4,'#4a3526');
- rr(x-11,y-8-b,22,21,9,c.col,1);ell(x,y-22-b,17,16,'#ffd9b3');
- g.fillStyle=c.hair;g.beginPath();g.arc(x,y-25-b,18,Math.PI,0);g.quadraticCurveTo(x,y-36-b,x-18,y-25-b);g.fill();
- if(c.dy>=0){const o=c.dx*5;ell(x-6+o,y-21-b,2.5,3.5,'#2b1d14');ell(x+6+o,y-21-b,2.5,3.5,'#2b1d14');ell(x-10+o,y-15-b,3,2,'#ff9d9d');ell(x+10+o,y-15-b,3,2,'#ff9d9d')}
- g.font='bold 13px sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#fff';g.strokeText(c.name,x,y-48-b);g.fillStyle='#4a3526';g.fillText(c.name,x,y-48-b)}
-
-let last=performance.now(),sent=0,hudT=0,cam={x:15*T,y:11*T,z:1};
-function frame(t){
- const dt=Math.min(.05,(t-last)/1000),now=Date.now();last=t;
- for(const p of mine()){const c=chars[p];let dx=0,dy=0;
-  for(const[u,d,l,r]of MOVE){if(keys[u])dy=-1;if(keys[d])dy=1;if(keys[l])dx=-1;if(keys[r])dx=1}
-  if(dx||dy){delete fishing[p];c.dx=dx;c.dy=dx?0:dy;const n=Math.hypot(dx,dy),s=170*dt/n;
-   const ok=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T),o=thing(tx,ty);return ground(tx,ty)!=='water'&&!(o&&['tree','rock','house','fence'].includes(o.k))};
-   const stuck=!ok(c.x,c.y+8);
-   if(stuck||ok(c.x+dx*s,c.y+8))c.x+=dx*s;if(stuck||ok(c.x,c.y+8+dy*s))c.y+=dy*s;
-   c.x=Math.max(T,Math.min((W-1)*T,c.x));c.y=Math.max(T,Math.min((H-1)*T,c.y));c.walk+=dt*11}else c.walk=0}
- const shown=new Set(mine());
- for(const p in remote){if(shown.has(+p)||Date.now()-remote[p].seen>4000)continue;const c=chars[p],r=remote[p],k=Math.min(1,dt*12);
-  c.x+=(r.x-c.x)*k;c.y+=(r.y-c.y)*k;c.dx=r.dx;c.dy=r.dy;c.walk=r.walking?c.walk+dt*11:0;shown.add(+p)}
- if(mode){const c=chars[mode];const m={slot:+mode,x:Math.round(c.x),y:Math.round(c.y),dx:c.dx,dy:c.dy,walking:c.walk>0,name:c.name,col:c.col};
-  // stillstehend nur einmal pro Sekunde senden
-  if(t-sent>(c.walk>0?100:1000)){sent=t;send('pos',m)}}
- const dpr=devicePixelRatio||1,vw=innerWidth,vh=innerHeight;
- if(cv.width!==Math.round(vw*dpr)||cv.height!==Math.round(vh*dpr)){cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr)}
- let fx=15*T,fy=11*T,z=Math.max(.7,Math.min(1.3,vw/1100));
- const me=mine();
- if(me.length){fx=chars[me[0]].x;fy=chars[me[0]].y}
- cam.x+=(fx-cam.x)*.12;cam.y+=(fy-cam.y)*.12;cam.z+=(z-cam.z)*.1;
- g.setTransform(1,0,0,1,0,0);g.fillStyle='#63c3dc';g.fillRect(0,0,cv.width,cv.height);
- g.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*(vw/2-cam.x*cam.z),dpr*(vh/2-cam.y*cam.z));
- for(let y=0;y<H;y++)for(let x=0;x<W;x++)drawGround(x,y,now);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=thing(x,y);if(o&&(o.k==='path'||o.k==='field'))drawThing(o,x,y,now)}
- for(const p of me){const q=target(chars[p]);g.strokeStyle='#fff';g.lineWidth=3;g.setLineDash([8,5]);g.strokeRect(q.x*T+3,q.y*T+3,T-6,T-6);g.setLineDash([])}
- const list=[...shown].map(p=>[chars[p].y+14,()=>drawChar(chars[p])]);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=thing(x,y);if(o&&o.k!=='path'&&o.k!=='field')list.push([y*T+40,()=>drawThing(o,x,y,now)])}
- list.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
- for(const p in fishing){const f=fishing[p],c=chars[p],bx=f.x*T+24,by=f.y*T+24;
-  g.strokeStyle='#4a3526';g.lineWidth=1.5;g.beginPath();g.moveTo(c.x,c.y-6);g.quadraticCurveTo((c.x+bx)/2,c.y-50,bx,by);g.stroke();ell(bx,by,6,6,'#e8483f');
-  if(now>f.at){g.font='bold 34px sans-serif';g.fillStyle='#e8483f';g.fillText('!',bx,by-16)}
-  if(now>f.at+1200){delete fishing[p];say('Der Fisch ist entwischt.')}}
- if(t-hudT>300){hudT=t;hud()}
- requestAnimationFrame(frame)}
-
+// Die 3D-Welt steht in world.js
 let colSet=false;
-try{const me=JSON.parse(localStorage.getItem('insel-ich'));if(me){$('name').value=me.name;$('col').value=me.col;colSet=true}}catch(e){}
+try{const me=JSON.parse(localStorage.getItem('insel-ich'));if(me){$('name').value=me.name;$('col').value=me.col;colSet=true;if(me.look){$('hs').value=me.look.h;$('hc').value=me.look.c;$('sk').value=me.look.s}}}catch(e){}
 $('col').oninput=()=>colSet=true;
 $('link').onclick=()=>navigator.clipboard.writeText(location.href).then(()=>say('Link kopiert. Schick ihn an deine zweite Person.'),()=>say('Kopiere die Adresse oben aus der Adresszeile.'));
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
  if(!ready)return say('Die Insel lädt noch …');
  const p=+b.dataset.m,name=$('name').value.trim();
  if(!name){$('name').focus();return say('Gib zuerst deinen Namen ein.')}
- const col=colSet?$('col').value:p===1?'#ff8a5c':'#5c93ee';mode=String(p);Object.assign(chars[p],{name,col});
+ const col=colSet?$('col').value:p===1?'#ff8a5c':'#5c93ee';const look={h:+$('hs').value,c:$('hc').value,s:$('sk').value};
+ mode=String(p);Object.assign(chars[p],{name,col,look});stats[p].look=look;
  stats[p].name=name;stats[p].col=col;save('players/p'+p,clone(stats[p]));
- try{localStorage.setItem('insel-ich',JSON.stringify({name,col}))}catch(e){}
+ try{localStorage.setItem('insel-ich',JSON.stringify({name,col,look}))}catch(e){}
  $('start').style.display='none';document.activeElement.blur();bar()});
 
 async function load(){
@@ -254,8 +210,11 @@ else{
   .on('broadcast',{event:'pos'},({payload:s})=>{
    if(!(s&&(s.slot===1||s.slot===2)&&[s.x,s.y,s.dx,s.dy].every(Number.isFinite)))return;
    if(mode&&s.slot===+mode)return say('Diese Figur spielt schon jemand. Lade neu und wähle die andere.');
-   remote[s.slot]={...s,seen:Date.now()};chars[s.slot].name=String(s.name).slice(0,14);if(/^#[0-9a-f]{6}$/i.test(s.col))chars[s.slot].col=s.col})
+   remote[s.slot]={...s,seen:Date.now()};chars[s.slot].name=String(s.name).slice(0,14);if(/^#[0-9a-f]{6}$/i.test(s.col))chars[s.slot].col=s.col;setLook(s.slot,s.look)})
   .subscribe(st=>{online=st==='SUBSCRIBED';if(online)load()});
 }
-bar();hud();requestAnimationFrame(frame);
-</script></body></html>
+bar();hud();
+</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module" src="./world.js?v=2"></script>
+<script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>
