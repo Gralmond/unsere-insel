@@ -169,7 +169,7 @@ function drawPanel(){
  $('panelB').scrollTop=top;drawn=snap()}
 // neu zeichnen, wenn der andere etwas verändert hat
 const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='truhe'?kInhalt():panel==='hotel'||panel==='gast'?[rooms,nachtNr()]:panel==='rat'?dabei().map(id=>id+jobVon(id)).concat(freieHaeuser()):panel==='karte'||panel==='rat'&&tab==='karte'?[tilesV,karteW]:panel==='fab'?Math.floor(Date.now()/4000):LVIEW[panel]?[lokalBlock(),nachtNr(),!!spieltGerade()]:0]);
-setInterval(()=>{if(panel&&snap()!==drawn)drawPanel()},700);
+setInterval(()=>{if(panel&&!groesse.zieht&&snap()!==drawn)drawPanel()},700);
 
 // ---------- Supermarkt ----------
 const coins=()=>Math.max(0,have('coin'));
