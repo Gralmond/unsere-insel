@@ -51,7 +51,7 @@ const RODS=[
  {n:'Goldrute',d:'Bändigt auch Legenden',p:2800}];
 
 const isNight=()=>{const h=new Date().getHours();return h>=18||h<6};
-const waterAt=(x,y)=>landmap[x+'_'+y]==='w'?'t':!land(x,y)?'m':(x-21)**2/7+(y-7)**2/4<1?'t':'r';
+const waterAt=(x,y)=>landmap[x+'_'+y]==='w'?'t':!land(x,y)?'m':(x-27)**2/9+(y-10)**2/5<1?'t':'r';
 function pickFish(p,w){
  const b=BAITS.find(q=>q.id===baitOf(p)),night=isNight(),ok=FISH.filter(f=>f.w===w&&(!f.t||(f.t==='n')===night));
  let z=Math.random()*100,r=0;while(r<3&&(z-=b.w[r])>=0)r++;

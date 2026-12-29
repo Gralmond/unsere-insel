@@ -52,9 +52,10 @@ const WATER=-.42;
 function heightAt(x,z){const l=sample(Lm,x,z),s=smooth(.25,.7,sample(Sm,x,z));
  const bank=-1.2+1.2*smooth(.4,.54,l),beach=-1.1+1.0*smooth(.05,.95,l);
  return bank*(1-s)+beach*s}
-const bridgeY=x=>.1+.22*Math.sin(Math.PI*Math.min(1,Math.max(0,(x-BRIDGE.x0)/(BRIDGE.x1-BRIDGE.x0))));
+const bLen=b=>b.q?b.y1-b.y0:b.x1-b.x0,bArc=(b,u)=>.1+Math.min(.62,.045*bLen(b))*Math.sin(Math.PI*Math.min(1,Math.max(0,u)));
+const bridgeY=(b,x,z)=>bArc(b,b.q?(z-b.y0)/(b.y1-b.y0):(x-b.x0)/(b.x1-b.x0));
 const isSteg=(x,y)=>tiles[x+'_'+y]?.k==='steg';
-const floorAt=(x,z)=>onBridge(x,z)?bridgeY(x):isSteg(Math.floor(x),Math.floor(z))?.075:Math.max(heightAt(x,z),WATER-.1);
+const floorAt=(x,z)=>{const b=bridgeAt(x,z);return b?bridgeY(b,x,z):groundY(x,z)},groundY=(x,z)=>isSteg(Math.floor(x),Math.floor(z))?.075:Math.max(heightAt(x,z),WATER-.1);
 
 const tex=(data,w,h)=>{const t=new THREE.DataTexture(data,w,h,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return t};
 const fd=new Uint8Array(GW*GH*4);
@@ -97,7 +98,7 @@ const noiseTex=(()=>{const S=256,Q=32,g=[...Array(Q*Q)].map(R),d=new Uint8Array(
   d[(j*S+i)*4]=((q(a,b)*(1-f)+q(a+1,b)*f)*(1-h)+(q(a,b+1)*(1-f)+q(a+1,b+1)*f)*h)*255}
  const t=tex(d,S,S);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t})();
 const time={value:0},haze={value:24};
-{const geo=new THREE.PlaneGeometry(150,120,50,60);geo.rotateX(-Math.PI/2);geo.translate(W/2,WATER,H/2);
+{const geo=new THREE.PlaneGeometry(190,150,60,72);geo.rotateX(-Math.PI/2);geo.translate(W/2,WATER,H/2);
  const m=new THREE.ShaderMaterial({transparent:true,uniforms:{...bend,tNoise:{value:noiseTex},tField:{value:fieldTex},uTime:time,uSize:{value:new THREE.Vector2(W,H)},uHaze:{value:C('#bfe6f5')},uFar:haze},
  vertexShader:`uniform float uFocus,uBend;varying vec3 vW;varying float vD;void main(){vW=position;vec4 mvPosition=modelViewMatrix*vec4(position,1.);vD=-mvPosition.z;
   float bd=max(0.,-mvPosition.z-uFocus);mvPosition.y-=uBend*bd*bd;gl_Position=projectionMatrix*mvPosition;}`,
@@ -287,9 +288,14 @@ const disk=(x,y,z,r,d,c)=>({g:cyl(r,r,d,26),c,at:[x,y,z],rot:[Math.PI/2,0,0]});
  const dress=(x,y,zz,s,c)=>[{g:new THREE.ConeGeometry(.17*s,.34*s,16),c,at:[x,y,zz],s:[1,1,.4]},{g:box(.15*s,.15*s,.07*s,.02),c,at:[x,y+.12*s,zz]},{g:ball(7),c,at:[x-.1*s,y+.16*s,zz],s:[.055*s,.045*s,.03*s]},{g:ball(7),c,at:[x+.1*s,y+.16*s,zz],s:[.055*s,.045*s,.03*s]}];
  ps.push(...dress(.16,.56,z+.09,1.05,'#ef5b8f'),...dress(.54,.56,z+.09,1.05,'#ffc33d'),{g:box(1,.46,.12,.055),c:'#fff',at:[0,1.8,.42]},{g:box(.88,.34,.12,.045),c:'#f07fa8',at:[0,1.8,.445]},...dress(0,1.75,.53,.85,'#ffffff'));
  G.houseMode=build(ps)}
-{const ps=[],L=BRIDGE.x1-BRIDGE.x0,n=8;for(let i=0;i<n;i++){const x=BRIDGE.x0+(i+.5)*L/n;ps.push({g:box(L/n-.03,.13,1.18,.05),c:i%2?'#d49a58':'#e3ad69',at:[x,bridgeY(x)-.05,12.5],rot:[0,0,Math.atan2(bridgeY(x+.1)-bridgeY(x-.1),.2)]});
-  for(const z of[11.93,13.07])ps.push({g:box(L/n+.05,.1,.1,.04),c:'#b97c42',at:[x,bridgeY(x)+.42,z],rot:[0,0,Math.atan2(bridgeY(x+.1)-bridgeY(x-.1),.2)]})}
- for(let i=0;i<4;i++){const x=BRIDGE.x0+.08+i*(L-.16)/3;for(const z of[11.93,13.07])ps.push({g:new THREE.CapsuleGeometry(.09,.55,5,14),c:'#c98f4c',at:[x,bridgeY(x)+.2,z]})}G.bridge=build(ps)}
+// Holzbrücken: sanfter Bogen, breite Bohlen, rundes Geländer, Laternen an den Enden
+for(const b of BRIDGES){const ps=[],L=bLen(b),B=b.q?b.x1-b.x0:b.y1-b.y0,n=Math.round(L/.42),y=x=>bArc(b,x/L+.5),tilt=x=>Math.atan2(y(x+.1)-y(x-.1),.2),R0=B/2-.02,col=['#e0a660','#d4964f','#eab573'];
+ for(let i=0;i<n;i++){const x=(i+.5)*L/n-L/2;ps.push({g:box(L/n-.03,.13,B+.06,.05),c:col[i*7%3],at:[x,y(x)-.06,0],rot:[0,0,tilt(x)]});
+  for(const s of[-1,1])ps.push({g:box(L/n+.05,.2,.16,.05),c:'#a86b38',at:[x,y(x)-.2,s*(R0-.05)],rot:[0,0,tilt(x)]},{g:box(L/n+.06,.11,.13,.05),c:'#c98847',at:[x,y(x)+.5,s*R0],rot:[0,0,tilt(x)]},{g:box(L/n+.05,.07,.07,.03),c:'#b97c42',at:[x,y(x)+.27,s*R0],rot:[0,0,tilt(x)]})}
+ const k=Math.max(3,Math.round(L/1.7));for(let i=0;i<=k;i++){const x=-L/2+.12+i*(L-.24)/k,e=!i||i===k;for(const s of[-1,1]){ps.push({g:new THREE.CapsuleGeometry(e?.12:.09,e?.8:.55,5,14),c:'#b9773e',at:[x,y(x)+(e?.3:.22),s*R0]});
+   if(e)ps.push({g:ball(12),c:'#f3dca0',at:[x,y(x)+.84,s*R0],s:.13});else if(i%2)ps.push({g:cyl(.1,.12,1.9,12),c:'#8d5a30',at:[x,y(x)-1.05,s*(R0-.1)]})}}
+ b.g=build(ps)}
+
 
 const toy=(spec,shine,rim,warm)=>curved(new THREE.MeshPhongMaterial({vertexColors:true,specular:spec,shininess:shine}),s=>{
  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`float rimL=1.-clamp(dot(normal,geometryViewDir),0.,1.);rimL*=rimL*rimL*(.45+.55*max(normal.y,0.));
@@ -299,13 +305,14 @@ const mat=toy('#30322e',22,'.32','.05'),charMat=toy('#5c5650',34,'.42','.13'),ey
 const ghost=curved(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.17}));
 const glowMat=curved(new THREE.MeshBasicMaterial({vertexColors:true}));
 const mesh=(g,m=mat)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o};
-scene.add(mesh(G.bridge));
+for(const b of BRIDGES){b.m=mesh(b.g);b.m.position.set((b.x0+b.x1)/2,0,(b.y0+b.y1)/2);if(b.q)b.m.rotation.y=Math.PI/2;scene.add(b.m)}
+const showBridges=()=>{for(const b of BRIDGES)b.m.visible=b.a.every(k=>gebiet[k])};showBridges();
 
 // ---------- Gras, Kraut und kleine Blumen ----------
 const tufts=[];
 {const bl=[];for(let i=0;i<5;i++){const q=i*1.2566+.4,l=i===4?0:.42,h=i===4?.3:.23;bl.push({g:new THREE.ConeGeometry(.038,h,5),c:'#3fae34',at:[Math.cos(q)*(i===4?0:.065),h*.45,Math.sin(q)*(i===4?0:.065)],rot:[Math.sin(q)*l,0,-Math.cos(q)*l],shade:(x,y)=>.72+y*2.3})}
  const blade=build(bl),dps=[{g:cyl(.016,.02,.13,6),c:'#3f9c3a',at:[0,.06,0]},...[.6,3.5].map(a=>({g:ball(3),c:'#4fb845',at:[Math.cos(a)*.08,.03,Math.sin(a)*.08],s:[.09,.022,.05],rot:[0,-a,.25]})),...bloom(0,.14,0,.13,'#ffffff','#ffd23f',.35,3)];
- for(const[g,n,sh]of[[blade,420,false],[build(dps),165,false]]){const im=new THREE.InstancedMesh(g,mat,n);im.receiveShadow=true;im.castShadow=sh;im.frustumCulled=false;im.userData.at=[];
+ for(const[g,n,sh]of[[blade,760,false],[build(dps),300,false]]){const im=new THREE.InstancedMesh(g,mat,n);im.receiveShadow=true;im.castShadow=sh;im.frustumCulled=false;im.userData.at=[];
   for(let i=0;i<n;i++)im.userData.at.push([R()*W,R()*H,g===blade?R()*6.3:(R()-.5)*.9,.85+R()*.4]);
   tufts.push(im);scene.add(im)}}
 function placeTufts(){const m=new THREE.Matrix4(),q=new THREE.Quaternion(),up=V(0,1,0);
@@ -328,7 +335,7 @@ function look(o,x,y){const k=o.k;
  return k==='part'?'':k}
 let first=true,shadowDirty=true,shadowTick=0;
 function sync(){
- let changed=false,pathChanged=false;landCheck();if(landCheck.v!==terraV){terraV=landCheck.v;rebuild();changed=true}
+ let changed=false,pathChanged=false;landCheck();if(landCheck.v!==terraV){terraV=landCheck.v;rebuild();showBridges();changed=true}
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   if(GR[y*W+x]==='water'&&!tiles[x+'_'+y]&&!objs.has(y*W+x)){if(pathData[(y*W+x)*4]){pathData[(y*W+x)*4]=0;pathChanged=true}continue}
   const o=thing(x,y),key=y*W+x,g=o?look(o,x,y):'',have=objs.get(key),pv=o&&o.k==='path'?255:0;
@@ -480,7 +487,7 @@ const marker=(()=>{const c=document.createElement('canvas');c.width=c.height=128
 
 // Schmetterlinge
 const flies=[...Array(6)].map((_,i)=>{const g=new THREE.Group(),col=['#ffffff','#ffe066','#8fd0ff'][i%3],w=s=>{const q=mesh(build([{g:ball(6),c:col,at:[s*.055,0,-.02],s:[.055,.006,.05]},{g:ball(6),c:col,at:[s*.04,0,.045],s:[.035,.006,.035]}]));q.castShadow=q.receiveShadow=false;g.add(q);return q};
- const o={g,a:w(-1),b:w(1),cx:6+R()*17,cz:5+R()*11,p:R()*9};scene.add(g);return o});
+ const o={g,a:w(-1),b:w(1),cx:7+R()*22,cz:6+R()*15,p:R()*9};scene.add(g);return o});
 
 // ---------- Zimmer: eigene Szene ----------
 const inner=new THREE.Scene();inner.background=new THREE.Color('#4b3a34');
@@ -539,13 +546,29 @@ const ray=new THREE.Raycaster();
 function pickPoint(){const h=myRoom();if(!h||!mouse)return null;const S=sizeOf(h);ray.setFromCamera(new THREE.Vector2(mouse[0]/innerWidth*2-1,1-mouse[1]/innerHeight*2),camera);
  const o=ray.ray.origin,d=ray.ray.direction,t=-o.y/d.y,x=o.x+d.x*t,z=o.z+d.z*t,tw=-o.z/d.z,wx=o.x+d.x*tw,wy=o.y+d.y*tw,wall=z<0||t<0;
  if(!wall&&(x<-1||x>S.w+1||z>S.d+1.5))return null;return{x,z:Math.max(0,z),wall:wall&&wy<WH,wx:Math.max(0,Math.min(S.w-.01,wall?wx:x))}}
-let moved=false;canvas.addEventListener('pointermove',e=>{mouse=[e.clientX,e.clientY];moved=true});canvas.addEventListener('pointerleave',()=>{mouse=null;if(deco)deco.cell=null});
-canvas.addEventListener('pointerdown',e=>{if(mode&&!myRoom()&&!e.button&&chars[+mode].tool&&!panel){mouse=[e.clientX,e.clientY];if(takeAim())act(+mode);syncT=-1e9;return}
+canvas.addEventListener('pointermove',e=>{mouse=[e.clientX,e.clientY]});canvas.addEventListener('pointerleave',()=>{mouse=null;if(aim)aim=false;if(deco)deco.cell=null});
+// Wege, Zäune, Beete und Gelände lassen sich bei gedrückter Taste in einem Zug ziehen
+let drag='';const DRAG=['path','fence','field','flower','steg','dig','fill'];
+canvas.addEventListener('pointerdown',e=>{if(mode&&!myRoom()&&!e.button&&chars[+mode].tool&&!panel){mouse=[e.clientX,e.clientY];if(takeAim()){drag=aim.x+'_'+aim.y;act(+mode)}syncT=-1e9;return}
  if(!deco||e.button)return;mouse=[e.clientX,e.clientY];decoClick(pickPoint());syncT=-1e9});
+addEventListener('pointerup',()=>drag='');addEventListener('blur',()=>drag='');
 canvas.addEventListener('contextmenu',e=>{if(deco){e.preventDefault();turn()}});
-// draußen bauen: Feld unter der Maus, höchstens 6 Felder von der Figur entfernt
-function takeAim(){ray.setFromCamera(new THREE.Vector2(mouse[0]/innerWidth*2-1,1-mouse[1]/innerHeight*2),camera);const o=ray.ray.origin,d=ray.ray.direction,t=-o.y/d.y,c=chars[+mode],x=o.x+d.x*t,z=o.z+d.z*t,ex=x-c.x/T,ez=z-c.y/T;
- if(!(t>0)||Math.hypot(ex,ez)>6){aim=null;return false}const k=BIG.includes(TOOLS[c.tool].k)?.5:0;aim={x:Math.floor(x-k),y:Math.floor(z-k)};if(Math.abs(ex)>Math.abs(ez)){c.dx=Math.sign(ex);c.dy=0}else{c.dx=0;c.dy=Math.sign(ez)||1}return true}
+// draußen bauen: Feld unter der Maus, überall im Bild. Rechnet die Wölbung der Welt mit ein.
+const vd=V(0,0,0),up=V(0,1,0),hitP=V(0,0,0);
+function takeAim(){const c=chars[+mode],tn=Math.tan(camera.fov*Math.PI/360),mx=(mouse[0]/innerWidth*2-1)*tn*camera.aspect,my=(1-mouse[1]/innerHeight*2)*tn,q=camera.quaternion,o=camera.position,K=bend.uBend.value,F=bend.uFocus.value;
+ vd.set(mx,my,-1).applyQuaternion(q);up.set(0,1,0).applyQuaternion(q);
+ let s=-o.y/vd.y,b=0;if(vd.y>=0||s>F){const h=o.y+F*vd.y,A=K*up.y,D=vd.y*vd.y-4*A*h;if(vd.y>=0||D<0){aim=false;return false}const u=(-vd.y-Math.sqrt(D))/(2*A);s=F+u;b=K*u*u}
+ hitP.copy(o).addScaledVector(vd,s).addScaledVector(up,b);const x=hitP.x,z=hitP.z,k=TOOLS[c.tool].k;
+ if(x<0||z<0||x>=W||z>=H){aim=false;return false}
+ aim=null;if(k==='remove'){ray.far=1e4;ray.ray.direction.copy(vd).normalize();ray.ray.origin.copy(hitP).addScaledVector(ray.ray.direction,-Math.min(s,9));let best=1e9;
+  for(const[key,ob]of objs){if(!ob.m.visible||Math.abs(ob.m.position.x-x)>3||ob.m.position.z<z-1.5||ob.m.position.z>z+7)continue;const h=ray.intersectObject(ob.m,false)[0];if(h&&h.distance<best){best=h.distance;aim={x:key%W,y:key/W|0}}}}
+ const m=BIG.includes(k)?.5:0;aim=aim||{x:Math.floor(x-m),y:Math.floor(z-m)};
+ if(!fishing[+mode]&&!c.walk){const ex=x-c.x/T,ez=z-c.y/T,a=Math.round(Math.atan2(ez,ex)/(Math.PI/4))*Math.PI/4;if(Math.hypot(ex,ez)>.6){c.dx=Math.round(Math.cos(a));c.dy=Math.round(Math.sin(a))}}
+ return true}
+// passt das gewählte Bauteil hierher?
+function fitsHere(k,s){const o=thing(...s[0]);if(k==='remove')return!!o;const w=ground(...s[0])==='water';
+ if(s.some(([a,b])=>bridgeSite(a+.5,b+.5)))return false;if(k==='steg'||k==='fill')return w&&!o;
+ return s.every(([a,b])=>{const q=thing(a,b),g=ground(a,b);return g!=='water'&&!(q&&q.k!=='stump')&&!(g==='sand'&&k==='field')})}
 const BM={path:'path',fence:'fence',field:'field0',flower:'flower',bench:'bench',lamp:'lamp',house:'house0',shop:'houseShop',rathaus:'houseRat',boutique:'houseMode',steg:'steg0'};
 let bp=null,bpK='';
 function buildPreview(c){const k=c&&!fishing[+mode]?BM[TOOLS[c.tool].k]:'';if(k!==bpK){if(bp)scene.remove(bp);bp=null;bpK=k||'';if(k){bp=new THREE.Mesh(G[k],preMat);bp.renderOrder=2;scene.add(bp)}}
@@ -568,7 +591,8 @@ window.moebelBild=id=>{if(pics[id])return pics[id];
   tc.position.set(c.x+D*(fl?0:.42),c.y+D*(fl?.75:.42),c.z+D*(fl?.66:.8));tc.lookAt(c);tr.render(ts2,tc);pics[id]=tr.domElement.toDataURL();ts2.remove(o);pm.dispose();bm.dispose();return pics[id]}catch(e){return''}};
 
 // ---------- Kamera und Hauptschleife ----------
-let zoom=.45,zoomTo=.45;const cam={x:14,z:11.5,p:.3,d:6.4,y:.62},fade=new Set();
+let panX=0,panZ=0;
+let zoom=.45,zoomTo=.45;const cam={x:18,z:14.5,p:.3,d:6.4,y:.62},fade=new Set();
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoomTo=Math.min(1,Math.max(0,zoomTo+Math.sign(e.deltaY)*.1))},{passive:false});
 const val=id=>document.getElementById(id).value;
 function menuFigure(t){const c=chars[0];c.name=val('name').trim()||'Du';c.col=val('col');c.look=cleanLook({...extra,h:+val('hs'),c:val('hc'),s:val('sk'),o:+val('of')});c.dx=Math.sin(t*.7)*.55;c.dy=1}
@@ -584,7 +608,7 @@ function frame(ts){
  const p=+mode||0;
  if(p){const c=chars[p];let dx=0,dy=0;
   for(const[u,d,l,r]of MOVE){if(keys[u])dy=-1;if(keys[d])dy=1;if(keys[l])dx=-1;if(keys[r])dx=1}
-  if((dx||dy)&&!fishing[p]?.reel&&!c.leaving){aim=null;if(c.sit)standUp(c);delete fishing[p];c.dx=dx;c.dy=dx?0:dy;const s=3.5*dt/Math.hypot(dx,dy),x=c.x/T,z=c.y/T,m=.16;
+  if((dx||dy)&&!fishing[p]?.reel&&!c.leaving){const pk=1-Math.exp(-dt*6);panX-=panX*pk;panZ-=panZ*pk;if(c.sit)standUp(c);delete fishing[p];if(dx&&dy)c.diag=ts;if(dx&&dy||ts-(c.diag||0)>90){c.dx=dx;c.dy=dy}const s=3.5*dt/Math.hypot(dx,dy),x=c.x/T,z=c.y/T,m=.16;
    const ok=(a,b)=>walkable(a-m,b)&&walkable(a+m,b)&&walkable(a,b-m)&&walkable(a,b+m),stuck=!ok(x,z);
    let nx=x,nz=z;if(stuck||ok(x+dx*s,z))nx+=dx*s;if(stuck||ok(nx,z+dy*s))nz+=dy*s;
    if(c.room){const S=sizeOf(c.room);nx=Math.max(.3,Math.min(S.w-.3,nx));nz=Math.max(.35,Math.min(S.d-.15,nz));if(dy>0&&nz>S.d-.32&&Math.abs(nx-S.w/2)<.95)leaveHouse(p)}
@@ -615,6 +639,9 @@ function frame(ts){
  // Kamera
  // im Startfenster steht die eigene Figur links neben dem Fenster
  let tx=chars[p].x/T,tz=chars[p].y/T;if(!p&&vw>=860)tx+=cam.d*Math.tan(Math.PI*14/180)*vw/vh*.5;
+ if(!p||home||!chars[p].tool){const pk=1-Math.exp(-dt*6);panX-=panX*pk;panZ-=panZ*pk}
+ else if(mouse&&!panel&&!chars[p].walk){const m=46,v=(6+zoom*7)*dt,g=(a,b)=>a<m?-(1-a/m):a>b-m?1-(b-a)/m:0;panX+=g(mouse[0],vw)*v;panZ+=g(mouse[1],vh)*v;panX=Math.max(2,Math.min(W-2,tx+panX))-tx;panZ=Math.max(2,Math.min(H-2,tz+panZ))-tz}
+ tx+=panX;tz+=panZ;
  const k=1-Math.exp(-dt*7);cam.x+=(tx-cam.x)*(p?k:1);cam.z+=(tz-cam.z)*(p?k:1);zoom+=(zoomTo-zoom)*Math.min(1,dt*8);
  const e=1-Math.exp(-dt*3.2),wp=p?.46+zoom*.5:.3,wd=p?(7.2+zoom*9.5)*1.28:6.4;cam.p+=(wp-cam.p)*e;cam.d+=(wd-cam.d)*e;cam.y+=((p?.75:.62)-cam.y)*e;
  const pitch=cam.p,dist=cam.d;bend.uFocus.value=dist+1.5;haze.value=scene.fog.near=dist+17;scene.fog.far=dist+53;
@@ -628,12 +655,13 @@ function frame(ts){
  sky.material.uniforms.uX.value=cam.x*.05;
  // Bäume und Häuser, die die eigene Figur verdecken, werden durchsichtig
  if(!home)for(const o of objs.values()){o.m.visible=!!p||o.m.position.z<tz+.3; // Vorschau: freie Sicht
-  if(!/tree|fruit|house/.test(o.g)||o.g[0]==='s')continue;const hs=o.g[0]==='h',dz=o.m.position.z-cam.z,ddx=Math.abs(o.m.position.x-chars[p].x/T);
+  if(!/tree|fruit|house/.test(o.g)||o.g[0]==='s')continue;const hs=o.g[0]==='h',dz=o.m.position.z-chars[p].y/T,ddx=Math.abs(o.m.position.x-chars[p].x/T);
   const hide=dz>.25&&dz<(hs?3.4:3.2)&&ddx<(hs?1.35:1.15);
   if(hide!==fade.has(o)){hide?fade.add(o):fade.delete(o);o.m.material=hide?ghost:mat;o.m.renderOrder=hide?2:0}}
- if(p&&!home&&moved&&mouse&&chars[p].tool&&!panel){moved=false;takeAim()}
- buildPreview(p&&!home?chars[p]:null);
- if(p&&!home){const c=chars[p],s=spots(c,TOOLS[c.tool].k),b=s.length>1;marker.visible=!fishing[p];marker.scale.setScalar(b?2:1);
+ if(p&&!home&&mouse&&chars[p].tool&&!panel){
+  if(takeAim()&&drag&&drag!==aim.x+'_'+aim.y){drag=aim.x+'_'+aim.y;const k=TOOLS[chars[p].tool].k;if(DRAG.includes(k)&&fitsHere(k,[[aim.x,aim.y]])){act(p);syncT=-1e9}}}
+ buildPreview(p&&!home&&aim!==false?chars[p]:null);
+ if(p&&!home){const c=chars[p],s=spots(c,TOOLS[c.tool].k),b=s.length>1;marker.visible=!fishing[p]&&!(c.tool&&aim===false);marker.material.color.set(!c.tool?'#ffffff':c.tool===9?'#ff6a55':fitsHere(TOOLS[c.tool].k,s)?'#a6ff7a':'#ff6a55');marker.scale.setScalar(b?2:1);
   const mx=s[0][0]+(b?1:.5),mz=s[0][1]+(b?1:.5);marker.position.set(mx,Math.max(heightAt(mx,mz),WATER)+.05,mz)}
  // Bildgröße richtet sich nach dem Pixelbudget der Stufe
  if(vw!==innerWidth||vh!==innerHeight||frame.l!==level){vw=innerWidth;vh=innerHeight;frame.l=level;const L=GFX[level];

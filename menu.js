@@ -44,16 +44,23 @@ function play(){if(!$('name').value.trim()){screen('home','look');$('name').focu
 const copyLink=()=>navigator.clipboard.writeText(location.href).then(()=>say('Link kopiert. Schick ihn an deine zweite Person.'),()=>say('Kopiere die Adresse oben aus der Adresszeile.'));
 function setupMenu(){
  $('loginF').onsubmit=login;$('guestB').onclick=guestMode;$('playB').onclick=play;$('lookB').onclick=()=>screen('home',$('s-look').hidden?'look':'');$('helpB').onclick=()=>screen('home',$('s-help').hidden?'help':'');
- $('inviteB').onclick=$('link').onclick=copyLink;$('outB').onclick=$('outB2').onclick=logout;$('newB').onclick=()=>join(1,newCode());$('backB').onclick=showLogin;boot()}
+ $('inviteB').onclick=$('link').onclick=copyLink;$('outB').onclick=$('outB2').onclick=logout;$('resetB').onclick=askReset;$('newB').onclick=()=>join(1,newCode());$('backB').onclick=showLogin;boot()}
+
+// ---------- Insel zurücksetzen ----------
+function askReset(){if(!ready)return say('Die Insel lädt noch …');
+ const w=el('input',{placeholder:'NEU',autocomplete:'off',ariaLabel:'Zur Bestätigung NEU eintippen'}),ok=el('button',{className:'weg',disabled:true},'Alles zurücksetzen'),q=chars[3-(+mode||mySlot||1)].name;
+ const d=el('dialog',{},el('h2',{},'🔄 Insel zurücksetzen?'),el('p',{},'Alles beginnt von vorn: Gebäude, Möbel, Perlen, Vorräte, Fische, Kleidung, Gebiete und Inselstufe. Das gilt für euch beide, also auch für '+q+'. Rückgängig machen geht nicht.'),el('p',{},'Eure Konten, Namen und das Grundaussehen bleiben.'),
+  el('label',{},'Tippe zur Bestätigung ',el('b',{},'NEU'),' ein:',w),el('div',{className:'reihe'},el('button',{onclick:()=>d.close()},'Abbrechen'),ok));
+ w.oninput=()=>ok.disabled=w.value.trim().toUpperCase()!=='NEU';ok.onclick=()=>{d.close();if(panel)closePanel();resetIsland()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();w.focus()}
 
 // ---------- Pausenmenü (Esc) ----------
 const OPT=()=>OPT.e=OPT.e||$('opt');
 function pauseView(){const pw=el('input',{type:'password',placeholder:'Neues Passwort',autocomplete:'new-password',minLength:8});
  return[el('div',{className:'liste'},el('button',{className:'gross p1',onclick:closePanel},'▶ Weiterspielen'),el('button',{className:'gross',onclick:copyLink},'🔗 Einladungslink kopieren'),
    el('button',{className:'gross',onclick:()=>location.reload()},'🏝️ Zum Hauptmenü'),mySlot?el('button',{className:'gross',onclick:logout},'🚪 Abmelden'):''),
-  el('h3',{},'Grafik'),OPT(),el('h3',{},'Steuerung'),keysHelp(),
+  el('div',{className:'liste'},el('button',{className:'gross',onclick:askReset},'🔄 Insel zurücksetzen')),el('h3',{},'Grafik'),OPT(),el('h3',{},'Steuerung'),keysHelp(),
   ...(mySlot?[el('h3',{},'Passwort ändern'),el('form',{className:'reihe',onsubmit:async e=>{e.preventDefault();if(pw.value.length<8)return say('Mindestens 8 Zeichen, bitte.');const{error}=await sb.auth.updateUser({password:pw.value});pw.value='';say(error?FEHLER(error.message):'Passwort geändert.',4000)}},pw,el('button',{},'Ändern'))]:[])]}
-const KEYS=[['WASD / Pfeile','Laufen'],['E','Aktion: hacken, ernten, angeln, eintreten'],['I','Inventar'],['B','Bauen, im Haus einrichten'],['Q','Letztes Bauteil wieder nehmen'],['X','Abreißen'],['L','Lexikon'],['G','Garderobe'],['J','Aufgaben'],['K','Möbelkatalog'],['Mausrad','Kamera näher oder weiter'],['Esc','Fertig, schließen, Menü']];
+const KEYS=[['WASD / Pfeile','Laufen'],['E','Aktion: hacken, ernten, angeln, eintreten'],['I','Inventar'],['B','Bauen, im Haus einrichten'],['Q','Letztes Bauteil wieder nehmen'],['X','Entfernen: Gebautes, Bäume, Sträucher, Steine'],['Maus','Beim Bauen: zeigen und klicken, am Bildrand wandert der Blick'],['L','Lexikon'],['G','Garderobe'],['J','Aufgaben'],['K','Möbelkatalog'],['Mausrad','Kamera näher oder weiter'],['Esc','Fertig, schließen, Menü']];
 const keysHelp=()=>el('div',{className:'tasten'},KEYS.flatMap(([k,t])=>[el('kbd',{},k),el('span',{},t)]));
 
 // ---------- Inventar ----------
@@ -79,7 +86,7 @@ function bauMenu(p){const l=lvl();
    return el('button',{className:'karte'+(fehlt?' knapp':''),disabled:da||zu,onclick(){pick(p,TOOLS.indexOf(t));closePanel()}},src?el('img',{src,className:'mb',alt:''}):el('span',{className:'gross2'},t.i),el('b',{},t.n==='Wasser'?'Wasser graben':t.n==='Land'?'Land aufschütten':t.n),el('small',{},BINFO[k]),
     el('span',{className:'preis'},da?'steht schon':zu?'ab Dorf':costOf(t)))})),
   tab==='land'&&undo.length?row('↩️','Letzte Änderung rückgängig','Ihr bekommt die Perlen zurück',el('button',{className:'p1',onclick:()=>undoLand(p)},'Rückgängig')):'',
-  el('div',{className:'reihe'},el('button',{onclick(){pick(p,9);closePanel()}},'🧹 Abreißen (X)'),el('span',{className:'info'},'Vorrat: '+['wood','stone','berry'].map(r=>Math.max(0,have(r))+' '+RES[r]).join('  ')))]}
+  el('div',{className:'reihe'},el('button',{onclick(){pick(p,9);closePanel()}},'🧹 Entfernen (X)'),el('span',{className:'info'},'Entfernt auch Bäume, Sträucher und Steine. Vorrat: '+['wood','stone','berry'].map(r=>Math.max(0,have(r))+' '+RES[r]).join('  ')))]}
 Object.assign(TITLE,{inv:'🎒 Inventar',bauen:'🔨 Bauen',pause:'🏝️ Pause'});
 const INVTABS=[['vorrat','Vorräte'],['fisch','Fische'],['koeder','Köder'],['moebel','Möbel'],['kleid','Kleidung']],BAUTABS=[['wege','Wege und Zäune'],['garten','Garten'],['deko','Deko'],['haus','Gebäude'],['land','Gelände']];
 
@@ -87,5 +94,5 @@ const INVTABS=[['vorrat','Vorräte'],['fisch','Fische'],['koeder','Köder'],['mo
 function outBar(){const p=+mode,i=p?chars[p].tool:0,t=TOOLS[i],b=(k,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},k,el('small',{},s));
  if(!i)return[b('🎒 Inventar','Taste I',()=>openPanel('inv')),b('🔨 Bauen','Taste B',()=>openPanel('bauen'))];
  lastTool=i;const src=window.bauBild?.(t.k),fehlt=t.coin?coins()<t.coin:Object.entries(t.c).some(([r,n])=>have(r)<n);
- return[el('div',{className:'aktiv'},src?el('img',{src,className:'mb',alt:''}):el('span',{className:'gross2'},t.i),el('div',{},el('b',{},t.n),el('small',{className:fehlt?'rot':''},t.k==='remove'?'Klick oder E zum Abreißen':t.coin?[t.coin+' ',pearl(),' pro Feld']:Object.entries(t.c).map(([r,n])=>n+' '+RES[r]+' (habt '+Math.max(0,have(r))+')').join('  ')))),
+ return[el('div',{className:'aktiv'},src?el('img',{src,className:'mb',alt:''}):el('span',{className:'gross2'},t.i),el('div',{},el('b',{},t.n),el('small',{className:fehlt?'rot':''},t.k==='remove'?'Gebautes, Bäume, Sträucher, Steine':t.coin?[t.coin+' ',pearl(),' pro Feld']:Object.entries(t.c).map(([r,n])=>n+' '+RES[r]+' (habt '+Math.max(0,have(r))+')').join('  ')))),
   b('🔨 Anderes','Taste B',()=>openPanel('bauen')),b('✅ Fertig','Esc',()=>pick(p,0))]}

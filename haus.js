@@ -53,7 +53,7 @@ function enterHouse(p,x,y){const h=x+'_'+y,c=chars[p];
 function leaveHouse(p){const c=chars[p];if(c.leaving)return;c.leaving=true;setDeco(false);
  blink(()=>{const[x,y]=c.room.split('_').map(Number);c.room=null;c.sit=0;c.leaving=false;c.x=(x+1)*T;c.y=(y+2.3)*T;c.dx=0;c.dy=1;bar()})}
 function actIn(p){const c=chars[p];if(deco)return;if(c.sit)return standUp(c);
- const o=occ(c.room,'');let k=null;for(const r of[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;
+ const o=occ(c.room,'');let k=null;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;
  if(!k){const S=sizeOf(c.room);if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)leaveHouse(p);return}
  const v=roomOf(c.room).items[k],it=itemOf(v.i);acts[p]++;
  if(it.id==='werkbank')return openPanel('craft');
@@ -124,7 +124,7 @@ const furnView=p=>[el('p',{className:'info'},'Heute im Angebot, morgen kommen an
 // kleiner Hinweis, was die Aktionstaste gerade tut
 function hint(){let t='';const p=+mode;
  if(p&&!panel&&!deco&&!fishing[p]){const c=chars[p];
-  if(c.room){const S=sizeOf(c.room),o=occ(c.room,'');if(c.sit)t='E: aufstehen';else{let k;for(const r of[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;const it=k&&itemOf(roomOf(c.room).items[k].i);
+  if(c.room){const S=sizeOf(c.room),o=occ(c.room,'');if(c.sit)t='E: aufstehen';else{let k;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;const it=k&&itemOf(roomOf(c.room).items[k].i);
     if(it)t=it.id==='werkbank'?'E: Werkbank benutzen':it.sit?'E: hinsetzen':'';else if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)t='E: hinausgehen'}}
   else if(!c.tool){const q=target(c);let o=thing(q.x,q.y),k=q.x+'_'+q.y;if(o?.k==='part'){k=o.x+'_'+o.y;o=tiles[k]}
    if(o?.k==='shop')t='E: Supermarkt';if(o?.k==='rathaus')t='E: Rathaus';if(o?.k==='boutique')t='E: Kleiderladen';if(o?.k==='house')t='E: eintreten · '+ownerText(o.o)}}

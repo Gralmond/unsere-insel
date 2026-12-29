@@ -53,6 +53,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 .faecher{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:9px;margin-top:6px}.fach{position:relative;background:#fff;border:2px solid #eadfc2;border-radius:18px;height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center}.fach .ic{font-size:36px;line-height:1.2;height:58px;display:grid;place-items:center}.fach .pic{width:72px}.fach small{font-size:12px;line-height:1.15}.fach .zahl{position:absolute;top:5px;right:9px;font-size:14px;background:#fff3c9;border-radius:9px;padding:0 7px}.leer2{background:#f4ecd6;border-style:dashed}
 .bauteile .karte{font-weight:600;display:flex;flex-direction:column;align-items:center}.bauteile .karte:not(:disabled):hover{border-color:#e0a92e}.preis{margin-top:auto;padding-top:6px;font-size:14px;font-weight:800;white-space:nowrap}.knapp .preis,.rot{color:#b3341f;opacity:1!important}.gross2{font-size:52px;line-height:104px;height:104px}.aktiv{display:flex;align-items:center;gap:10px;padding:0 8px 0 2px;white-space:nowrap}.aktiv .gross2{font-size:32px;line-height:56px;height:56px}.aktiv small{display:block;font-size:12.5px}
 .reihe{align-items:center;margin-top:10px}#goal{font-size:13px;padding:7px 14px}#res{font-size:17px}
+.link.rot{color:#b3341f}dialog{border:0;border-radius:26px;background:#fff8e4;color:inherit;padding:22px 26px;max-width:430px;font:inherit;box-shadow:0 12px 40px #0006}dialog::backdrop{background:#17303f99}dialog h2{margin:0 0 8px}dialog input{font:inherit;padding:9px 12px;border:2px solid #e0cf9f;border-radius:12px;width:100%;box-sizing:border-box;margin:6px 0 14px}dialog .weg{background:#e8574a;border-color:#c23f33;color:#fff}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="box" id="res"></div>
@@ -77,7 +78,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <button class="link" id="guestB" hidden>Vorerst ohne Konto spielen</button></div>
 <div id="s-join" hidden><div id="joinL"></div><div class="fehler" id="joinE"></div><button id="newB">🌱 Neue Insel gründen</button><button id="outB2">Abmelden</button></div>
 <div id="s-home" hidden><p id="hello"></p><button class="gross" id="playB" disabled>▶ Spielen</button>
-<div class="reihe mitte"><button id="lookB">👕 Figur anpassen</button><button id="inviteB">🔗 Einladen</button><button id="helpB">❓ Steuerung</button><button id="outB">🚪 Abmelden</button></div></div>
+<div class="reihe mitte"><button id="lookB">👕 Figur anpassen</button><button id="inviteB">🔗 Einladen</button><button id="helpB">❓ Steuerung</button><button id="outB">🚪 Abmelden</button></div><button class="link" id="resetB">🔄 Insel zurücksetzen</button></div>
 <div id="s-look" hidden>
 <div class="row"><label>Name <input id="name" maxlength="14" autocomplete="off"></label>
 <label>Farbe <input id="col" type="color" value="#ff8a5c"></label></div>
@@ -92,12 +93,12 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="net">Verbinde …</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./spiel.js?v=11"></script>
-<script src="./haus.js?v=11"></script>
-<script src="./insel.js?v=11"></script>
-<script src="./menu.js?v=11"></script>
+<script src="./spiel.js?v=12"></script>
+<script src="./haus.js?v=12"></script>
+<script src="./insel.js?v=12"></script>
+<script src="./menu.js?v=12"></script>
 <script>
-const W=44,H=32,T=48,$=id=>document.getElementById(id);
+const W=58,H=44,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕'};
 const TOOLS=[
  {k:'hand',n:'Hand',i:'✋',c:{}},
@@ -109,7 +110,7 @@ const TOOLS=[
  {k:'lamp',n:'Laterne',i:'🏮',c:{wood:2,stone:3}},
  {k:'house',n:'Haus',i:'🏠',c:{wood:12,stone:8}},
  {k:'shop',n:'Supermarkt',i:'🛒',c:{wood:20,stone:10}},
- {k:'remove',n:'Abreißen',i:'🧹',c:{}},
+ {k:'remove',n:'Entfernen',i:'🧹',c:{}},
  {k:'rathaus',n:'Rathaus',i:'🏛️',c:{wood:30,stone:25}},
  {k:'boutique',n:'Kleiderladen',i:'👗',c:{wood:20,stone:12}},
  {k:'dig',n:'Wasser',i:'🌊',c:{},coin:10},
@@ -124,18 +125,21 @@ const GOALS=[
 const GROW=60000,REGROW={tree:90000,rock:120000,bush:60000};
 function rnd(x,y){const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)}
 // Fluss von Nord nach Süd, der sich in der Mitte zu einem Teich weitet
-const riverX=y=>21+(y<7?Math.sin((y-7)*.8)*1.1:Math.sin((y-7)*.45)*1.7);
-function pond(x,y){return (x-21)**2/7+(y-7)**2/4<1||Math.abs(x-riverX(y))<1.05}
-// feste Holzbrücke (Angaben in Feldern)
-const BRIDGE={x0:riverX(12)-1.6,x1:riverX(12)+2.6,y0:11.95,y1:13.05};
-const onBridge=(x,y)=>x>BRIDGE.x0&&x<BRIDGE.x1&&y>BRIDGE.y0&&y<BRIDGE.y1;
+const riverX=y=>27+(y<10?Math.sin((y-10)*.8)*1.1:Math.sin((y-10)*.45)*1.7);
+function pond(x,y){return (x-27)**2/9+(y-10)**2/5<1||Math.abs(x-riverX(y))<1.05}
+// breite Holzbrücken (Angaben in Feldern); q: quer von Norden nach Süden; a: nötige Gebiete
+const BRIDGES=[{x0:riverX(15.5)-2.1,x1:riverX(15.5)+3.1,y0:15,y1:17,a:[]},{x0:33,x1:41.2,y0:12,y1:15,a:['ost']},{x0:17,x1:20,y0:23.4,y1:32,q:1,a:['sued']},
+ {x0:43,x1:46,y0:18.2,y1:29.4,q:1,a:['ost','insel']},{x0:24.6,x1:38.6,y0:32,y1:35,a:['sued','insel']}];
+const inB=(b,x,y,m=0)=>x>b.x0-m&&x<b.x1+m&&y>b.y0-m&&y<b.y1+m;
+const bridgeAt=(x,y)=>BRIDGES.find(b=>inB(b,x,y)&&b.a.every(k=>gebiet[k]));
+const onBridge=(x,y)=>!!bridgeAt(x,y),bridgeSite=(x,y)=>BRIDGES.some(b=>inB(b,x,y));
 const fruity=(x,y)=>rnd(x+31,y+17)<.35||['sued','insel'].includes(zone(x,y));
 const GR=[...Array(W*H)].map((_,i)=>groundAt(i%W,Math.floor(i/W)));
 const ground=(x,y)=>x<0||y<0||x>=W||y>=H?'water':GR[y*W+x];
 function naturalAt(x,y){
  if(landmap[x+'_'+y])return null;
  if(ground(x,y)==='sand'&&['sued','insel'].includes(zone(x,y)))return rnd(x+9,y+4)<.17?'tree':null; // Palmen
- if(ground(x,y)!=='grass'||(y>10&&y<14&&x>BRIDGE.x0-3&&x<BRIDGE.x1+2)||(Math.abs(x-15)<4&&Math.abs(y-11)<3))return null;
+ if(ground(x,y)!=='grass'||BRIDGES.some(b=>inB(b,x+.5,y+.5,2.3))||(Math.abs(x-18)<4&&Math.abs(y-14)<3))return null;
  const r=rnd(x+9,y+4);return r<.13?'tree':r<.19?'rock':r<.25?'bush':null}
 
 const NT=[...Array(W*H)].map((_,i)=>naturalAt(i%W,Math.floor(i/W)));
@@ -143,7 +147,7 @@ const natural=(x,y)=>x<0||y<0||x>=W||y>=H?null:NT[y*W+x];
 
 let tiles={},stats={1:blank(),2:blank()},mode=null,sb=null,channel=null,ready=false,online=false;
 function blank(){return{got:{},spent:{}}}
-const chars={0:{x:14*T,y:11.5*T,dx:0,dy:1,tool:0,name:'Du',look:{h:1,c:'#8a4b2d',s:'#ffd9b8',o:0},col:'#ff8a5c',walk:0},1:{x:14*T,y:11*T,dx:0,dy:1,tool:0,name:'Figur 1',look:{h:1,c:'#8a4b2d',s:'#ffd9b8'},col:'#ff8a5c',walk:0},2:{x:16*T,y:11*T,dx:0,dy:1,tool:0,name:'Figur 2',look:{h:0,c:'#3c2f2a',s:'#ffd9b8'},col:'#5c93ee',walk:0}};
+const chars={0:{x:18*T,y:14.5*T,dx:0,dy:1,tool:0,name:'Du',look:{h:1,c:'#8a4b2d',s:'#ffd9b8',o:0},col:'#ff8a5c',walk:0},1:{x:17*T,y:14*T,dx:0,dy:1,tool:0,name:'Figur 1',look:{h:1,c:'#8a4b2d',s:'#ffd9b8'},col:'#ff8a5c',walk:0},2:{x:19*T,y:14*T,dx:0,dy:1,tool:0,name:'Figur 2',look:{h:0,c:'#3c2f2a',s:'#ffd9b8'},col:'#5c93ee',walk:0}};
 let remote={};
 const sum=(f,r)=>(stats[1][f][r]||0)+(stats[2][f][r]||0);
 // Gekauftes Baumaterial (x…) zählt zum Vorrat, aber nicht zu den Sammelzielen
@@ -159,7 +163,17 @@ let island=location.hash.slice(1);
 if(!CODE.test(island)){try{island=localStorage.getItem('insel-code')||''}catch(e){island=''}if(!CODE.test(island))island=''}
 addEventListener('hashchange',()=>location.reload());
 const pending=new Map(),busy=new Set();
-function save(path,data){pending.set(path,data);flush(path)}
+let ep=1;
+function save(path,data){pending.set(path,data&&{...data,e:ep});flush(path)}
+const epOf=d=>Number.isInteger(d?.e)&&d.e>0&&d.e<1e6?d.e:0;
+const kern=l=>l&&{h:l.h,c:l.c,s:l.s,o:[1,2].includes(l.o)?l.o:0};
+const ORT={1:[17,14],2:[19,14]};
+function newStart(e){ep=e;tiles={};rooms={};landmap={};landV++;pending.clear();undo.length=0;
+ for(const p of[1,2]){const s=stats[p],c=chars[p];stats[p]={...blank(),name:s.name,col:s.col,look:kern(s.look)};c.look=kern(c.look);
+  if(!remote[p]||p===+mode){c.x=ORT[p][0]*T;c.y=ORT[p][1]*T;c.room=null;c.sit=0;c.leaving=false}c.tool=0;delete fishing[p]}
+ aim=null;extra={};landCheck();
+ if(mode){if(deco)setDeco(false);if(panel)closePanel();bar();checkDay(+mode);savePlayer(+mode)}}
+function resetIsland(){newStart(ep+1);if(!mode&&mySlot)savePlayer(mySlot);say('Eure Insel ist wieder ganz neu. Viel Spaß!',5000)}
 async function flush(path){
  if(busy.has(path)||!pending.has(path))return;busy.add(path);
  const d=pending.get(path);pending.delete(path);
@@ -167,10 +181,13 @@ async function flush(path){
  busy.delete(path);
  if(error&&/KEIN_ZUGRIFF/.test(error.message))return say('Diese Insel gehört jetzt zu Konten. Lade die Seite neu und melde dich an.',0);
  if(error){say('Speichern klappt gerade nicht, ich versuche es wieder.');if(!pending.has(path))pending.set(path,d);setTimeout(()=>flush(path),3000);return}
- send('doc',{path,data:d});flush(path)}
+ send('doc',{path,data:d,e:ep});flush(path)}
 function send(event,payload){if(online)channel.send({type:'broadcast',event,payload})}
-function apply(path,d){
+function apply(path,d,e=epOf(d)){
  const[kind,id]=String(path).split('/');
+ if(e>ep){newStart(e);if(mode)say('Die Insel wurde zurückgesetzt. Ihr fangt neu an!',6000)}
+ if(e<ep){if(kind!=='players'||!d)return;d={name:d.name,col:d.col,look:kern(d.look)}}
+ if(d){d={...d};delete d.e}
  if(kind==='land'){d?.g==='w'||d?.g==='l'?landmap[id]=d.g:delete landmap[id];landV++;return}
  if(kind==='rooms')return applyRoom(id,String(path).split('/')[2],d);
  if(kind==='tiles'){d?tiles[id]=d:delete tiles[id]}
@@ -189,19 +206,22 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const BIG=['house','shop','rathaus','boutique']; // belegen 2x2 Felder
 function thing(x,y){
  const t=tiles[x+'_'+y],n=natural(x,y);
- if(!t||t.k==='cut')for(const[a,b]of[[1,0],[0,1],[1,1]]){const h=tiles[(x-a)+'_'+(y-b)];if(h&&BIG.includes(h.k))return{k:'part',x:x-a,y:y-b}}
- if(t){if(t.k==='cut'){return!n?null:Date.now()-t.t>REGROW[n]?{k:n}:{k:'stump',was:n}}return t}
+ if(!t||t.k==='cut'||t.k==='frei')for(const[a,b]of[[1,0],[0,1],[1,1]]){const h=tiles[(x-a)+'_'+(y-b)];if(h&&BIG.includes(h.k))return{k:'part',x:x-a,y:y-b}}
+ if(t){if(t.k==='frei')return null;if(t.k==='cut'){return!n?null:Date.now()-t.t>REGROW[n]?{k:n}:{k:'stump',was:n}}return t}
  return n?{k:n}:null}
 // alle Felder, die ein Bauteil belegt; das erste ist der Anker
 function spots(c,k){const{x,y}=target(c);if(!BIG.includes(k))return[[x,y]];
  const ax=c.dx<0?x-1:x,ay=c.dx?y-1:c.dy<0?y-1:y;return[[ax,ay],[ax+1,ay],[ax,ay+1],[ax+1,ay+1]]}
 // Baufeld unter dem Mauszeiger, sonst das Feld vor der Figur
 let aim=null;
-const target=c=>aim&&mode&&c===chars[+mode]&&c.tool&&!c.room?aim:({x:Math.floor(c.x/T+c.dx*.85),y:Math.floor(c.y/T+c.dy*.85)});
+const front=(c,r)=>({x:Math.floor(c.x/T+c.dx*r),y:Math.floor(c.y/T+c.dy*r)});
+function target(c){if(c.tool){if(aim&&mode&&c===chars[+mode]&&!c.room)return aim;return front(c,.85)}
+ for(const r of[.6,.85,1.1]){const q=front(c,r),o=thing(q.x,q.y);if(o&&!['stump','path','fence','steg'].includes(o.k))return q}return front(c,.85)}
 const fishing={},acts={1:0,2:0};
 function act(p){
  if(!ready)return say('Die Insel lädt noch …');
  if(chars[p].room)return actIn(p);
+ if(chars[p].tool&&aim===false)return say('Zeig mit der Maus auf ein Feld.',1500);
  const c=chars[p];let{x,y}=target(c);const tool=TOOLS[c.tool],now=Date.now();let o=thing(x,y);
  if(o&&o.k==='part'){x=o.x;y=o.y;o=tiles[x+'_'+y]}
  if(tool.k==='hand'){
@@ -229,13 +249,16 @@ function act(p){
    if([1,2].some(q=>remote[q]?.rm===h&&Date.now()-remote[q].seen<4000))return say('Da ist gerade jemand drin!');
    const back=SIZES.slice(1,(r.cfg.s|0)+1).reduce((a,q)=>a+q.p,0);if(back){stats[p].got.coin=(stats[p].got.coin||0)+back;savePlayer(p);say('Ausbau erstattet: +'+back+' Perlen',3000)}
    if(Object.keys(r.cfg).length){delete rooms[h];save('rooms/'+h,null)}}
-  if(t&&t.k!=='cut')setTile(x,y,natural(x,y)?{k:'cut',t:now}:null);return}
+  if(!o)return say('Hier gibt es nichts zu entfernen.',1200);
+  // Bäume, Steine und Sträucher kommen nicht wieder
+  if(o.k==='tree')give(p,'wood',3);if(o.k==='rock')give(p,'stone',2);if(o.k==='bush')give(p,'berry',2);
+  return setTile(x,y,natural(x,y)?{k:'frei'}:null)}
  if(tool.coin)return shape(p,tool.k,x,y);
- if(tool.k==='steg'){if(ground(x,y)!=='water'||o||onBridge(x+.5,y+.5)||x<1||y<1||x>W-2||y>H-2)return say('Ein Steg gehört aufs Wasser.');
+ if(tool.k==='steg'){if(ground(x,y)!=='water'||o||bridgeSite(x+.5,y+.5)||x<1||y<1||x>W-2||y>H-2)return say('Ein Steg gehört aufs Wasser.');
   if(have('wood')<4)return say('Es fehlt: 4 '+RES.wood);bump(p,'build',1);pay(p,tool.c);return setTile(x,y,{k:'steg',t:now})}
  const need=spots(c,tool.k);
  for(const[a,b]of need){const q=thing(a,b),gr=ground(a,b);
-  if(gr==='water'||(q&&q.k!=='stump')||onBridge(a+.5,b+.5))return say(BIG.includes(tool.k)?'Dafür braucht ihr 2×2 freie Felder.':'Hier ist kein Platz.');
+  if(gr==='water'||(q&&q.k!=='stump')||bridgeSite(a+.5,b+.5))return say(gr!=='water'&&!q?'Dieser Platz bleibt für eine Brücke frei.':BIG.includes(tool.k)?'Dafür braucht ihr 2×2 freie Felder.':'Hier ist kein Platz.');
   if(gr==='sand'&&tool.k==='field')return say('Auf Sand wächst nichts.')}
  for(const r in tool.c)if(have(r)<tool.c[r])return say('Es fehlt: '+Object.entries(tool.c).map(([r,n])=>n+' '+RES[r]).join(' '));
  if(['shop','rathaus','boutique'].includes(tool.k)&&Object.values(tiles).some(t=>t.k===tool.k))return say('Das steht schon auf eurer Insel.');
@@ -245,7 +268,7 @@ function act(p){
 const keys={};
 const MOVE=[['KeyW','KeyS','KeyA','KeyD'],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']];
 addEventListener('keydown',e=>{
- if(!mode)return;
+ if(!mode||document.querySelector('dialog[open]'))return;
  const hot={KeyI:'inv',KeyL:'lex',KeyJ:'day',KeyK:'kat',KeyG:'gard',...(myRoom()?{KeyH:'home'}:{})}[e.code];
  if(panel){if(/INPUT|SELECT/.test(document.activeElement?.tagName)&&e.code!=='Escape')return;if(e.code==='Escape'||hot===panel||(e.code==='KeyE'&&!e.repeat)||(e.code==='KeyB'&&panel==='bauen'))closePanel();else if(hot)openPanel(hot);return}
  if(hot&&!e.repeat)return openPanel(hot);
@@ -300,8 +323,9 @@ $('panelX').onclick=closePanel;$('panel').onclick=e=>{if(e.target===$('panel'))c
 async function load(){
  const{data,error}=await sb.rpc('load_island',{p_island:island});
  if(error){$('net').textContent=/KEIN_ZUGRIFF/.test(error.message)?'Diese Insel gehört zu anderen Konten.':'Spielstand kann nicht geladen werden.';setTimeout(load,4000);return}
+ const top=Math.max(...data.map(r=>epOf(r.data)),0);if(top>ep){newStart(top);if(mode)say('Die Insel wurde zurückgesetzt. Ihr fangt neu an!',6000)}
  const old=rooms,oldL=landmap;rooms={};landmap={};landV++;
- const n={};for(const r of data)r.path.startsWith('tiles/')?n[r.path.slice(6)]=r.data:apply(r.path,r.data);
+ const n={};for(const r of data)if(!r.path.startsWith('tiles/'))apply(r.path,r.data);else if(epOf(r.data)===ep){const{e,...d}=r.data;n[r.path.slice(6)]=d}
  for(const p of [...pending.keys(),...busy])if(p.startsWith('tiles/')){const k=p.slice(6);tiles[k]?n[k]=tiles[k]:delete n[k]}
  else if(p.startsWith('land/')){const k=p.slice(5);oldL[k]?landmap[k]=oldL[k]:delete landmap[k]}
  else if(p.startsWith('rooms/')){const[,h,c]=p.split('/');applyRoom(h,c,c?old[h]?.items[c]:old[h]?.cfg)}
@@ -309,7 +333,7 @@ async function load(){
 function connect(){
  note('net','Verbinde …');
  channel=sb.channel('insel:'+island)
-  .on('broadcast',{event:'doc'},({payload})=>apply(payload.path,payload.data))
+  .on('broadcast',{event:'doc'},({payload:q})=>apply(q.path,q.data,q.data?epOf(q.data):epOf(q)))
   .on('broadcast',{event:'pos'},({payload:s})=>{
    if(!(s&&(s.slot===1||s.slot===2)&&[s.x,s.y,s.dx,s.dy].every(Number.isFinite)))return;
    if(mode&&s.slot===+mode)return say('Diese Figur spielt schon jemand. Lade neu und wähle die andere.');
@@ -320,5 +344,5 @@ $('s-help').append(keysHelp());setupMenu();
 bar();hud();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=11"></script>
+<script type="module" src="./world.js?v=12"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

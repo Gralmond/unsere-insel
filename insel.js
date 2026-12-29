@@ -1,16 +1,16 @@
 // Inselstufen, neue Gebiete, Gelände formen, Kleidung. Wird vor dem Hauptskript geladen.
 // ---------- Gebiete und Gelände ----------
 const AREAS={
- ost:{n:'Kirschblütenufer',d:'Rosa Kirschbäume und viel Platz im Osten',cx:32,cy:10,rx:8,ry:6.5,p:1200,l:2},
- sued:{n:'Palmenstrand',d:'Warmer Sand und Palmen im Süden',cx:12,cy:23,rx:9,ry:5.5,p:2800,l:3},
- insel:{n:'Kleine Nebeninsel',d:'Euer Rückzugsort im Südosten, erreichbar über Stege',cx:33,cy:24,rx:6.5,ry:4.6,p:5000,l:4}};
+ ost:{n:'Kirschblütenufer',d:'Rosa Kirschbäume und viel Platz im Osten',cx:47,cy:14,rx:8,ry:6.5,p:1200,l:2},
+ sued:{n:'Palmenstrand',d:'Warmer Sand und Palmen im Süden',cx:18,cy:35.5,rx:9,ry:5.5,p:2800,l:3},
+ insel:{n:'Kleine Nebeninsel',d:'Euer Rückzugsort im Südosten, verbunden mit dem Kirschblütenufer und dem Palmenstrand',cx:43,cy:32,rx:6.5,ry:4.6,p:5000,l:4}};
 let gebiet={},landmap={},landV=0; // freigeschaltet · umgeformte Felder ('w' Wasser, 'l' Land)
 const inArea=(k,x,y)=>{const a=AREAS[k],dx=(x+.5-a.cx)/a.rx,dy=(y+.5-a.cy)/a.ry;return dx*dx+dy*dy+(rnd(x,y)-.5)*.12<1};
-const baseLand=(x,y)=>{const dx=(x-14.5)/13,dy=(y-10.5)/9;return dx*dx+dy*dy+(rnd(x,y)-.5)*.12<1};
+const baseLand=(x,y)=>{const dx=(x-19)/16,dy=(y-14)/11.2;return dx*dx+dy*dy+(rnd(x,y)-.5)*.12<1};
 function land(x,y){if(baseLand(x,y))return true;for(const k in gebiet)if(inArea(k,x,y))return true;return false}
 const zone=(x,y)=>baseLand(x,y)?'':Object.keys(gebiet).find(k=>inArea(k,x,y))||'';
 const sea=(x,y)=>!land(x,y)&&landmap[x+'_'+y]!=='l';
-const solid=(x,y)=>{const o=landmap[x+'_'+y];return o?o==='l':land(x,y)&&!pond(x,y)};
+const solid=(x,y)=>{const o=landmap[x+'_'+y];return o?o==='l':land(x,y)&&!(baseLand(x,y)&&pond(x,y))};
 const groundAt=(x,y)=>!solid(x,y)?'water':sea(x+1,y)||sea(x-1,y)||sea(x,y+1)||sea(x,y-1)?'sand':'grass';
 function landCheck(){const s=Object.keys(AREAS).filter(k=>sum('got','area:'+k)>0).join()+'|'+landV;if(s===landCheck.s)return;landCheck.s=s;landCheck.v=(landCheck.v||0)+1;
  gebiet={};for(const k in AREAS)if(sum('got','area:'+k)>0)gebiet[k]=1;
@@ -19,7 +19,7 @@ function setLand(x,y,v){const k=x+'_'+y;v?landmap[k]=v:delete landmap[k];landV++
 const undo=[];
 function shape(p,k,x,y){const id=x+'_'+y,o=thing(x,y),gr=ground(x,y),cost=TOOLS.find(t=>t.k===k).coin;
  if(lvl()<2)return say('Das Gelände formt ihr ab der Stufe „Dorf“.');
- if(x<2||y<2||x>W-3||y>H-3||onBridge(x+.5,y+.5))return say('Hier lässt sich nichts verändern.');
+ if(x<2||y<2||x>W-3||y>H-3||bridgeSite(x+.5,y+.5))return say('Hier lässt sich nichts verändern.');
  if(o&&o.k!=='stump')return say('Räumt das Feld zuerst frei.');
  if(k==='dig'&&gr==='water')return say('Hier ist schon Wasser.');
  if(k==='fill'){if(gr!=='water')return say('Hier ist schon Land.');if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>ground(x+a,y+b)!=='water'))return say('Neues Land muss an Land grenzen.')}
@@ -42,12 +42,12 @@ function islandMap(){const z=9,c=el('canvas',{width:W*z,height:H*z,className:'ka
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=ground(x,y);if(r!=='water'){g.fillStyle=col[r];g.fillRect(x*z,y*z,z,z);const n=natural(x,y),t=tiles[x+'_'+y];if(n==='tree'&&!t){g.fillStyle='#3f9950';g.beginPath();g.arc(x*z+z/2,y*z+z/2,z*.42,0,7);g.fill()}}
   else for(const k in AREAS)if(!gebiet[k]&&inArea(k,x,y)&&!land(x,y)){g.fillStyle='#ffffff55';g.fillRect(x*z+1,y*z+1,z-2,z-2)}}
  for(const k in tiles){const t=tiles[k],q=ob[t.k];if(!q)continue;const[x,y]=k.split('_').map(Number),b=BIG.includes(t.k)?2:1;g.fillStyle=q;g.beginPath();g.roundRect(x*z+1,y*z+1,b*z-2,b*z-2,3);g.fill()}
- g.fillStyle='#c98f4c';g.fillRect(BRIDGE.x0*z,BRIDGE.y0*z,(BRIDGE.x1-BRIDGE.x0)*z,z);
- g.textAlign='center';g.font='800 15px sans-serif';for(const k in AREAS)if(!gebiet[k]){const a=AREAS[k];g.fillStyle='#17455c';g.fillText('🔒 '+a.n,(k==='insel'?a.cx-1:a.cx)*z,(k==='ost'?a.cy:a.cy+1.5)*z+5)}
+ g.fillStyle='#c98f4c';for(const b of BRIDGES)if(b.a.every(k=>gebiet[k]))g.fillRect(b.x0*z,b.y0*z,(b.x1-b.x0)*z,(b.y1-b.y0)*z);
+ g.textAlign='center';g.font='800 15px sans-serif';for(const k in AREAS)if(!gebiet[k]){const a=AREAS[k];g.fillStyle='#17455c';g.fillText('🔒 '+a.n,a.cx*z,(k==='ost'?a.cy:a.cy+1.5)*z+5)}
  for(const p of[1,2])if(!chars[p].room&&(p===+mode||(remote[p]&&Date.now()-remote[p].seen<4000))){g.fillStyle=chars[p].col;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(chars[p].x/T*z,chars[p].y/T*z,7,0,7);g.fill();g.stroke()}
  return c}
 function ratView(p){const l=lvl(),n=LEVELS[l],w=worth(),sumP=points();
- if(tab==='karte')return[islandMap(),...Object.entries(AREAS).map(([k,a])=>row('🗺️',a.n,a.d,gebiet[k]?el('span',{className:'ok'},'✓ gehört euch'):l<a.l?el('span',{className:'zu'},'ab Stufe '+LEVELS[a.l-1].n):el('button',{className:'p1',onclick:()=>buy(p,a.p,s=>{s.got['area:'+k]=1;landCheck();say('🎉 '+a.n+' gehört jetzt euch!',5000)})},a.p+' ',pearl())))];
+ if(tab==='karte')return[islandMap(),...Object.entries(AREAS).map(([k,a])=>row('🗺️',a.n,a.d,gebiet[k]?el('span',{className:'ok'},'✓ gehört euch'):l<a.l?el('span',{className:'zu'},'ab Stufe '+LEVELS[a.l-1].n):k==='insel'&&!gebiet.ost&&!gebiet.sued?el('span',{className:'zu'},'erst ein anderes Gebiet'):el('button',{className:'p1',onclick:()=>buy(p,a.p,s=>{s.got['area:'+k]=1;landCheck();say('🎉 '+a.n+' gehört jetzt euch!',5000)})},a.p+' ',pearl())))];
  return[el('p',{className:'info'},'Eure Insel ist ein ',el('b',{},LEVELS[l-1].n),n?'':' – die höchste Stufe!'),
   n?el('div',{className:'balken'},el('span',{style:'width:'+Math.min(100,sumP/n.p*100)+'%'}),el('b',{},sumP+' von '+n.p+' Punkten bis '+n.n)):el('p',{className:'info'},sumP+' Punkte'),
   n?row('🏅',n.n,'Schaltet '+n.f+' frei und bringt '+n.lohn+' Perlen',sumP>=n.p?el('button',{className:'p1',onclick:()=>ascend(p)},'Aufsteigen!'):el('span',{className:'zu'},'noch '+(n.p-sumP)+' Punkte')):'',
