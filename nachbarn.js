@@ -57,7 +57,7 @@ function wohnView(){const w=tab===WTAB[1]?1:0,frei=freieHaeuser(w).length,da=dab
 
 // ---------- Lexikon: Bewohneralbum ----------
 // wen man gesehen hat, der darf auf die große Insel
-function gesehen(l){const s=stats[+mode];let neu=0;if(!s)return;for(const id of l)if(TIERE[id]&&!sum('got','se:'+id)){s.got['se:'+id]=1;neu=1}if(neu)savePlayer(+mode)}
+function gesehen(l){const s=stats[+mode];let neu=0;if(!s)return;for(const id of l)if(TIERE[id]&&!sum('got','se:'+id)){s.got['se:'+id]=kennt(id)?1:seMarke();neu=1}if(neu)savePlayer(+mode)}
 const kennt=id=>sum('got','se:'+id)>0||bekannt(id)&&!TIERE[id].stamm||fr(id)>0||!!hausVon(id);
 function albumView(){const l=Object.keys(TIERE).sort((a,b)=>kennt(b)-kennt(a)||TIERE[a].rar-TIERE[b].rar),k=l.filter(kennt).length;
  return[el('div',{className:'balken'},el('span',{style:'width:'+k/l.length*100+'%'}),el('b',{},k+' von '+l.length+' kennengelernt')),

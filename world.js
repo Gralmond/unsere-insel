@@ -2,12 +2,12 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=26';
-import {modell5} from './modelle5.js?v=26';
-import {modell6} from './modelle6.js?v=26';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=26';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=26';
-import {baukasten} from './modelle3.js?v=26';
+import {kleidung} from './kleider.js?v=27';
+import {modell5} from './modelle5.js?v=27';
+import {modell6} from './modelle6.js?v=27';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=27';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=27';
+import {baukasten} from './modelle3.js?v=27';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -743,7 +743,7 @@ function poseTier(f,t,walk,sit,dt,gruss=0){f.sit+=(sit-f.sit)*Math.min(1,dt*6);f
  f.sw.rotation.y=f.hund?Math.sin(t*(w?13:9))*.5:Math.sin(t*1.7)*.35;f.sw.rotation.x=f.hund?0:Math.sin(t*1.1)*.08}
 function drawTiere(t,dt,home,p){const wer=!p?[]:home?drinnen(home):draussenTiere().filter(id=>weltY(tier[id].z)===inselJetzt&&(plan||Math.abs(tier[id].x-cam.x)<24&&tier[id].z>cam.z-34&&tier[id].z<cam.z+12)).map(id=>({id,q:tier[id]})),da=wer.map(w=>w.id),S=home?inner:scene;for(const id in TI)if(!da.includes(id)&&TI[id].g.visible){TI[id].g.visible=false;TI[id].tag.style.display=TI[id].bl.style.display='none'}
  for(const w of wer){const id=w.id,q=w.q||w,f=TI[id]=TI[id]||(q=>{q.tag=document.createElement('div');q.tag.className='tag';q.tag.textContent=wesen(id).n;q.bl=document.createElement('div');q.bl.className='blase';document.body.append(q.tag,q.bl);return q})(makeTier(id));if(f.g.parent!==S)S.add(f.g);f.g.visible=true;
-  f.g.position.set(q.x,home?0:floorAt(q.x,q.z),q.z);let d=Math.atan2(q.dx,q.dz)-f.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));f.yaw+=d*Math.min(1,dt*8);f.g.rotation.y=f.yaw;const R=tierRuf[id],ruft=R&&R.bis>Date.now();poseTier(f,t+(f.hund?0:3)+f.th*9,q.walk||0,q.sit,dt,q.lieg?0:q.halt>Date.now()||ruft||(panel==='tier'||panel==='gast')&&tab===id?1:0);propTier(f,home&&!q.buehne||q.walk||q.halt>Date.now()?0:q.akt|0,t+f.th*5);if(q.tanz||q.buehne){const a=t*5.2+f.th*21;f.g.position.y=Math.abs(Math.sin(a))*(q.tanz?.13:.03)+(q.buehne?.2:0);if(q.tanz){f.g.rotation.y=f.yaw+Math.sin(a*.5)*.7;f.ar.forEach((o,i)=>{o.rotation.z=(i?1:-1)*(1.7+Math.sin(a+i*2)*.7)})}}f.blob.visible=!q.lieg;f.g.rotation.x=q.lieg?-Math.PI/2:0;if(q.lieg){f.g.position.y=.66;f.g.rotation.y=f.yaw=Math.atan2(q.dx,q.dz)}
+  f.g.position.set(q.x,home?q.sit&&q.hoch?(q.hoch-.03)*f.sit:0:floorAt(q.x,q.z),q.z);f.blob.position.y=.025-f.g.position.y*(home&&q.hoch?1:0);let d=Math.atan2(q.dx,q.dz)-f.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));f.yaw+=d*Math.min(1,dt*8);f.g.rotation.y=f.yaw;const R=tierRuf[id],ruft=R&&R.bis>Date.now();poseTier(f,t+(f.hund?0:3)+f.th*9,q.walk||0,q.sit,dt,q.lieg?0:q.halt>Date.now()||ruft||(panel==='tier'||panel==='gast')&&tab===id?1:0);propTier(f,home&&!q.buehne||q.walk||q.halt>Date.now()?0:q.akt|0,t+f.th*5);if(q.tanz||q.buehne){const a=t*5.2+f.th*21;f.g.position.y=Math.abs(Math.sin(a))*(q.tanz?.13:.03)+(q.buehne?.2:0);if(q.tanz){f.g.rotation.y=f.yaw+Math.sin(a*.5)*.7;f.ar.forEach((o,i)=>{o.rotation.z=(i?1:-1)*(1.7+Math.sin(a+i*2)*.7)})}}f.blob.visible=!q.lieg;f.g.rotation.x=q.lieg?-Math.PI/2:0;if(q.lieg){f.g.position.y=.66;f.g.rotation.y=f.yaw=Math.atan2(q.dx,q.dz)}
   const oben=q.lieg?V(q.x-q.dx*.8,1.15,q.z-q.dz*.8):V(q.x,f.g.position.y+(q.sit?-.18:0)+f.th,q.z),tut=!home&&!q.walk&&q.akt&&((t*.09+f.th*7.3)%1)<.4?TUTE[q.akt]:q.lieg&&(t*.25%1)<.7?'💤':'';if(home||Math.hypot(q.x-chars[p].x/T,q.z-chars[p].y/T)<4.5)putTag(f.tag,oben);else f.tag.style.display='none';
   if(ruft&&home||tut&&(home||Math.hypot(q.x-chars[p].x/T,q.z-chars[p].y/T)<9)){f.bl.textContent=ruft&&home?R.t:tut;f.bl.className='blase'+(ruft&&home?'':' emoji');f.bl.style.display='block';const[x,y]=toScreen(oben);f.bl.style.transform=`translate(${x}px,${y-32}px) translate(-50%,-100%)`}else f.bl.style.display='none'}}
 const tiPics={};window.tierBild=id=>{if(tiPics[id])return tiPics[id];try{window.moebelBild('pflanze');const f=makeTier(id);for(let i=0;i<9;i++)poseTier(f,.14,0,0,1,1);f.kopf.rotation.z=.08;f.g.rotation.y=.35;tr.setSize(260,300);ts2.add(f.g);const c=new THREE.PerspectiveCamera(20,260/300,.1,30);{const g=Math.max(1,f.th/1.34);c.position.set(0,.85*g,4.3*g);c.lookAt(0,.6*g,0)}tr.render(ts2,c);const u=tr.domElement.toDataURL();ts2.remove(f.g);tr.setSize(144,144);return tiPics[id]=u}catch(e){return''}};window.tierBild.fertig=id=>tiPics[id];

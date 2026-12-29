@@ -77,14 +77,18 @@ function anglerView(p){const k=ladenKopf('angler');
   el('h3',{},'Tauchen (jetzt '+luftMax(p)+' Sekunden Luft)'),...FLASCHE.map(([c,n],j)=>row('🤿',n,'8 Sekunden länger unter Wasser',j<lu?el('span',{className:'ok'},'✓ gekauft'):ladenLvl('angler')<j+2?abStufe('angler',j+2):j===lu?preisKnopf(c,()=>kauf(p,'angler',c,s=>{s.got.luft=j+1;say(n+' gekauft!',2000)})):el('span',{className:'zu'},'erst '+FLASCHE[j-1][1])))]}
 
 // ---------- Wer sitzt gerade in Café und Restaurant? Folgt aus der Uhr, damit beide dasselbe sehen ----------
-const lokalBlock=()=>Math.floor((Date.now()/6e4+(window.testZeit||0))/5);let lokalM={t:0};
-const sitze=h=>Object.entries(roomOf(h).items).filter(([,v])=>/stuhl$/.test(v.i)).map(([k,v])=>{const[x,y]=k.split('_').map(q=>parseInt(q)),q=v.r*Math.PI/2;return{x:x+.5,z:y+.5,dx:Math.sin(q),dz:Math.cos(q)}});
-function lokale(){const n=performance.now();if(n-lokalM.t<1500&&lokalM.v===tilesV)return lokalM;const o={t:n,v:tilesV,cafe:[],restaurant:[],wo:{}},b=lokalBlock(),da=['cafe','restaurant'].filter(k=>ix().k[1][k]);lokalM=o;if(!da.length)return o;
- for(const id of wohntGross().slice().sort((a,c)=>dice(b+a,997)-dice(b+c,997))){if(amDienst(id)||schlaeft(id))continue;const z=dice(b+'lokal'+id,100),k=z<24?'cafe':z<38?'restaurant':null;if(k&&da.includes(k)&&o[k].length<3+2*ladenLvl(k)){o[k].push(id);o.wo[id]=k}}
- if(da.includes('cafe')&&jetztM()<30){const frei=Object.keys(TIERE).filter(id=>!hausVon(id)),neu=frei.filter(id=>!kennt(id));o.gast=[];for(let i=0;i<=ladenLvl('cafe');i++){const l=(neu.length&&dice(b+'neu'+i,100)<70?neu:frei).filter(id=>!o.gast.includes(id));if(l.length)o.gast.push(l[dice(b+'besuch'+i,l.length)])}}
+const LZEIT=10,lokalBlock=()=>Math.floor((Date.now()/6e4+(window.testZeit||0))/LZEIT);let lokalM={t:0};
+// Merkzeichen dieser Runde: wer erst jetzt zum ersten Mal gesehen wurde, zählt bis zum nächsten Wechsel weiter als neu. Sonst würden die Gäste beim Ansehen neu ausgewürfelt.
+const seMarke=(b=lokalBlock())=>2+b%9000,nochNeu=(id,b)=>!kennt(id)||[1,2].some(p=>stats[p].got['se:'+id]===seMarke(b));
+const sitze=h=>Object.entries(roomOf(h).items).filter(([,v])=>/stuhl$/.test(v.i)).map(([k,v])=>{const[x,y]=k.split('_').map(q=>parseInt(q)),q=v.r*Math.PI/2,dx=Math.sin(q),dz=Math.cos(q);return{x:x+.5+dx*.07,z:y+.5+dz*.07,dx,dz,hoch:itemOf(v.i).sit||.36}});
+// plan: Gäste mit festem Platz für die ganze Runde; wer schlafen geht, lässt seinen Platz einfach leer
+function lokale(){const n=performance.now();if(n-lokalM.t<1500&&lokalM.v===tilesV)return lokalM;const o={t:n,v:tilesV,cafe:[],restaurant:[],wo:{},plan:{cafe:[],restaurant:[]}},b=lokalBlock(),da=['cafe','restaurant'].filter(k=>ix().k[1][k]);lokalM=o;if(!da.length)return o;
+ const G=1+ladenLvl('cafe');if(da.includes('cafe'))o.plan.cafe=Array(G).fill(null);
+ for(const id of wohntGross().slice().sort((a,c)=>dice(b+a,997)-dice(b+c,997)||(a<c?-1:1))){if(amDienst(id))continue;const z=dice(b+'lokal'+id,100),k=z<24?'cafe':z<38?'restaurant':null;if(!k||!da.includes(k)||o.plan[k].length-(k==='cafe'?G:0)>=Math.min(3+2*ladenLvl(k),sitze(ix().k[1][k]).length-(k==='cafe'?G:0)))continue;o.plan[k].push(id);if(!schlaeft(id)){o[k].push(id);o.wo[id]=k}}
+ if(da.includes('cafe')&&jetztM()<30){const frei=Object.keys(TIERE).filter(id=>!hausVon(id)),neu=frei.filter(id=>nochNeu(id,b));o.gast=[];for(let i=0;i<G;i++){const l=(neu.length&&dice(b+'neu'+i,100)<70?neu:frei).filter(id=>!o.gast.includes(id)).sort((x,y)=>dice(b+'besuch'+i+x,9973)-dice(b+'besuch'+i+y,9973)||(x<y?-1:1));if(l.length){o.gast.push(l[0]);o.plan.cafe[i]=l[0]}}}
  return o}
 const imLokal=id=>!!lokale().wo[id];
-function lokalGaeste(k,h){const L=lokale(),l=[...(k==='cafe'?L.gast||[]:[]),...L[k]],S=sitze(h),b=lokalBlock();const pl=S.map((q,i)=>[dice(b+'sitz'+i,997),q]).sort((a,c)=>a[0]-c[0]).map(q=>q[1]);return l.slice(0,pl.length).map((id,i)=>({id,...pl[i],sit:1,lokal:1}))}
+function lokalGaeste(k,h){const P=lokale().plan[k],b=lokalBlock(),pl=sitze(h).map((q,i)=>[dice(b+'sitz'+i,997),i,q]).sort((a,c)=>a[0]-c[0]||a[1]-c[1]).map(q=>q[2]);return P.map((id,i)=>id&&pl[i]&&!(hausVon(id)&&schlaeft(id))?{id,...pl[i],sit:1,lokal:1}:null).filter(Boolean)}
 
 // ---------- Stadtcafé ----------
 const flott={};const flottK=p=>flott[p]?.bis>Date.now()?flott[p].f:1;
@@ -92,7 +96,7 @@ function cafeView(p){const l=ladenLvl('cafe'),h=myRoom(),G=h&&kindOf(h)==='cafe'
  const trink=(i,n,t,c,min,f,ab)=>row(i,n,t,l<ab?abStufe('cafe',ab):preisKnopf(rabatt('cafe',c),()=>kauf(p,'cafe',rabatt('cafe',c),()=>{flott[p]={bis:Date.now()+min*6e4,f};say(n+'! Du bist '+min+' Minuten lang schneller unterwegs.',3000)}))),
   runde=(i,n,je,f,ab)=>{const c=rabatt('cafe',je*G.length);return row(i,n+' für alle '+G.length+' Gäste','Alle Gäste mögen euch danach mehr',l<ab?abStufe('cafe',ab):count(p,b)?el('span',{className:'ok'},'✓ schon spendiert'):G.length?preisKnopf(c,()=>kauf(p,'cafe',c,()=>{bump(p,b,1);G.forEach(id=>mehrFr(p,id,f));say('Alle freuen sich über '+n+'!',3000)})):el('span',{className:'zu'},'niemand da'))};
  return[...ladenKopf('cafe'),el('h3',{},'Für dich'),trink('☕','Kaffee','3 Minuten schneller laufen',40,3,1.25,1),trink('🧋','Eiskaffee','6 Minuten noch schneller laufen',90,6,1.35,2),el('h3',{},'Eine Runde spendieren'),runde('🍰','Kuchen',20,3,1),runde('🎂','Torte',45,7,3),
-  el('h3',{},'Gerade zu Gast'),G.length?'':el('p',{className:'info'},'Im Moment ist niemand da. Alle fünf Minuten kommen andere Gäste.'),...G.map(id=>row(bildSpaeter(id),TIERE[id].n+' '+'♥'.repeat(herzen(id)),hausVon(id)?'wohnt bei euch':'zu Besuch · darf auf die große Insel ziehen',schild(id)))]}
+  el('h3',{},'Gerade zu Gast'),G.length?'':el('p',{className:'info'},'Im Moment ist niemand da. Alle zehn Minuten kommen andere Gäste.'),...G.map(id=>row(bildSpaeter(id),TIERE[id].n+' '+'♥'.repeat(herzen(id)),hausVon(id)?'wohnt bei euch':'zu Besuch · darf auf die große Insel ziehen',schild(id)))]}
 
 // ---------- Gärtnerei: Pflanzen und Schmuck zum Aufstellen ----------
 const PFL={rosen:['Rosenbusch',40,1],sonnen:['Sonnenblumen',40,1],hecke:['Hecke',35,1],kirsche:['Kirschbäumchen',150,2],palme:['Palme',150,2],tanne:['Tanne',120,2],vogelhaus:['Vogelhaus',130,2],brunnen:['Brunnen',900,3],steinlampe:['Steinlaterne',260,3],bogen:['Rosenbogen',420,3],pavillon:['Pavillon',1800,4],statue:['Meeresstatue',1500,4],denkmal:['Goldenes Denkmal',0,9]};
