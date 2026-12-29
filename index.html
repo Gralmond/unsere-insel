@@ -82,6 +82,17 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 .zieher{position:fixed;left:0;top:0;z-index:20;pointer-events:none;width:0}.zieher img{position:absolute;left:-32px;top:-44px;width:64px;height:72px;object-fit:contain;filter:drop-shadow(0 5px 6px #0006)}.zieher b{position:absolute;top:30px;transform:translateX(-50%);background:#fff8e6;border-radius:9px;padding:1px 9px;white-space:nowrap}
 @media(max-width:760px){.umzug{grid-template-columns:1fr;height:auto}.umlinks{height:52vh}.umliste{max-height:46vh}}
 .breitbild .umzug{height:max(300px,calc(min(96vh/var(--zf),1300px) - 215px));grid-template-columns:minmax(0,1fr) 340px}
+/* Minispiele und Kaffeebesuch */
+#spielflaeche{display:none;position:fixed;inset:0;z-index:1;touch-action:none;cursor:crosshair}#spielhud{display:none;position:fixed;inset:0;z-index:7;pointer-events:none;font-weight:700}#spielhud button{pointer-events:auto}
+.spielt .tag,.spielt .blase,.spielt #bar,.spielt #goal,.spielt #hint,.spielt #menu,.spielt #mini,.spielt #res,.spielt #luft,.spielt #emos,.spielt #verlauf{display:none!important}
+.spieloben{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:#fff8e6f2;border-radius:22px;padding:8px 14px;box-shadow:0 3px 14px #0004;white-space:nowrap;zoom:var(--zl)}.pktz{border-radius:14px;padding:3px 12px;background:#fff;border:3px solid var(--c)}.pktz.an{background:#ffe08a}.spielunten{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);background:#fff8e6f2;border-radius:20px;padding:9px 20px;font-size:17px;box-shadow:0 3px 14px #0004;zoom:var(--zl)}
+.spielmitte{position:absolute;inset:0;display:grid;place-items:center;background:#17343c55;pointer-events:auto}.spielend{background:#fff8e6;border-radius:28px;padding:20px 28px;text-align:center;max-width:min(760px,94vw);max-height:92vh;overflow:auto;box-shadow:0 12px 40px #0006}.spielend h2{margin:4px 0 8px;font-size:27px}.punktetab{min-width:320px;text-align:left}.herzwahl{color:#e8574a;font-size:20px;padding:10px 12px}
+.schauplatz{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.schaukarte{background:#fff;border-radius:22px;padding:10px 14px;min-width:200px}.schaukarte .spiegel{width:150px;position:static;display:block;margin:0 auto 6px}.motto{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#ffe0ee;border-radius:18px;padding:9px 16px;margin-bottom:12px}.motto b{font-size:20px;flex:1}
+.brettkopf{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.brettkopf b{padding:6px 14px;border-radius:16px;background:#fff;border:3px solid #eadfc2}.brettkopf b.an{border-color:#e0a92e;background:#fff3c9}
+.vier{display:grid;grid-template-columns:repeat(7,1fr);background:#3f7fc4;border-radius:22px;padding:10px;width:min(100%,calc((88vh/var(--zf) - 260px)*1.16),560px);margin:0 auto 12px}.spalte{background:none;border:0;padding:0;display:grid;gap:7px;border-radius:14px}.spalte:disabled{opacity:1}.vier.dran .spalte:not(:disabled):hover{background:#ffffff33}.spalte i{display:block;aspect-ratio:1;margin:0 4px;border-radius:50%;background:#e4f0ff;box-shadow:inset 0 3px 5px #0003}.spalte .s1{background:#e8574a;box-shadow:inset 0 -5px 0 #0002}.spalte .s2{background:#ffd23f;box-shadow:inset 0 -5px 0 #0002}.spalte .win{outline:4px solid #fff}.neu2{animation:fallen .35s ease-in}@keyframes fallen{from{transform:translateY(-240%)}}
+.memo{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;max-width:600px;margin:0 auto 12px}.mkarte{height:88px;border-radius:16px;background:#6a55b0;border:3px solid #8f7ad0;font-size:27px;display:grid;place-items:center;padding:0}.mkarte:disabled{opacity:1}.mkarte.offen{background:#fff}.mkarte img{height:74px;width:64px;object-fit:contain}.mkarte.p1{border-color:#e8574a}.mkarte.p2{border-color:#e0a92e}
+#einlad{display:none;z-index:9;top:84px;left:50%;transform:translateX(-50%);gap:14px;align-items:center;padding:12px 20px}#einlad .gross2{font-size:40px;line-height:48px;height:48px}
+#kaffee{display:none;bottom:104px;left:50%;transform:translateX(-50%);width:min(680px,calc(94vw/var(--zl)));gap:14px;align-items:center;z-index:3}.kfbild{width:92px;height:106px;object-fit:contain;flex:none}.kftext{flex:1}.kftext p{margin:3px 0 8px;font-size:17px;font-weight:600}.kfantw{display:grid;gap:5px}.kfantw button{text-align:left}.einlad2{background:#fff3c9;border:2px solid #f0c95a;border-radius:18px;padding:10px 14px;margin:10px 0}.einlad2 p{margin:4px 0 8px;font-weight:600}
 /* Ultrawide: --rand rückt die Anzeigen nach innen, Fenster nutzen die Breite */
 #res,#verlauf{left:calc(10px + var(--rand)/var(--zl))!important}#goal,#menu,#mini{right:calc(10px + var(--rand)/var(--zl))!important}
 .breitbild .fenster:not(.breit){width:min(1240px,calc(70vw/var(--zf)));height:min(860px,calc(90vh/var(--zf)))}.breitbild .fenster.breit{width:min(1500px,calc(70vw/var(--zf)));height:min(1300px,calc(96vh/var(--zf)))}
@@ -102,6 +113,8 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div class="box" id="reel"><b id="reelT"></b><div class="b"><span id="reelP"></span></div><small>Schnurspannung</small><div class="b s"><span id="reelS"></span></div></div>
 <div class="box" id="catch"></div>
 <div class="box" id="hint"></div>
+<div id="spielflaeche"></div><div id="spielhud"></div>
+<div class="box" id="einlad"></div><div class="box" id="kaffee"></div>
 <div id="fade"></div>
 <div id="panel"><div class="fenster"><header><h2 id="panelT"></h2><span id="panelM"></span><button id="panelX" title="Schließen (Esc)">✕</button></header><nav id="panelN"></nav><div id="panelB"></div></div></div>
 <div hidden><div id="opt">
@@ -131,25 +144,27 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="net">Verbinde …</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./spiel.js?v=28"></script>
-<script src="./haus.js?v=28"></script>
-<script src="./insel.js?v=28"></script>
-<script src="./welt.js?v=28"></script>
-<script src="./werk.js?v=28"></script>
-<script src="./beruf.js?v=28"></script>
-<script src="./leben.js?v=28"></script>
-<script src="./truhe.js?v=28"></script>
-<script src="./menu.js?v=28"></script>
-<script src="./bewohner.js?v=28"></script>
-<script src="./tiere.js?v=28"></script>
-<script src="./hotel.js?v=28"></script>
-<script src="./nachbarn.js?v=28"></script>
-<script src="./laeden.js?v=28"></script>
-<script src="./stile.js?v=28"></script>
-<script src="./karte.js?v=28"></script>
-<script src="./sichern.js?v=28"></script>
-<script src="./boden.js?v=28"></script>
-<script src="./stadt.js?v=28"></script>
+<script src="./spiel.js?v=29"></script>
+<script src="./haus.js?v=29"></script>
+<script src="./insel.js?v=29"></script>
+<script src="./welt.js?v=29"></script>
+<script src="./werk.js?v=29"></script>
+<script src="./beruf.js?v=29"></script>
+<script src="./leben.js?v=29"></script>
+<script src="./truhe.js?v=29"></script>
+<script src="./menu.js?v=29"></script>
+<script src="./bewohner.js?v=29"></script>
+<script src="./tiere.js?v=29"></script>
+<script src="./hotel.js?v=29"></script>
+<script src="./nachbarn.js?v=29"></script>
+<script src="./laeden.js?v=29"></script>
+<script src="./stile.js?v=29"></script>
+<script src="./karte.js?v=29"></script>
+<script src="./sichern.js?v=29"></script>
+<script src="./spiele.js?v=29"></script>
+<script src="./kaffee.js?v=29"></script>
+<script src="./boden.js?v=29"></script>
+<script src="./stadt.js?v=29"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
@@ -180,8 +195,12 @@ const TOOLS=[
  {k:'restaurant',n:'Restaurant',i:'🍽️',c:{wood:50,brett:25,ziegel:25},ab2:3},
  {k:'musik',n:'Musikbühne',i:'🎸',c:{wood:60,brett:40,ziegel:15},ab2:4},
  {k:'deko',n:'Gartenschmuck',i:'🌿',c:{}},
- {k:'boden',n:'Boden',i:'🎨',c:{},coin:2}];
-const EINMAL=['shop','rathaus','boutique','hotel','museum',...LADENK];
+ {k:'boden',n:'Boden',i:'🎨',c:{},coin:2},
+ {k:'minigolf',n:'Minigolfplatz',i:'⛳',c:{wood:50,stone:30},ab:2},
+ {k:'bowling',n:'Bowlingbahn',i:'🎳',c:{wood:50,brett:20,ziegel:10},ab:2},
+ {k:'laufsteg',n:'Modehaus',i:'👠',c:{wood:40,brett:15,ziegel:15},ab:2},
+ {k:'spielhalle',n:'Spielhalle',i:'🕹️',c:{wood:40,stone:30,brett:10},ab:2}];
+const EINMAL=['shop','rathaus','boutique','hotel','museum',...LADENK,...FREIK];
 // Plätze in der Leiste (Tasten 1–0); 'bau' und 'gel' öffnen eine Auswahl
 const SLOTS=[0,1,2,3,4,5,6,'bau','gel',9];
 const GOALS=[
@@ -277,7 +296,7 @@ function give(p,r,n=1,quiet){n+=handPlus(p,r);jobHand(p,r);stats[p].got[r]=(stat
 function pay(p,c){for(const r in c)stats[p].spent[r]=(stats[p].spent[r]||0)+c[r];if(Object.keys(c).length)save('players/p'+p,clone(stats[p]))}
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-const BIG=['house','shop','rathaus','boutique','fabrik','hotel','museum',...LADENK,'dekog'],INNEN=BIG.filter(k=>k!=='dekog'); // belegen 2x2 Felder
+const BIG=['house','shop','rathaus','boutique','fabrik','hotel','museum',...LADENK,...FREIK,'dekog'],INNEN=BIG.filter(k=>k!=='dekog'); // belegen 2x2 Felder
 function thing(x,y){
  const t=tiles[x+'_'+y],n=natural(x,y);
  if(!t||t.k==='cut'||t.k==='frei')for(const[a,b]of[[1,0],[0,1],[1,1]]){const h=tiles[(x-a)+'_'+(y-b)];if(h&&(BIG.includes(h.k)||a&&!b&&h.k==='dekob'||!a&&b&&h.k==='dekov'))return{k:'part',x:x-a,y:y-b}}
@@ -353,6 +372,8 @@ const keys={};
 const MOVE=[['KeyW','KeyS','KeyA','KeyD'],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']];
 addEventListener('keydown',e=>{
  if(!mode||document.querySelector('dialog[open]'))return;
+ if(SP&&window.mini3d?.an()){if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)window.mini3d.taste()}else if(e.code==='Escape'&&!SP.fertig)spielEnde();return}
+ if(KF&&!panel&&!chatAuf){const n=/^(?:Digit|Numpad)([1-3])$/.exec(e.code);if(n&&!e.repeat){const q=KF.a?.[n[1]-1];if(q)q[1]();return}if((e.code==='KeyE'||e.code==='Space')&&KF.a?.length===1){e.preventDefault();if(!e.repeat)KF.a[0][1]();return}if(e.code==='Escape'){const c=chars[KF.p];kaffeeEnde();if(c.sit)standUp(c);return}}
  if(chatAuf){if(e.code==='Escape'){e.preventDefault();closeChat()}return}
  if(emoMenu){const n=/^Digit([0-9])$/.exec(e.code);if(n)return mach(EMOS[(+n[1]+9)%10].k);if(e.code==='Escape'||e.code==='KeyC')return zeigEmos(false)}
  if(!panel&&!e.repeat&&!e.ctrlKey&&!e.metaKey){if(e.code==='KeyC')return zeigEmos(true);if((e.code==='KeyT'||/Enter/.test(e.code))&&!fishing[+mode]?.reel){e.preventDefault();return openChat()}}
@@ -446,5 +467,5 @@ $('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('
 bar();hud();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=28"></script>
+<script type="module" src="./world.js?v=29"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

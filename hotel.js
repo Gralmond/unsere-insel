@@ -13,7 +13,7 @@ const weltVon=id=>{const h=hausVon(id);return h?weltY(+h.split('_')[1]):0};
 let plusC={},plusT=0;const plus=k=>{const n=performance.now();if(n-plusT>300){plusC={};plusT=n}if(plusC[k]==null){const[a,b]=[0,1].map(w=>{const id=werArbeitet(k,w);return id&&steht(k,w)?bonusVon(id,k):0});plusC[k]=Math.max(a,b)+Math.floor(Math.min(a,b)/2)}return plusC[k]}; // Prozent, gilt rund um die Uhr
 const mitPlus=(k,n)=>Math.round(n*(1+plus(k)/100)),modePreis=n=>Math.round(n*(1-plus('boutique')/100));
 const amDienst=id=>{const j=jobVon(id);return!!j&&!isNight()&&steht(j,weltVon(id))};
-const draussenTiere=()=>dabei().filter(id=>!amDienst(id)&&!schlaeft(id)&&!imLokal(id));
+const draussenTiere=()=>dabei().filter(id=>!amDienst(id)&&!schlaeft(id)&&!imLokal(id)&&!Object.values(kfDa).some(q=>q.id===id&&q.bis>Date.now()));
 function anstellen(id,j){const h=hausVon(id);if(!h)return;const[x,y]=h.split('_').map(Number);
  alleFab(()=>{if(j){const o=werArbeitet(j,weltY(y));if(o&&o!==id){const q=hausVon(o),[a,b]=q.split('_').map(Number),{j:_,...r}=tiles[q];setTile(a,b,r)}}const{j:_,...r}=tiles[h];setTile(x,y,j?{...r,j}:r)});
  say(j?TIERE[id].n+' arbeitet jetzt hier: '+ARBEIT[j].n+' · '+ARBEIT[j].vt(bonusVon(id,j)):TIERE[id].n+' hat jetzt frei.',3500);drawPanel()}
@@ -85,7 +85,8 @@ function drinnen(h){const jetzt=performance.now();if(h===drinH&&jetzt-drinT<400)
  const G=()=>gaesteHeute(),n=nachtNr();
  if(k==='hotel'){let s=0;const orte=[[3.6,5.6,.6],[8.4,5.7,-.6],[1.6,7.5,.5],[10.3,7.5,-.5],[7.6,6.9,-.4],[4.4,7.4,.4]];G().forEach((id,i)=>{if(id&&!isNight()&&dice(n+'lobby'+i,100)<65){const o=orte[s++];l.push({id,x:o[0],z:o[1],dx:o[2],dz:1,sit:0,gast:i})}})}
  if(k==='cafe'||k==='restaurant')l.push(...lokalGaeste(k,h));if(k==='musik')l.push(...publikum(h).filter(q=>!l.some(o=>o.id===q.id)));
- if(k==='house'){const b=tiles[h].b;if(TIERE[b]&&schlaeft(b)){const q=bettPlatz(h);if(q)l.push({id:b,...q,sit:0,lieg:1})}}
+ if(FREIZEIT[k])l.push(...freizeitGaeste(k,h));
+ if(k==='house'){const b=tiles[h].b,kf=kaffeeIn(h);if(kf&&tischeIn(h).length){const T0=tischeIn(h)[0],q=sitzPlaetze(h).sort((a,b)=>Math.hypot(a.x-T0.x,a.z-T0.z)-Math.hypot(b.x-T0.x,b.z-T0.z))[0];if(q)l.push({id:kf.id,...q,sit:1,lokal:1,kaffee:1})}else if(TIERE[b]&&schlaeft(b)){const q=bettPlatz(h);if(q)l.push({id:b,...q,sit:0,lieg:1})}}
  const r=raumNr(h);if(r>=0){const id=G()[r];if(id&&(isNight()||dice(n+'lobby'+r,100)>=65)){const[x,z]=freiePlatz(h,sizeOf(h).w-1.5,2.5);l.push({id,x,z,dx:-.3,dz:1,sit:isNight()?1:0,gast:r})}}
  if(c.room===h)gesehen(l.map(q=>q.id));
  for(const q of l)if(c.room===h&&!q.lieg&&!q.lokal&&!q.tanz&&!q.buehne){const ex=c.x/T-q.x,ez=c.y/T-q.z,d=Math.hypot(ex,ez);if(d<3.2&&(q.dienst==null||!theke[k]||ez>0)){q.dx=ex/d;q.dz=ez/d}}

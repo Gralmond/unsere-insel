@@ -14,7 +14,7 @@ const EINR=[
 const RATRAUM=[['laeufer',5,4],['tresen',4,2],['kartentisch',9,4],['aushang',1,3],['wohnamt',9,2],['rbank',1,6],['saeule',3,0],['saeule',8,0],['wappen',5,0],['wappen',6,0],['retro_regal',1,0],['retro_regal',2,0],['retro_regal',9,0],['retro_regal',10,0],['pflanze',0,0],['pflanze',11,0],['pflanze',0,7],['pflanze',11,7],['wald_bild',2,0],['strand_bild',9,0]];
 const MODERAUM=[['kleiderstange',0,0],['kleiderstange',2,0],['hutregal',4,0],['brillentisch',6,0],['taschenwand',7,0],['puppe',9,0],['anprobe',0,2],['puppe',9,3],['kleiderstange',7,3],['kuschel_sofa',2,3],['modekasse',7,5],['pflanze',0,6],['pflanze',9,6],['kuschel_teppich',4,3],['kuschel_bild',2,0],['plakat',1,0]];
 const feste={};
-function festRoom(h){const k=kindOf(h);if(k==='house')return tiles[h].b?wohnung(h):null;if(LADEN[k])return ladenRaum(k);if(k==='museum'||k==='halle')return museumRaum(h);if(k==='shop'){const l=shopLvl();return feste[l]=feste[l]||{cfg:{w:'laden',f:'ladenboden',lv:l},items:setz(EINR[l-1]),S:SHOPS[l-1]}}
+function festRoom(h){const k=kindOf(h);if(k==='house')return tiles[h].b?wohnung(h):null;if(LADEN[k])return ladenRaum(k);if(FREIZEIT[k])return freizeitRaum(k);if(k==='museum'||k==='halle')return museumRaum(h);if(k==='shop'){const l=shopLvl();return feste[l]=feste[l]||{cfg:{w:'laden',f:'ladenboden',lv:l},items:setz(EINR[l-1]),S:SHOPS[l-1]}}
  if(k==='hotel')return feste.hotel=feste.hotel||{cfg:{w:'hotel',f:'parkett'},items:setz(HOTELRAUM),S:{w:12,d:9}};
  if(k==='boutique')return feste.mode=feste.mode||{cfg:{w:'mode',f:'parkett'},items:setz(MODERAUM),S:{w:10,d:7}};
  if(k==='rathaus'&&planerDa(weltY(+h.split('_')[1])))return feste.rat2=feste.rat2||{cfg:{w:'rat',f:'parkett'},items:setz([...RATRAUM,['planertisch',9,6]]),S:{w:12,d:8}};

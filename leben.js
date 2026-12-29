@@ -69,7 +69,7 @@ function chatZeig(p,t){t=String(t).replace(/\s+/g,' ').trim().slice(0,140);if(!t
 function malVerlauf(){const l=verlauf.filter(v=>v.bis>Date.now());$('verlauf').replaceChildren(...l.map(v=>el('div',{},el('b',{style:'color:'+chars[v.p].col},chars[v.p].name+': '),v.t)));$('verlauf').style.display=l.length?'block':'none'}
 function sendeChat(e){e.preventDefault();const t=$('chatI').value.trim();closeChat();if(!t)return;chatZeig(+mode,t);send('chat',{p:+mode,t});if(!partnerDa())say(chars[3-mode].name+' ist gerade nicht online und sieht die Nachricht nicht.',2500)}
 const vonAnderem=p=>(p===1||p===2)&&p!==+mode;
-function lebenKanal(ch){ch.on('broadcast',{event:'musik'},({payload:q})=>musikNetz(q));return ch.on('broadcast',{event:'chat'},({payload:q})=>{if(vonAnderem(q?.p)&&typeof q.t==='string')chatZeig(q.p,q.t)})
+function lebenKanal(ch){ch.on('broadcast',{event:'musik'},({payload:q})=>musikNetz(q));ch.on('broadcast',{event:'spiel'},({payload:q})=>spielNetz(q));return ch.on('broadcast',{event:'chat'},({payload:q})=>{if(vonAnderem(q?.p)&&typeof q.t==='string')chatZeig(q.p,q.t)})
  .on('broadcast',{event:'emo'},({payload:q})=>{if(vonAnderem(q?.p)&&emoOf(q.k))emoStart(q.p,q.k,Array.isArray(q.x)&&q.x.every(Number.isFinite)?q.x:null)})
  .on('broadcast',{event:'tief'},({payload:q})=>{if(typeof q?.k==='string'&&q.k.length<40)weg.add(q.k)})}
 const sozial=()=>[knopf('💬 Chat','Taste T',openChat),knopf('😄 Gesten','Taste C',()=>zeigEmos(!emoMenu),emoMenu)];

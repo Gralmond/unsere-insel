@@ -76,7 +76,7 @@ function steckbrief(id){const I=TIERE[id];return el('div',{className:'steck'},sc
 const TAP={strand:['streifen','creme','minze'],wald:['blatt','creme','minze'],retro:['retro','creme','streifen'],kuschel:['punkte','creme','nacht']},BOD={strand:['sand','hell'],wald:['holz','gras'],retro:['schach','holz'],kuschel:['rot','hell']};
 const wohnMerk={};
 function wohnung(h){const id=tiles[h]?.b,I=TIERE[id];if(!I||weltY(+h.split('_')[1])||Object.keys(rooms[h]?.items||{}).length)return null;const g=(rooms[h]?.cfg.s|0),k=id+g;if(wohnMerk[k])return wohnMerk[k];
- const S=SIZES[g]||SIZES[0],s=I.stil,W=S.w,l=[[s+'_bett',0,0],[s+'_regal',W-2,0],[s+'_lampe',W-1,0],[s+'_tisch',W-1,2],[s+'_stuhl',W-2,2,1],[s+'_teppich',2,2],[s+'_deko',0,S.d-2],['pflanze',W-1,S.d-1],[s+'_bild',1,0]];
+ const S=SIZES[g]||SIZES[0],s=I.stil,W=S.w,l=[[s+'_bett',0,0],[s+'_regal',W-2,0],[s+'_lampe',W-1,0],[s+'_tisch',W-1,2],[s+'_stuhl',W-2,2,1],[s+'_stuhl',W-1,3,2],[s+'_teppich',2,2],[s+'_deko',0,S.d-2],['pflanze',W-1,S.d-1],[s+'_bild',1,0]];
  l.push(...{a:[['aquarium',1,0]],k:[['herd',1,0],['kuehl',2,0]],g:[['pflanze',1,0],['pflanze',2,0],['pflanze',0,S.d-1]],m:[['retro_deko',1,0],['tv',2,0]]}[I.hobby]);if(W>6)l.push([s+'_sofa',W-3,S.d-2,0],['kamin',4,0]);
  return wohnMerk[k]={cfg:{w:TAP[s][dice(id+'tap',3)],f:BOD[s][dice(id+'bod',2)],b:id},items:setz(l),S}}
 // nachts schlafen die meisten zu Hause
