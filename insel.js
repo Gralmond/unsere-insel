@@ -1,9 +1,9 @@
 // Inselstufen, neue Gebiete, Gelände formen, Kleidung. Wird vor dem Hauptskript geladen.
 // ---------- Gebiete und Gelände ----------
 const AREAS={
- ost:{n:'Kirschblütenufer',d:'Rosa Kirschbäume und viel Platz im Osten',cx:47,cy:14,rx:8,ry:6.5,p:1200,l:2},
- sued:{n:'Palmenstrand',d:'Warmer Sand und Palmen im Süden',cx:18,cy:35.5,rx:9,ry:5.5,p:2800,l:3},
- insel:{n:'Kleine Nebeninsel',d:'Euer Rückzugsort im Südosten, verbunden mit dem Kirschblütenufer und dem Palmenstrand',cx:43,cy:32,rx:6.5,ry:4.6,p:5000,l:4}};
+ ost:{n:'Kirschblütenufer',d:'Rosa Kirschbäume und viel Platz im Osten',cx:51,cy:14,rx:8,ry:6.5,p:1200,l:2},
+ sued:{n:'Palmenstrand',d:'Warmer Sand und Palmen im Süden',cx:18,cy:38.5,rx:9,ry:5.5,p:2800,l:3},
+ insel:{n:'Kleine Nebeninsel',d:'Euer Rückzugsort im Südosten, verbunden mit dem Kirschblütenufer und dem Palmenstrand',cx:45,cy:35.5,rx:6.5,ry:4.6,p:5000,l:4}};
 let gebiet={},landmap={},landV=0; // freigeschaltet · umgeformte Felder ('w' Wasser, 'l' Land)
 const inArea=(k,x,y)=>{const a=AREAS[k],dx=(x+.5-a.cx)/a.rx,dy=(y+.5-a.cy)/a.ry;return dx*dx+dy*dy+(rnd(x,y)-.5)*.12<1};
 const baseLand=(x,y)=>{const dx=(x-19)/16,dy=(y-14)/11.2;return dx*dx+dy*dy+(rnd(x,y)-.5)*.12<1};

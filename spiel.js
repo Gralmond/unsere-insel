@@ -96,7 +96,7 @@ function reelStep(p,dt){
 function caught(p,x){
  const cm=Math.round(x.min+(x.max-x.min)*Math.pow(Math.random(),1.7)),s=stats[p],all=recOf(x.id),neu=!all;
  s.rec=s.rec||{};const o=s.rec[x.id];s.rec[x.id]=o?[Math.max(o[0],cm),o[1]+1,o[2]]:[cm,1,Date.now()];
- s.got['f:'+x.id]=(s.got['f:'+x.id]||0)+1;s.got.nfish=(s.got.nfish||0)+1;
+ s.got['f:'+x.id]=(s.got['f:'+x.id]||0)+1;s.got.nfish=(s.got.nfish||0)+1;neuesPrivat(p,'f:'+x.id,1);
  if(neu)s.got.coin=(s.got.coin||0)+x.r*15;
  bump(p,'fish',1);savePlayer(p);held[p]={i:FISH.indexOf(x),until:Date.now()+3200};
  const best=!neu&&cm>all.cm;
@@ -156,19 +156,19 @@ const money=n=>el('span',{className:'geld'},n.toLocaleString('de-AT')+' ',pearl(
 let panel=null,tab='';
 function openPanel(k,t){
  if(!mode||!ready)return;if(fishing[+mode])endReel(+mode);
- for(const q in keys)keys[q]=false;panel=k;tab=t||{shop:'sell',lex:'alle',kat:'strand',rat:'stufe',inv:'vorrat',bauen:'wege',mode:'t',gard:'stil'}[k]||'';$('panel').style.display='flex';drawPanel()}
+ for(const q in keys)keys[q]=false;panel=k;drueber=null;tab=t||{shop:'sell',lex:'alle',kat:'strand',rat:'stufe',inv:'alles',bauen:'wege',mode:'t',gard:'stil'}[k]||'';$('panel').style.display='flex';drawPanel()}
 function closePanel(){panel=null;$('panel').style.display='none';if(mode)bar()}
 const TITLE={shop:'🛒 Supermarkt',lex:'📖 Insel-Lexikon',day:'📋 Tagesaufgaben'};
 let drawn='';
 function drawPanel(){
  if(!panel)return;const top=$('panelB').scrollTop,p=+mode;
  $('panelT').textContent=TITLE[panel];$('panelM').replaceChildren(money(coins()));
- const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer'],['b','Meeresboden']],kat:[...Object.entries(SETS),['extra','Extras']],inv:INVTABS,bauen:BAUTABS,rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete']],mode:CTABS,gard:[['stil','Aussehen'],...CTABS]}[panel]||[];
+ const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer'],['b','Meeresboden']],kat:[...Object.entries(SETS),['extra','Extras']],inv:INVTABS,bauen:BAUTABS,rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete'],['bewohner','Bewohner']],mode:CTABS,gard:[['stil','Aussehen'],...CTABS]}[panel]||[];
  $('panelN').replaceChildren(...tabs.map(([k,n])=>el('button',{className:k===tab?'p1':'',onclick(){tab=k;drawPanel();$('panelB').scrollTop=0}},n)));
- $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView}[tab]||sellView,home:homeView,kat:katView,craft:craftView,rat:ratView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:lexView,job:jobView,fab:fabView,tier:tierView,bag:bagView,day:dayView}[panel](p));
+ $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView}[tab]||sellView,home:homeView,kat:katView,craft:craftView,rat:tab==='bewohner'?wohnView:ratView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:lexView,job:jobView,truhe:truheView,fab:fabView,tier:tierView,bag:bagView,day:dayView}[panel](p));
  $('panelB').scrollTop=top;drawn=snap()}
 // neu zeichnen, wenn der andere etwas verändert hat
-const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='fab'?Math.floor(Date.now()/4000):0]);
+const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='truhe'?kInhalt():panel==='rat'?dabei().concat(freieHaeuser()):panel==='fab'?Math.floor(Date.now()/4000):0]);
 setInterval(()=>{if(panel&&snap()!==drawn)drawPanel()},700);
 
 // ---------- Supermarkt ----------
@@ -190,6 +190,7 @@ function sellView(p){
  let any=0,fishSum=0;
  for(const q of items){const n=have(q.k);if(n<=0)continue;any++;const c=Math.round(q.c*(h.includes(q.k)?2:1)*(q.k==='bier'?brauPreis(p):1));if(q.k[0]==='f')fishSum+=n*c;
   out.push(row(q.i,q.n+' × '+n,c+' Perlen pro Stück'+(h.includes(q.k)?' · gefragt!':''),el('button',{onclick:()=>sell(p,q.k,1,c)},'1 verkaufen'),el('button',{className:'p1',onclick:()=>sell(p,q.k,n,c)},'Alle +'+n*c+' ',pearl())))}
+ out.push(...privatVerkauf(p));
  if(!any)out.push(el('p',{className:'info'},'Euer Lager ist leer. Geht angeln, ernten oder sammeln und kommt wieder!'));
  return out}
 function buyView(p){

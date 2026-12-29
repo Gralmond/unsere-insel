@@ -11,7 +11,7 @@ const NAMES={
  kuschel:['Kuschelbett','Kuschelsofa','Kuschelstuhl','Kuscheltisch','Kuschelregal','Kuschellampe','Kuschelteppich','Teddybär','Herzbild']};
 const ITEMS=Object.keys(SETS).flatMap(s=>Object.keys(SHAPES).map((f,i)=>{const[w,d,e,p,c,sit]=SHAPES[f];
  return{id:s+'_'+f,n:NAMES[s][i],set:s,form:f,w,d,e,sit,p:s==='wald'?0:p,c:s==='wald'?c:null,pts:Math.round(p/10)}}));
-for(const[id,n,w,d,p,c]of[['werkbank','Werkbank',2,1,0,{wood:10}],['herd','Herd',1,1,450],['kuehl','Kühlschrank',1,1,420],['wanne','Badewanne',2,1,500],['tv','Fernseher',1,1,600],['aquarium','Aquarium',2,1,900],['kamin','Kamin',2,1,0,{stone:40}],['pflanze','Topfpflanze',1,1,60,{wood:3,berry:4}],['strand_doppelbett','Strand-Doppelbett',2,2,620],['wald_doppelbett','Wald-Doppelbett',2,2,0,{wood:45,berry:10}],['retro_doppelbett','Retro-Doppelbett',2,2,620],['kuschel_doppelbett','Kuschel-Doppelbett',2,2,620]])
+for(const[id,n,w,d,p,c]of[['werkbank','Werkbank',2,1,0,{wood:10}],['herd','Herd',1,1,450],['kuehl','Kühlschrank',1,1,420],['wanne','Badewanne',2,1,500],['tv','Fernseher',1,1,600],['aquarium','Aquarium',2,1,900],['kamin','Kamin',2,1,0,{stone:40}],['pflanze','Topfpflanze',1,1,60,{wood:3,berry:4}],['truhe','Truhe',1,1,0,{wood:12}],['strand_doppelbett','Strand-Doppelbett',2,2,620],['wald_doppelbett','Wald-Doppelbett',2,2,0,{wood:45,berry:10}],['retro_doppelbett','Retro-Doppelbett',2,2,620],['kuschel_doppelbett','Kuschel-Doppelbett',2,2,620]])
  ITEMS.push({id,n,set:'extra',form:id.split('_').pop(),...(/bett$/.test(id)?{sit:.42}:{}),w,d,e:'',p,c:c||null,pts:Math.round((p||200)/10)});
 const itemOf=id=>(itemOf.m=itemOf.m||new Map([...ITEMS,...XITEMS].map(i=>[i.id,i]))).get(id);
 const START={werkbank:1,wald_bett:1,wald_stuhl:1,wald_tisch:1,pflanze:1}; // Willkommensgeschenk
@@ -27,7 +27,7 @@ const eigen=h=>rooms[h]=rooms[h]||{cfg:{},items:{}},roomOf=h=>festRoom(h)||eigen
 const sizeOf=h=>festRoom(h)?.S||(kindOf(h)==='fabrik'?FABRIK:0)||SIZES[roomOf(h).cfg.s|0]||SIZES[0];
 function applyRoom(h,cell,d){const r=eigen(h);r.v=(r.v||0)+1;
  if(!cell)r.cfg=d&&typeof d==='object'?d:{};
- else if(d&&itemOf(d.i))r.items[cell]={i:d.i,r:(d.r|0)&3,...(d.i==='kiste'?{t:Number.isFinite(d.t)?d.t:Date.now(),c:Object.fromEntries(Object.entries(d.c||{}).filter(([g,n])=>WARE[g]&&n>0&&n<=KISTE))}:{})};else delete r.items[cell]}
+ else if(d&&itemOf(d.i))r.items[cell]={i:d.i,r:(d.r|0)&3,...(d.i==='truhe'?{c:saubereWare(d.c)}:{}),...(d.i==='kiste'?{t:Number.isFinite(d.t)?d.t:Date.now(),c:Object.fromEntries(Object.entries(d.c||{}).filter(([g,n])=>WARE[g]&&n>0&&n<=KISTE))}:{})};else delete r.items[cell]}
 function setItem(h,cell,v){const q=eigen(h);q.v=(q.v||0)+1;v?q.items[cell]=v:delete q.items[cell];save('rooms/'+h+'/'+cell,v)}
 function setCfg(h,o){const r=roomOf(h);r.cfg={...r.cfg,...o};save('rooms/'+h,r.cfg)}
 const dims=(it,r)=>r&1?[it.d,it.w]:[it.w,it.d];
@@ -46,21 +46,22 @@ function inRoomFree(h,x,z){const S=sizeOf(h),k=occ(h,'')[Math.floor(x)+'_'+Math.
 // ---------- Hinein und hinaus ----------
 const myRoom=()=>mode?chars[+mode].room||null:null;
 const ownerText=o=>o===3?'Euer gemeinsames Haus':o===1||o===2?'Haus von '+chars[o].name:'Freies Haus';
+const wohntIn=t=>TIERE[t.b]?'Haus von '+TIERE[t.b].n:ownerText(t.o);
 function blink(fn){const f=$('fade');f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>f.style.opacity=0,120)},230)}
 function enterHouse(p,x,y){const h=x+'_'+y,c=chars[p];
  blink(()=>{const S=sizeOf(h);c.room=h;c.sit=0;c.x=S.w/2*T;c.y=(S.d-.7)*T;c.dx=0;c.dy=-1;bar();
-  const k=kindOf(h);if(k==='shop')return say('Willkommen im '+SHOPS[shopLvl()-1].n+'!',2500);if(k==='rathaus')return say('Willkommen im Rathaus!',2500);
+  const k=kindOf(h);if(k==='shop')return say('Willkommen im '+SHOPS[shopLvl()-1].n+'!',2500);if(k==='boutique')return say('Willkommen im Kleiderladen!',2500);if(k==='rathaus')return say('Willkommen im Rathaus!',2500);
   if(k==='fabrik')return say(kisten(h).length?'Willkommen in der Fabrik! E an einer Kiste holt alles ab.':'Leere Halle! Mit B baut ihr Betriebe und Förderbänder.',4000);
-  if(!tiles[h]?.o)openPanel('home');else say(ownerText(tiles[h].o)+(Object.keys(roomOf(h).items).length?'':' · Mit B richtet ihr es ein'),3000)})}
+  if(!tiles[h]?.o&&!TIERE[tiles[h]?.b])openPanel('home');else say(wohntIn(tiles[h])+(Object.keys(roomOf(h).items).length?'':' · Mit B richtet ihr es ein'),3000)})}
 function leaveHouse(p){const c=chars[p];if(c.leaving)return;c.leaving=true;setDeco(false);
  blink(()=>{const[x,y]=c.room.split('_').map(Number);c.room=null;c.sit=0;c.leaving=false;c.x=(x+1)*T;c.y=(y+2.3)*T;c.dx=0;c.dy=1;bar()})}
 function actIn(p){const c=chars[p];if(deco)return;if(c.sit)return standUp(c);
  const o=occ(c.room,'');let k=null;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;
  if(!k){const S=sizeOf(c.room);if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)leaveHouse(p);return}
  const v=roomOf(c.room).items[k],it=itemOf(v.i);acts[p]++;
- if(it.id==='werkbank')return openPanel('craft');if(it.open)return openPanel(...it.open);if(it.f)return it.id==='kiste'?abholen():say(dingHint(c.room,k)||it.n,1500);
+ if(it.id==='werkbank')return openPanel('craft');if(it.id==='truhe')return truheAuf({h:c.room,k});if(it.open)return openPanel(...it.open);if(it.f)return it.id==='kiste'?truheAuf({h:c.room,k}):say(dingHint(c.room,k)||it.n,1500);
  if(/bett$/.test(it.form)){const[x,y]=k.split('_').map(Number),[w,d]=dims(it,v.r),q=v.r*Math.PI/2,sx=Math.sin(q),sy=Math.cos(q),mx=x+w/2,my=y+d/2;c.back=[c.x,c.y];
-  const lx=sy,ly=-sx,e=it.w>1?((c.x/T-mx)*lx+(c.y/T-my)*ly>0?.46:-.46):0;c.x=(mx+lx*e+sx*.62)*T;c.y=(my+ly*e+sy*.62)*T;c.sit=1.66;c.dx=sx;c.dy=sy;ruf(p,'💤',4,1);return}
+  const lx=sy,ly=-sx,q2=chars[3-p],platz=e=>!(partnerDa()&&q2.room===c.room&&q2.sit>1&&Math.hypot((mx+lx*e+sx*.62)-q2.x/T,(my+ly*e+sy*.62)-q2.y/T)<.5);let e=it.w>1?((c.x/T-mx)*lx+(c.y/T-my)*ly>0?.46:-.46):0;if(!platz(e)){if(!e||!platz(-e)){c.back=null;return say('Hier liegt schon jemand.',1500)}e=-e}c.x=(mx+lx*e+sx*.62)*T;c.y=(my+ly*e+sy*.62)*T;c.sit=1.66;c.dx=sx;c.dy=sy;sofort=1;if(imBett(p))say('Mit C könnt ihr jetzt kuscheln.',3000);else ruf(p,'💤',4,1);return}
  if(it.sit){const[x,y]=k.split('_').map(Number),[w,d]=dims(it,v.r),q=v.r*Math.PI/2;c.back=[c.x,c.y];
   // auf breiten Möbeln die nähere Seite wählen
   let sx=x+w/2,sy=y+d/2;if(it.form==='sofa'){if(w>1)sx=x+(c.x/T<sx?.5:1.5);else sy=y+(c.y/T<sy?.5:1.5)}
@@ -83,7 +84,7 @@ function decoClick(m){if(!deco)return;const h=myRoom(),p=+mode;decoMove(m);if(in
  if(deco.id){if(!deco.cell)return;const it=itemOf(deco.id);if(!deco.ok)return say('Hier passt es nicht hin.',1200);if(stock(it.id)<1){deco.id=null;return bar()}
   const s=stats[p];s.spent['m:'+it.id]=(s.spent['m:'+it.id]||0)+1;setItem(h,deco.cell.x+'_'+deco.cell.y+it.e,{i:it.id,r:deco.r});savePlayer(p);checkSets(p,h);
   if(stock(it.id)<1)deco.id=null;decoMove(m);bar();return}
- const k=itemAt(h,m);if(k){const v=roomOf(h).items[k];stats[p].got['m:'+v.i]=(stats[p].got['m:'+v.i]||0)+1;setItem(h,k,null);savePlayer(p);deco.id=v.i;deco.r=v.r;decoMove(m);bar()}}
+ const k=itemAt(h,m);if(k){const v=roomOf(h).items[k];if(v.i==='truhe'&&truheLeeren(p,v.c))say('Der Inhalt liegt jetzt im gemeinsamen Inventar.',2500);stats[p].got['m:'+v.i]=(stats[p].got['m:'+v.i]||0)+1;setItem(h,k,null);savePlayer(p);deco.id=v.i;deco.r=v.r;decoMove(m);bar()}}
 function turn(){if(!deco?.id)return drehTeil();if(deco?.id&&itemOf(deco.id).e!=='w')deco.r=(deco.r+1)&3}
 // alle neun Teile eines Stils im selben Haus: einmaliger Bonus
 const setCount=(h,s)=>new Set(Object.values(roomOf(h).items).map(v=>v.i).filter(i=>itemOf(i).set===s)).size;
@@ -110,7 +111,7 @@ function homeView(p){const h=myRoom();if(!h)return[el('p',{className:'info'},'Ge
  const o=tiles[h]?.o||0,cfg=roomOf(h).cfg,n=score(h),S=cfg.s|0,wer=(k,t)=>el('button',{className:o===k?'p1':'',onclick(){const[x,y]=h.split('_').map(Number);setTile(x,y,{...tiles[h],o:k});drawPanel()}},t);
  const pickRow=(list,key,pre)=>el('div',{className:'wahl'},list.map(q=>{const own=!q.p||sum('got',pre+q.id)>0,on=(cfg[key]||list[0].id)===q.id;
   return el('button',{className:on?'p1':'',onclick(){own?(setCfg(h,{[key]:q.id}),drawPanel()):buy(p,q.p,s=>{s.got[pre+q.id]=1;setCfg(h,{[key]:q.id})})}},swatch(q),el('small',{},q.n),own?'':el('small',{},q.p+' ',pearl()))}));
- return[el('p',{className:'info'},'Wer wohnt hier? Ihr könnt jederzeit wechseln, und beide dürfen überall hinein.'),el('div',{className:'reihe'},wer(1,chars[1].name),wer(2,chars[2].name),wer(3,'Wir beide'),wer(0,'Noch frei')),
+ return[el('p',{className:'info'},TIERE[tiles[h]?.b]?'Hier wohnt '+TIERE[tiles[h].b].n+'. Über einen Auszug sprecht ihr im Rathaus, einrichten dürft ihr trotzdem.':'Wer wohnt hier? Ihr könnt jederzeit wechseln. In ein Haus, das „Noch frei“ ist, kann ein Tier einziehen (im Rathaus).'),TIERE[tiles[h]?.b]?'':el('div',{className:'reihe'},wer(1,chars[1].name),wer(2,chars[2].name),wer(3,'Wir beide'),wer(0,'Noch frei')),
   el('h3',{},'Wohnlichkeit'),el('p',{className:'info'},el('b',{className:'sterne'},stars(n)),' '+n+' Punkte'),
   el('h3',{},'Größe'),...SIZES.map((q,i)=>row('📐',q.n,q.w+' × '+q.d+' Felder',i<=S?el('span',{className:'ok'},i===S?'✓ jetzt':'✓'):i===S+1?el('button',{className:'p1',onclick:()=>buy(p,q.p,()=>setCfg(h,{s:i}))},'Ausbauen '+q.p+' ',pearl()):el('span',{className:'zu'},'erst '+SIZES[i-1].n))),
   el('h3',{},'Tapete'),pickRow(WALLS,'w','wp:'),el('h3',{},'Boden'),pickRow(FLOORS,'f','fl:')]}
@@ -130,7 +131,7 @@ const furnView=p=>[shopKopf(),el('p',{className:'info'},'Heute im Angebot, morge
 function hint(){let t='';const p=+mode;
  if(p&&!panel&&!deco&&!fishing[p]){const c=chars[p];
   if(c.room){const S=sizeOf(c.room),o=occ(c.room,'');if(c.sit)t='E: aufstehen';else{let k;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;const it=k&&itemOf(roomOf(c.room).items[k].i);
-    if(it)t=it.id==='werkbank'?'E: Werkbank benutzen':it.h||it.f?dingHint(c.room,k):it.sit?/bett$/.test(it.form)?'E: hinlegen':'E: hinsetzen':'';else if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)t='E: hinausgehen'}}
+    if(it)t=it.id==='werkbank'?'E: Werkbank benutzen':it.id==='truhe'?'E: Truhe öffnen':it.h||it.f?dingHint(c.room,k):it.sit?/bett$/.test(it.form)?'E: hinlegen':'E: hinsetzen':'';else if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)t='E: hinausgehen'}}
   else if(c.swim)t=wasserHint(p);else if(!c.tool&&tierNah(c))t='E: mit '+TIERE[tierNah(c)].n+' reden';else if(!c.tool){const q=target(c);let o=thing(q.x,q.y),k=q.x+'_'+q.y;if(o?.k==='part'){k=o.x+'_'+o.y;o=tiles[k]}
-   if(o?.k==='shop')t='E: '+SHOPS[shopLvl()-1].n+' betreten';if(o?.k==='rathaus')t='E: Rathaus betreten';if(o?.k==='fabrik')t='E: Fabrik betreten';if(o?.k==='boutique')t='E: Kleiderladen';if(o?.k==='house')t='E: eintreten · '+ownerText(o.o);if(!t&&(!o||o.k==='stump')&&amWasser(c))t='E: angeln · F: schwimmen'}}
+   if(o?.k==='shop')t='E: '+SHOPS[shopLvl()-1].n+' betreten';if(o?.k==='rathaus')t='E: Rathaus betreten';if(o?.k==='fabrik')t='E: Fabrik betreten';if(o?.k==='boutique')t='E: Kleiderladen betreten';if(o?.k==='truhe')t='E: Truhe öffnen';if(o?.k==='house')t='E: eintreten · '+wohntIn(o);if(!t&&(!o||o.k==='stump')&&amWasser(c))t='E: angeln · F: schwimmen'}}
  const e=$('hint');if(e.textContent!==t){e.textContent=t;e.style.display=t?'block':'none'}}

@@ -67,18 +67,14 @@ const keysHelp=()=>el('div',{className:'tasten'},KEYS.flatMap(([k,t])=>[el('kbd'
 const fach=(icon,n,name,o={})=>el(o.onclick?'button':'div',{className:'fach'+(o.on?' p1':''),title:name,...(o.onclick?{onclick:o.onclick}:{})},el('span',{className:'ic'},icon),n===''?'':el('b',{className:'zahl'},n),el('small',{},name));
 const leer=(l,min=12)=>[...l,...[...Array(Math.max(0,min-l.length))].map(()=>el('div',{className:'fach leer2'}))];
 function invView(p){
- if(tab==='fisch'){const l=FISH.filter(f=>have('f:'+f.id)>0).map(f=>fach(pic(f),have('f:'+f.id),f.n));if(have('fish')>0)l.unshift(fach('🐟',have('fish'),'Kleiner Fisch'));
-  return[el('div',{className:'faecher'},leer(l)),el('p',{className:'info'},l.length?'Fische verkauft ihr im Supermarkt.':'Noch keine Fische. Stellt euch ans Wasser und drückt E.')]}
- if(tab==='koeder')return bagView(p);
- if(tab==='moebel'){const l=ITEMS.filter(i=>stock(i.id)>0),da=!!myRoom();
-  return[el('div',{className:'faecher'},leer(l.map(i=>fach(thumb(i.id),stock(i.id),i.n,da?{onclick(){closePanel();setDeco(true);hold(i.id)}}:{})))),el('p',{className:'info'},da?'Klickt ein Möbel an, um es hier aufzustellen.':'Geht in ein Haus, um Möbel aufzustellen.'),el('button',{onclick:()=>openPanel('kat')},'📚 Möbelkatalog öffnen')]}
+ if(tab!=='kleid')return invZwei(p);
  if(tab==='kleid'){const l=CLOTHES.filter(c=>c.p&&ownsC(c));
   return[el('div',{className:'faecher'},leer(l.map(c=>{const src=window.figurBild?.(cleanLook({...chars[p].look,[c.s]:c.id}),chars[p].col,c.s);return fach(src?el('img',{src,className:'mb',alt:''}):'👕','',c.n,{on:chars[p].look[c.s]===c.id,onclick:()=>wear({[c.s]:chars[p].look[c.s]===c.id?(c.s==='o'?0:null):c.id})})}))),el('p',{className:'info'},l.length?'Anklicken zum An- und Ausziehen.':'Noch nichts gekauft. Baut einen Kleiderladen!'),el('button',{onclick:()=>openPanel('gard')},'👕 Garderobe öffnen')]}
- return[el('div',{className:'faecher'},leer([...GOODS.filter(q=>q[0]!=='fish').map(([k,n])=>fach(RES[k],Math.max(0,have(k)),n)),fach('🐟',fishStock(),'Fische',{onclick(){tab='fisch';drawPanel()}})])),el('p',{className:'info'},'Alles hier gehört euch beiden. Bäume, Steine und Büsche wachsen nach.')]}
+}
 
 // ---------- Baumenü ----------
-const BGROUP={wege:['path','fence','steg'],garten:['field','flower'],deko:['bench','lamp'],haus:GEB,land:['dig','fill']};
-const BINFO={path:'Steinplatten',fence:'Verbindet sich von selbst',steg:'Holzsteg über das Wasser',field:'Möhren, wachsen in einer Minute',flower:'Bunte Blüten',bench:'Zum Ausruhen',lamp:'Gemütliches Licht',...BSUB,...GSUB};
+const BGROUP={wege:['path','fence','steg'],garten:['field','flower'],deko:['bench','lamp','truhe'],haus:GEB,land:['dig','fill']};
+const BINFO={path:'Steinplatten',fence:'Verbindet sich von selbst',steg:'Holzsteg über das Wasser',field:'Möhren, wachsen in einer Minute',flower:'Bunte Blüten',bench:'Zum Ausruhen',lamp:'Gemütliches Licht',truhe:'Lagert, was ihr hineinlegt',...BSUB,...GSUB};
 let lastTool=0;
 function bauMenu(p){const l=lvl();
  return[tab==='land'&&l<2?el('p',{className:'info'},'Wasser und Land formt ihr ab der Stufe ',el('b',{},'Dorf'),'. Steigt im Rathaus auf!'):'',
@@ -88,7 +84,7 @@ function bauMenu(p){const l=lvl();
   tab==='land'&&undo.length?row('↩️','Letzte Änderung rückgängig','Ihr bekommt die Perlen zurück',el('button',{className:'p1',onclick:()=>undoLand(p)},'Rückgängig')):'',
   el('div',{className:'reihe'},el('button',{onclick(){pick(p,9);closePanel()}},'🧹 Entfernen (X)'),el('span',{className:'info'},'Entfernt auch Bäume, Sträucher und Steine. Vorrat: '+['wood','stone','berry'].map(r=>Math.max(0,have(r))+' '+RES[r]).join('  ')))]}
 Object.assign(TITLE,{inv:'🎒 Inventar',bauen:'🔨 Bauen',pause:'🏝️ Pause'});
-const INVTABS=[['vorrat','Vorräte'],['fisch','Fische'],['koeder','Köder'],['moebel','Möbel'],['kleid','Kleidung']],BAUTABS=[['wege','Wege und Zäune'],['garten','Garten'],['deko','Deko'],['haus','Gebäude'],['land','Gelände']];
+const INVTABS=[['alles','Alles'],['vorrat','Vorräte'],['fisch','Fische'],['koeder','Köder'],['moebel','Möbel'],['kleid','Kleidung']],BAUTABS=[['wege','Wege und Zäune'],['garten','Garten'],['deko','Deko'],['haus','Gebäude'],['land','Gelände']];
 
 // Unten steht nur, was gerade gebraucht wird
 function outBar(){const p=+mode,i=p?chars[p].tool:0,t=TOOLS[i],b=(k,s,fn,on)=>el('button',{className:on?'p1':'',onclick(e){e.currentTarget.blur();fn()}},k,el('small',{},s));

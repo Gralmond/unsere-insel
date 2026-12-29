@@ -11,12 +11,14 @@ const EINR=[
  [['angelregal',0,0],['kuehlregal',2,0],['obstkiste',4,0],['obstkiste',5,0],['podest',6,0],['kasse',6,3],['ladenregal',1,2],['ladenregal',1,4],['pflanze',0,6],['pflanze',7,6],['plakat',2,0],['plakat',5,0]],
  [['angelregal',0,0],['kuehlregal',2,0],['kuehlregal',4,0],['obstkiste',6,0],['obstkiste',7,0],['podest',8,0],['ladenregal',1,2],['ladenregal',1,4],['ladenregal',4,2],['obstkiste',7,2],['obstkiste',8,2],['kasse',7,5],['pflanze',0,7],['pflanze',9,7],['plakat',3,0],['plakat',6,0],['plakat',7,0]],
  [['angelregal',0,0],['kuehlregal',2,0],['kuehlregal',4,0],['kuehlregal',6,0],['obstkiste',8,0],['obstkiste',9,0],['podest',10,0],['podest',12,0],['ladenregal',1,2],['ladenregal',1,4],['ladenregal',1,6],['ladenregal',4,2],['ladenregal',4,4],['ladenregal',8,2],['ladenregal',8,4],['obstkiste',12,2],['obstkiste',12,3],['kasse',11,5],['kasse',11,7],['pflanze',0,8],['pflanze',13,8],['plakat',3,0],['plakat',5,0],['plakat',8,0],['plakat',9,0]]];
-const RATRAUM=[['laeufer',5,4],['tresen',4,2],['kartentisch',9,3],['aushang',1,3],['rbank',1,6],['rbank',9,6],['saeule',3,0],['saeule',8,0],['wappen',5,0],['wappen',6,0],['retro_regal',1,0],['retro_regal',2,0],['retro_regal',9,0],['retro_regal',10,0],['pflanze',0,0],['pflanze',11,0],['pflanze',0,7],['pflanze',11,7],['wald_bild',2,0],['strand_bild',9,0]];
+const RATRAUM=[['laeufer',5,4],['tresen',4,2],['kartentisch',9,4],['aushang',1,3],['wohnamt',9,2],['rbank',1,6],['saeule',3,0],['saeule',8,0],['wappen',5,0],['wappen',6,0],['retro_regal',1,0],['retro_regal',2,0],['retro_regal',9,0],['retro_regal',10,0],['pflanze',0,0],['pflanze',11,0],['pflanze',0,7],['pflanze',11,7],['wald_bild',2,0],['strand_bild',9,0]];
+const MODERAUM=[['kleiderstange',0,0],['kleiderstange',2,0],['hutregal',4,0],['brillentisch',6,0],['taschenwand',7,0],['puppe',9,0],['anprobe',0,2],['puppe',9,3],['kleiderstange',7,3],['kuschel_sofa',2,3],['modekasse',7,5],['pflanze',0,6],['pflanze',9,6],['kuschel_teppich',4,3],['kuschel_bild',2,0],['plakat',1,0]];
 const feste={};
 function festRoom(h){const k=kindOf(h);if(k==='shop'){const l=shopLvl();return feste[l]=feste[l]||{cfg:{w:'laden',f:'ladenboden',lv:l},items:setz(EINR[l-1]),S:SHOPS[l-1]}}
+ if(k==='boutique')return feste.mode=feste.mode||{cfg:{w:'mode',f:'parkett'},items:setz(MODERAUM),S:{w:10,d:7}};
  if(k==='rathaus')return feste.rat=feste.rat||{cfg:{w:'rat',f:'parkett'},items:setz(RATRAUM),S:{w:12,d:8}};return null}
 const FABRIK={w:15,d:15};
-const XWALLS=[{id:'laden',a:'#e3f5ec',b:'#c3e8d8',m:'streifen'},{id:'rat',a:'#efe6f7',b:'#ded0ee',m:'streifen'},{id:'werk',a:'#d8dfe4',b:'#c7d0d7',m:'fliesen'}],
+const XWALLS=[{id:'mode',a:'#fde4ec',b:'#f9d0de',m:'streifen'},{id:'laden',a:'#e3f5ec',b:'#c3e8d8',m:'streifen'},{id:'rat',a:'#efe6f7',b:'#ded0ee',m:'streifen'},{id:'werk',a:'#d8dfe4',b:'#c7d0d7',m:'fliesen'}],
  XFLOORS=[{id:'ladenboden',a:'#fbf6ea',b:'#e6dcc4',m:'fliesen'},{id:'parkett',a:'#c98f56',b:'#b0763f',m:'dielen'},{id:'beton',a:'#c5c9c6',b:'#b3b8b5',m:'fliesen'}];
 // Wer drinnen steht, wenn der Laden wächst, landet vorn an der Tür
 function shopPaid(p,l){const n=shopLvl();if(n<=l)return;const c=chars[p],h=c.room;if(h&&kindOf(h)==='shop'){c.x=SHOPS[n-1].w/2*T;c.y=(SHOPS[n-1].d-.9)*T}
@@ -33,8 +35,10 @@ const MACH={
 const XITEMS=[...[['band','Förderband',5],['weiche','Verteiler',40],['kiste','Lagerkiste',200]].map(([id,n,p])=>({id,n,w:1,d:1,e:'',p,f:1})),
  ...Object.entries(MACH).map(([id,m])=>({id,n:m.n,w:2,d:2,e:'',p:m.p,f:1})),
  {id:'kasse',n:'Kasse',w:2,d:1,open:['shop','sell'],h:'E: verkaufen'},{id:'angelregal',n:'Angelregal',w:2,d:1,open:['shop','buy'],h:'E: Angeln und Material'},{id:'podest',n:'Möbelecke',w:2,d:1,open:['shop','moebel'],h:'E: Möbel ansehen'},
+ {id:'kleiderstange',n:'Kleiderstange',w:2,d:1,open:['mode','o'],h:'E: Kleidung ansehen'},{id:'hutregal',n:'Hutregal',w:2,d:1,open:['mode','t'],h:'E: Hüte ansehen'},{id:'brillentisch',n:'Brillentisch',w:1,d:1,open:['mode','g'],h:'E: Brillen ansehen'},{id:'taschenwand',n:'Rucksackwand',w:2,d:1,open:['mode','b'],h:'E: Für den Rücken'},
+ {id:'anprobe',n:'Anprobe',w:1,d:1,open:['gard','stil'],h:'E: umziehen und stylen'},{id:'modekasse',n:'Kasse',w:2,d:1,open:['mode','o'],h:'E: einkaufen'},{id:'puppe',n:'Schaufensterpuppe',w:1,d:1},
  {id:'obstkiste',n:'Obstkiste',w:1,d:1},{id:'kuehlregal',n:'Kühlregal',w:2,d:1},{id:'ladenregal',n:'Ladenregal',w:2,d:1},{id:'plakat',n:'Plakat',w:1,d:1,e:'w'},
- {id:'tresen',n:'Empfang',w:4,d:1,open:['rat','stufe'],h:'E: Inselstufe'},{id:'kartentisch',n:'Kartentisch',w:2,d:2,open:['rat','karte'],h:'E: Karte und Gebiete'},{id:'aushang',n:'Aushang',w:2,d:1,open:['day'],h:'E: Tagesaufgaben'},
+ {id:'tresen',n:'Empfang',w:4,d:1,open:['rat','stufe'],h:'E: Inselstufe'},{id:'kartentisch',n:'Kartentisch',w:2,d:2,open:['rat','karte'],h:'E: Karte und Gebiete'},{id:'wohnamt',n:'Wohnungsamt',w:2,d:1,open:['rat','bewohner'],h:'E: Wer zieht ein?'},{id:'aushang',n:'Aushang',w:2,d:1,open:['day'],h:'E: Tagesaufgaben'},
  {id:'rbank',n:'Bank',w:2,d:1,sit:.4,form:'sofa'},{id:'saeule',n:'Säule',w:1,d:1},{id:'wappen',n:'Wappen',w:1,d:1,e:'w'},{id:'laeufer',n:'Läufer',w:2,d:4,e:'r'}].map(i=>({e:'',pts:0,set:'fest',...i}));
 Object.assign(START,{band:14,kiste:1,baum:1}); // Startpaket für die erste Fabrik
 const WARE={wood:'Holz',stone:'Stein',berry:'Obst',veg:'Möhren',brett:'Bretter',ziegel:'Ziegel',bier:'Inselbräu'};
@@ -118,4 +122,4 @@ function fabView(){const h=inFab();if(!h)return[el('p',{className:'info'},'Geht 
 Object.assign(TITLE,{fab:'🏭 Fabrik'});
 // Hinweis für das, was vor der Figur steht
 function dingHint(h,k){const v=roomOf(h).items[k],it=itemOf(v.i);if(it.h)return it.h;if(!it.f||v.i==='band'||v.i==='weiche')return'';const n=flows(h).N[k],l=lage(h,n);
- if(v.i==='kiste')return'E: alles abholen · '+Math.floor(total(inhalt(h,k))+1e-6)+' von '+KISTE;return it.n+(l?' · '+l:' · läuft')}
+ if(v.i==='kiste')return'E: Lagerkiste öffnen · '+Math.floor(total(inhalt(h,k))+1e-6)+' von '+KISTE;return it.n+(l?' · '+l:' · läuft')}
