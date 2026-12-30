@@ -94,14 +94,16 @@ function sell(p,key,n,price){n=Math.min(n,have(key));if(n<=0)return;const s=stat
  s.spent[key]=(s.spent[key]||0)+n;s.got.coin=(s.got.coin||0)+g;s.got.sold=(s.got.sold||0)+g;bump(p,'sell',g);savePlayer(p);say('Verkauft: +'+g+' Perlen',1500);drawPanel()}
 function buy(p,price,fn){if(coins()<price)return say('Dafür habt ihr noch nicht genug Perlen.');
  const s=stats[p],l=shopLvl(),laden=panel==='shop';s.spent.coin=(s.spent.coin||0)+price;fn(s);if(laden){s.got.shop=(s.got.shop||0)+price;shopPaid(p,l)}savePlayer(p);drawPanel()}
-const row=(icon,name,sub,...right)=>el('div',{className:'ware'},el('span',{className:'ic'},icon),el('div',{className:'mid'},el('b',{},name),el('small',{},sub)),...right);
+const row=(icon,name,sub,...right)=>el('div',{className:'ware'},el('span',{className:'ic'},icon),el('div',{className:'mid'},el('b',{},...[name].flat()),el('small',{},sub)),...right);
+// Hinweis beim Verkaufen: diese Art hängt noch nicht im Museum
+const fehltM=k=>k.slice(0,2)==='f:'&&!ausg(k.slice(2))?el('span',{className:'fehltm'},' (fehlt im Museum)'):'';
 function sellView(p){
  const h=hot(),out=[personalKopf('shop'),shopKopf()],items=[...GOODS.map(([k,n,c])=>({k,n,c,i:RES[k]})),...FISH.map(f=>({k:'f:'+f.id,n:f.n,c:f.p,i:have('f:'+f.id)>0?pic(f):''}))];
  const hs=items.filter(q=>h.includes(q.k)).map(q=>q.n);
  out.push(el('p',{className:'info'},'Heute besonders gefragt (doppelter Preis): ',el('b',{},hs.join(' und '))));
  let any=0,fishSum=0;
  for(const q of items){const n=have(q.k);if(n<=0)continue;any++;const c=Math.round(q.c*(h.includes(q.k)?2:1)*(q.k==='bier'?brauPreis(p):1));if(q.k[0]==='f')fishSum+=n*c;
-  out.push(row(q.i,q.n+' × '+n,c+' Perlen pro Stück'+(h.includes(q.k)?' · gefragt!':''),el('button',{onclick:()=>sell(p,q.k,1,c)},'1 verkaufen'),el('button',{className:'p1',onclick:()=>sell(p,q.k,n,c)},'Alle +'+mitPlus('shop',n*c)+' ',pearl())))}
+  out.push(row(q.i,[q.n+' × '+n,fehltM(q.k)],c+' Perlen pro Stück'+(h.includes(q.k)?' · gefragt!':''),el('button',{onclick:()=>sell(p,q.k,1,c)},'1 verkaufen'),el('button',{className:'p1',onclick:()=>sell(p,q.k,n,c)},'Alle +'+mitPlus('shop',n*c)+' ',pearl())))}
  out.push(...privatVerkauf(p));
  if(!any)out.push(el('p',{className:'info'},'Euer Lager ist leer. Geht angeln, ernten oder sammeln und kommt wieder!'));
  return out}
@@ -111,14 +113,17 @@ function buyView(p){
  out.push(el('h3',{},'Deine Angelrute'));
  RODS.slice(1,4).forEach((r,j)=>out.push(rutenReihe(p,r,fn=>el('button',{className:'p1',onclick:()=>buy(p,r.p,fn)},r.p+' ',pearl()),j+1>l&&abLaden(j+1))));out.push(el('p',{className:'info'},'Weitere Ruten und Köder gibt es im Anglershop auf der großen Insel.'));
  out.push(el('h3',{},'Zum Tauchen'),row('🤿','Taucheranzug','Nur für dich: im Meer untertauchen und Meerestiere finden',hatAnzug(p)?el('span',{className:'ok'},'✓ gekauft'):ANZUG.ab>l?abLaden(ANZUG.ab):el('button',{className:'p1',onclick:()=>buy(p,ANZUG.p,s=>{s.got.anzug=1;say('Taucheranzug gekauft! Spring mit F ins Meer und tauche mit E.',4000)})},ANZUG.p+' ',pearl())));
+ out.push(el('h3',{},'Werkzeug'),sammlerReihe(p));
  out.push(el('h3',{},'Baumaterial (je 10 Stück)'));
  for(const[k,n,c,a]of[['wood','Holz',50,1],['stone','Stein',70,2],['berry','Obst',90,3]])out.push(row(RES[k],n,'Vorrat: '+Math.max(0,have(k)),a>l?abLaden(a):el('button',{className:'p1',onclick:()=>buy(p,c,s=>{s.got['x'+k]=(s.got['x'+k]||0)+10;say('+10 '+n,1500)})},c+' ',pearl())));
  return out}
 // ---------- Tagesaufgaben ----------
 const TEAM=[['fish',5,n=>`Fangt zusammen ${n} Fische`],['wood',18,n=>`Sammelt zusammen ${n} Holz`],['stone',8,n=>`Sammelt zusammen ${n} Steine`],['berry',8,n=>`Pflückt zusammen ${n} Obst`],['veg',8,n=>`Erntet zusammen ${n} Möhren`],['sell',120,n=>`Verdient ${n} Perlen im Supermarkt`],['build',4,n=>`Baut zusammen ${n} Dinge`]];
 const BOTH=[['fish',2,n=>`Jeder von euch fängt ${n} Fische`],['wood',6,n=>`Jeder von euch sammelt ${n} Holz`],['berry',3,n=>`Jeder von euch pflückt ${n} Obst`],['veg',4,n=>`Jeder von euch erntet ${n} Möhren`],['build',2,n=>`Jeder von euch baut ${n} Dinge`]];
+// Schwerer und besser bezahlt mit jeder Stufe. Es zählt immer, was ihr insgesamt erreicht habt, nicht die Insel, auf der ihr steht.
+const aufStufe=()=>lvl()+lvl2()-1,aufLohn=(n,s=aufStufe())=>Math.round(n*(1+1.1*(s-1)+.25*(s-1)**2)/10)*10,aufZahl=([k,n,t],s=aufStufe())=>[k,Math.round(n*(1+(k==='build'?.25:k==='sell'?1.2:.5)*(s-1))),t];
 function tasks(d=today()){const a=dice(d+'a',TEAM.length);let b=dice(d+'b',TEAM.length-1);if(b>=a)b++;const c=dice(d+'c',BOTH.length);
- return[{t:TEAM[a],lohn:40},{t:TEAM[b],lohn:40},{t:BOTH[c],lohn:90,both:true}]}
+ return[{t:aufZahl(TEAM[a]),lohn:aufLohn(40)},{t:aufZahl(TEAM[b]),lohn:aufLohn(40)},{t:aufZahl(BOTH[c]),lohn:aufLohn(90),both:true}]}
 const dayOf=p=>stats[p].day?.d===today()?stats[p].day:{d:today(),c:{},done:[]};
 const count=(p,k)=>dayOf(p).c[k]||0;
 const isDone=i=>dayOf(1).done.includes(i)||dayOf(2).done.includes(i);
@@ -128,11 +133,11 @@ function bump(p,k,n){const s=stats[p];s.day=dayOf(p);s.day.c[k]=(s.day.c[k]||0)+
 function checkDay(p){let ch=false;const s=stats[p];
  tasks().forEach((q,i)=>{if(!isDone(i)&&reached(q)){s.day=dayOf(p);s.day.done.push(i);s.got.coin=(s.got.coin||0)+mitPlus('rathaus',q.lohn);ch=true;
   setTimeout(()=>say('✅ Tagesaufgabe geschafft: +'+mitPlus('rathaus',q.lohn)+' Perlen',4000),1300);
-  if([0,1,2].every(isDone)){s.got.stamp=(s.got.stamp||0)+1;const n=sum('got','stamp');if(n%5===0){s.got.coin+=400;setTimeout(()=>say('🎉 Stempelheft voll: +400 Perlen!',5000),5400)}}}});
+  if([0,1,2].every(isDone)){s.got.stamp=(s.got.stamp||0)+1;const n=sum('got','stamp');if(n%5===0){s.got.coin=(s.got.coin||0)+aufLohn(400);setTimeout(()=>say('🎉 Stempelheft voll: +'+aufLohn(400)+' Perlen!',5000),5400)}}}});
  return ch}
 function dayView(){
  const st=sum('got','stamp'),voll=st%5||(st&&[0,1,2].every(isDone)?5:0);
- return[...tasks().map((q,i)=>{const[k,n,t]=q.t,ok=isDone(i),a=count(1,k),b=count(2,k);
+ return[el('p',{className:'info'},'Aufgabenstufe ',el('b',{},aufStufe()+' von '+(LEVELS.length+LEVELS2.length-1)),': Mit jeder Inselstufe werden die Aufgaben schwerer und der Lohn höher.'),...tasks().map((q,i)=>{const[k,n,t]=q.t,ok=isDone(i),a=count(1,k),b=count(2,k);
    return row(ok?'✅':q.both?'💞':'⭐',t(n),ok?'Geschafft!':q.both?`${chars[1].name}: ${Math.min(a,n)}/${n} · ${chars[2].name}: ${Math.min(b,n)}/${n}`:`${Math.min(a+b,n)} von ${n}`,el('span',{className:ok?'ok':'geld'},'+'+mitPlus('rathaus',q.lohn)+' ',pearl()))}),
   el('h3',{},'Stempelheft'),el('div',{className:'stempel'},[0,1,2,3,4].map(i=>el('span',{className:i<voll?'an':''},i<voll?'🐚':''))),
-  el('p',{className:'info'},'Für jeden Tag mit allen drei Aufgaben gibt es einen Stempel. Fünf Stempel bringen 400 Perlen. Verpasste Tage kosten nichts, morgen gibt es neue Aufgaben.')]}
+  el('p',{className:'info'},'Für jeden Tag mit allen drei Aufgaben gibt es einen Stempel. Fünf Stempel bringen '+aufLohn(400)+' Perlen. Verpasste Tage kosten nichts, morgen gibt es neue Aufgaben.')]}

@@ -30,6 +30,8 @@ const gastRaum=i=>(90+i)+(meineWelt()?'_98':'_99'),raumNr=h=>/^9[0-5]_9[89]$/.te
 const hotelOrt=()=>ix().k[meineWelt()].hotel,HZK=i=>(meineWelt()?'h2:':'hz:')+i;
 const zimmerDa=i=>i<2||sum('got',HZK(i))>0,zimmerZahl=()=>[0,1,2,3,4,5].filter(zimmerDa).length;
 const nachtNr=(t=Date.now())=>Math.floor((t/6e4+(window.testZeit||0)-20)/40); // eine Hotelnacht = ein ganzer Spieltag
+// für die Ziele: fertige Zimmer beider Hotels, egal auf welcher Insel man gerade steht
+const zimmerAlle=()=>[0,1].reduce((a,w)=>a+(ix().k[w].hotel?[0,1,2,3,4,5].filter(i=>{const v=Object.values(eigen((90+i)+(w?'_98':'_99')).items);return(i<2||sum('got',(w?'h2:':'hz:')+i)>0)&&v.length>=3&&v.some(q=>/bett$/.test(itemOf(q.i).form||''))}).length:0),0);
 const bezugsfertig=i=>zimmerDa(i)&&Object.keys(eigen(gastRaum(i)).items).length>=3&&Object.values(eigen(gastRaum(i)).items).some(v=>/bett$/.test(itemOf(v.i).form||''));
 const sterneVon=i=>{const n=score(gastRaum(i));return n?Math.min(5,1+Math.floor(n/110)):0};
 const zimmerPreis=i=>bezugsfertig(i)?mitPlus('hotel',Math.round(18+Math.min(700,score(gastRaum(i)))*.16)):0;

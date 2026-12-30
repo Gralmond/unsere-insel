@@ -26,8 +26,8 @@ const lvl2=()=>1+[2,3,4,5].filter(k=>sum('got','gs:'+k)>0).length;
 const imEinsatz=()=>ix().alle.length,wohntGross=()=>ix().alle.filter(id=>weltY(+hausVon(id).split('_')[1])===1);
 const gluecklich=()=>wohntGross().filter(id=>sum('got','hw:'+id)>0);
 function worth2(){const n={};for(const h in tiles)if(weltY(+h.slice(h.indexOf('_')+1))){const k=tiles[h].k;n[k]=(n[k]||0)+1}const c=k=>n[k]||0,L=LADENK.filter(k=>c(k));
- return[['Bewohner auf der großen Insel',wohntGross().length*15,56*15],['Nach Wunsch eingerichtet',gluecklich().length*35,56*35],['Gebäude',Math.min(6,['rathaus','shop','boutique','fabrik','hotel','museum'].filter(k=>c(k)||k==='museum'&&c('museumg')).length)*30,180],['Ausgebaute Läden',L.reduce((a,k)=>a+ladenLvl(k)*25,0),600],
-  ['Ausstellungsstücke im Museum',museumZahl()*4,MUSEUMMAX()*4],['Deko und Pflanzen',Math.min(300,(c('bench')+c('lamp')+c('flower')+c('fence')+c('deko')+c('dekob')+c('dekov')+c('dekog'))*3),300],['Wege und Stege',Math.min(120,c('path')+c('steg')+bodenZahl(1)),120]]}
+ return[['Bewohner auf der großen Insel',wohntGross().length*15,56*15],['Nach Wunsch eingerichtet',gluecklich().length*35,56*35],['Gebäude',Math.min(6,['rathaus','shop','boutique','fabrik','hotel','museum'].filter(k=>c(k)||k==='museum'&&c('museumg')).length)*30,180],['Ausgebaute Läden',L.reduce((a,k)=>a+ladenLvl(k)*25,0),LADENK.length*100],
+  ['Ausstellungsstücke im Museum',Math.round(520*Math.sqrt(museumZahl()/MUSEUMMAX())),520],['Deko und Pflanzen',Math.min(300,(c('bench')+c('lamp')+c('flower')+c('fence')+c('deko')+c('dekob')+c('dekov')+c('dekog'))*3),300],['Wege und Stege',Math.min(120,c('path')+c('steg')+bodenZahl(1)),120]]}
 const points2=()=>worth2().reduce((a,q)=>a+q[1],0);
 function ascend2(p){const l=lvl2(),n=LEVELS2[l];if(!n||points2()<n.p)return;const s=stats[p];s.got['gs:'+(l+1)]=1;s.got.coin=(s.got.coin||0)+n.lohn;savePlayer(p);say('🎉 Eure große Insel ist jetzt: '+n.n+'! +'+n.lohn+' Perlen',6000);drawPanel();bar()}
 function ratView2(p){const l=lvl2(),n=LEVELS2[l],P=points2();if(tab==='karte')return[islandMap()];
