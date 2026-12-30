@@ -29,12 +29,12 @@ function karteBild(w){const B=kBild[w],key=tilesV+'|'+bodenV+'|'+landCheck.v+'|'
  return c}
 const imBild=p=>(p===+mode||remote[p]&&Date.now()-remote[p].seen<4000);
 // Ort einer Figur auf der Karte; wer drinnen ist, erscheint am Gebäude
-function kOrt(p){const c=chars[p];if(!c.room)return[c.x/T,c.y/T];let h=c.room;if(+h.split('_')[0]>89){const w=raumWelt(h);h=(HALLE[h]?ix().k[w].museum:ix().k[w].hotel)||null;if(!h)return null}const[x,y]=h.split('_').map(Number);return[x+1,y+1]}
+function kOrt(p){const c=chars[p];if(!c.room)return[c.x/T,c.y/T];let h=c.room;if(+h.split('_')[0]>89){const w=raumWelt(h);h=(HALLE[h]?ix().k[w].museum:ix().k[w].hotel)||null;if(!h)return null}const[x,y]=h.split('_').map(Number),[a,b]=mitteVon(tiles[h]?.k);return[x+a,y+b]}
 const kwelt=p=>chars[p].room?raumWelt(chars[p].room):weltY(chars[p].y/T);
 let karteW=null,karteInfo='';
 function grosseKarte(w=meineWelt()){const Q=REG[w],H0=Q.y1-Q.y0,b=karteBild(w),c=el('canvas',{width:b.width,height:b.height});c.getContext('2d').drawImage(b,0,0);
  const info=el('p',{className:'info karteinfo'},karteInfo||'Zeigt auf ein Gebäude oder Haus, um zu sehen, was es ist.'),box=el('div',{className:'karte2',style:`width:min(100%,calc((94vh/var(--zf) - ${grossFrei()?250:200}px)*${(Q.x1/H0).toFixed(3)}))`},c),pin=(x,y,cls,txt,...k)=>{const e=el('button',{className:'pin '+cls,title:txt,ariaLabel:txt,style:`left:${x/Q.x1*100}%;top:${(y-Q.y0)/H0*100}%`,onclick:()=>info.textContent=karteInfo=txt,onmouseenter:()=>info.textContent=txt},...k);box.append(e);return e};
- for(const h in tiles){const t=tiles[h],[x,y]=h.split('_').map(Number);if(weltY(y)!==w)continue;const G=KGEB[t.k];if(G){const e=pin(x+1,y+1,'geb',t.k==='shop'?SHOPS[shopLvl()-1].n:LADEN[t.k]||t.k==='museum'?ladenName(t.k):toolOf(t.k).n,G[0]);e.style.background=G[1]}
+ for(const h in tiles){const t=tiles[h],[x,y]=h.split('_').map(Number);if(weltY(y)!==w)continue;const G=KGEB[mk(t.k)],[mx,my]=mitteVon(t.k);if(G){const e=pin(x+mx,y+my,'geb',t.k==='shop'?SHOPS[shopLvl()-1].n:LADEN[t.k]||mk(t.k)==='museum'?ladenName(mk(t.k)):toolOf(t.k).n,G[0]);e.style.background=G[1]}
   else if(t.k==='house'){const I=TIERE[t.b];pin(x+1,y+1.05,'haus',wohntIn(t),I?bildSpaeter(t.b,''):t.o?'💛':'')}}
  for(const s of STEGE)if(anB(s)&&weltY(s.y0)===w)pin(s.boot<0?s.x0-1:s.x1+1,s.y0+1,'geb boot','Boot zur '+(w?'Hauptinsel':'großen Insel'),'⛵');
  box.fig=[1,2].map(p=>{const e=el('div',{className:'ich'+(p===+mode?' selbst':'')},el('span',{},chars[p].name));e.style.setProperty('--c',chars[p].col);box.append(e);return e});box.w=w;grosseKarte.box=box;karteFiguren();
@@ -61,15 +61,18 @@ let plan=null; // {x,z Blick, trag: angehobenes Teil, fl: Fläche, von: Startfel
 function planStart(p){const c=chars[p],h=ix().k[meineWelt()].rathaus;if(!h||plan||fishing[p]||!planerDa())return;const[x,y]=h.split('_').map(Number);closePanel();blink(()=>{c.room=null;c.sit=0;c.x=(x+1)*T;c.y=(y+2.3)*T;c.dx=0;c.dy=1;sofort=1;plan={x:x+1,z:y+2,fl:false,raster:true,rueck:[],strich:0};document.body.classList.add('plant');window.planZoom?.(1);pick(p,0);say('Stadtplaner: Mit WASD oder dem Mausrad bewegt ihr den Blick. Klickt etwas an, um es zu versetzen.',6000)})}
 function planEnde(p){if(!plan)return;if(plan.trag)planAblegen();blink(()=>{plan=null;document.body.classList.remove('plant');window.planZoom?.(0);pick(p,0);const h=ix().k[meineWelt()].rathaus,c=chars[p];if(h){const[x,y]=h.split('_').map(Number);c.x=(x+1)*T;c.y=(y+2.3)*T}sofort=1;bar()})}
 const planBasis=(x,y)=>{let o=thing(x,y);if(o?.k==='part'){({x,y}=o)}const t=tiles[x+'_'+y];return t&&!['cut','frei'].includes(t.k)?{x,y,t}:null};
-const felder=(k,x,y)=>BIG.includes(k)?[[x,y],[x+1,y],[x,y+1],[x+1,y+1]]:k==='dekob'?[[x,y],[x+1,y]]:k==='dekov'?[[x,y],[x,y+1]]:[[x,y]];
+const felder=(k,x,y)=>k==='museumg'?[...Array(20)].map((_,i)=>[x+i%5,y+Math.floor(i/5)]):BIG.includes(k)?[[x,y],[x+1,y],[x,y+1],[x+1,y+1]]:k==='dekob'?[[x,y],[x+1,y]]:k==='dekov'?[[x,y],[x,y+1]]:[[x,y]];
 // Art nach dem Drehen: 2x1-Teile liegen quer (dekob) oder längs (dekov)
 const planK=q=>['dekob','dekov'].includes(q.t.k)&&q.r!==undefined?q.r&1?'dekov':'dekob':q.t.k;
-function planPasst(q,x,y){const eigen=(a,b)=>felder(q.t.k,q.x,q.y).some(([u,v])=>u===a&&v===b);return felder(planK(q),x,y).every(([a,b])=>{const o=thing(a,b),g=ground(a,b);return weltY(b)===weltY(q.y)&&(q.t.k==='steg'?g==='water':g!=='water')&&!(g==='sand'&&q.t.k==='field')&&(eigen(a,b)||!o||o.k==='stump')&&!bridgeSite(a+.5,b+.5)})}
-const drinWer=(h,k)=>[1,2].some(q=>q!==+mode&&remote[q]&&Date.now()-remote[q].seen<4000&&(remote[q].rm===h||k==='hotel'&&raumNr(remote[q].rm)>=0||k==='museum'&&HALLE[remote[q].rm]));
+function planPasst(q,x,y){const eigen=(a,b)=>felder(q.ak||q.t.k,q.x,q.y).some(([u,v])=>u===a&&v===b);return felder(planK(q),x,y).every(([a,b])=>{const o=thing(a,b),g=ground(a,b);return weltY(b)===weltY(q.y)&&(q.t.k==='steg'?g==='water':g!=='water')&&!(g==='sand'&&q.t.k==='field')&&(eigen(a,b)||!o||o.k==='stump')&&!bridgeSite(a+.5,b+.5)})}
+const drinWer=(h,k)=>[1,2].some(q=>q!==+mode&&remote[q]&&Date.now()-remote[q].seen<4000&&(remote[q].rm===h||k==='hotel'&&raumNr(remote[q].rm)>=0||mk(k)==='museum'&&HALLE[remote[q].rm]));
 // versetzt ein Teil samt Einrichtung an einen neuen Platz
 function versetzen(q,x,y,r){const a=q.x+'_'+q.y,b=x+'_'+y,{r:_,...o}=q.t,t=r?{...o,r}:o;if(['dekob','dekov'].includes(t.k))t.k=r&1?'dekov':'dekob';if(t.k==='house')t.f=dachNr(q.x,q.y);if(a===b){setTile(x,y,t);return}
  setTile(q.x,q.y,natural(q.x,q.y)?{k:'frei'}:null);setTile(x,y,t);
  const R=rooms[a];if(R&&INNEN.includes(t.k)){const N=rooms[b]=rooms[b]||{cfg:{},items:{}};for(const k in N.items)if(!R.items[k])setItem(b,k,null);N.cfg={...R.cfg};N.v=(N.v||0)+1;save('rooms/'+b,Object.keys(N.cfg).length?N.cfg:null);for(const k in R.items)setItem(b,k,R.items[k]);for(const k of Object.keys(R.items))setItem(a,k,null);if(Object.keys(R.cfg).length)save('rooms/'+a,null);delete rooms[a]}}
+// Das Museum an einen freien Platz umziehen und dabei auf volle Größe bauen
+function museumUmzug(p){const h=ix().k[1].museum,c=chars[p];if(!h||plan||c.leaving)return;if(drinWer(h,'museum'))return say('Da ist gerade noch jemand drin!',2000);const[x,y]=h.split('_').map(Number),t=tiles[h];closePanel();c.leaving=true;blink(()=>{const[a]=mitteVon(t.k);c.leaving=false;c.room=null;c.sit=0;c.x=(x+a)*T;c.y=(y+(t.k==='museumg'?4.3:2.3))*T;c.dx=0;c.dy=1;sofort=1;plan={x:x+a,z:y+2,fl:false,raster:true,rueck:[],strich:0};document.body.classList.add('plant');window.planZoom?.(1);pick(p,0);
+ setTimeout(()=>{if(!plan)return;plan.trag={x,y,t:{...t,k:'museumg'},ak:t.k,r:0};window.planNeu?.(plan.trag,'haus_museumg');bar();say('🏛️ Sucht einen freien Platz mit 5×4 Feldern und klickt dorthin. WASD bewegt den Blick, Esc bricht ab.',9000)},500)})}
 const planSchritt=s=>{plan.rueck.push({n:plan.strich,...s});if(plan.rueck.length>400)plan.rueck.shift()};
 function planAblegen(){const t=plan.trag;plan.trag=null;window.planLos?.(t);bar()}
 function planKlick(p){if(!aim)return;const T0=plan.trag;

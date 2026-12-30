@@ -1,5 +1,5 @@
 // Innenräume von Supermarkt und Rathaus, Ladenstufen, Fabrik mit Förderbändern. Wird vor dem Hauptskript geladen.
-const kindOf=h=>raumNr(h)>=0?'gast':HALLE[h]?'halle':tiles[h]?.k;
+const kindOf=h=>raumNr(h)>=0?'gast':HALLE[h]?'halle':mk(tiles[h]?.k);
 
 // ---------- Fest möblierte Räume ----------
 const SHOPS=[{n:'Kiosk',ab:0,w:6,d:5,m:3,f:'3 Möbel pro Tag, Würmer, Bambusrute und Holz'},{n:'Dorfladen',ab:500,w:8,d:7,m:5,f:'5 Möbel pro Tag, Taucheranzug, Garnelen, Profirute und Stein'},

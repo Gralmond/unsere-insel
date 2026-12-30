@@ -25,8 +25,8 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 .perle{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.12em;background:radial-gradient(circle at 34% 30%,#fff 12%,#ffe9f3 38%,#d9b8dc 78%,#b592c4);box-shadow:0 0 0 1px #a98ab855}
 .geld{font-weight:800;white-space:nowrap}
 #reel{display:none;bottom:120px;left:50%;transform:translateX(-50%);width:270px;text-align:center}#reel .b{height:16px;border-radius:9px;background:#e8dcbd;overflow:hidden;margin:5px 0}#reel .b span{display:block;height:100%;border-radius:9px;background:#5fbf55}#reel .s{height:9px}#reel .s span{background:#e8573f}#reel small{opacity:.7;font-size:11px}#reel.pull{background:#ffd9cf}#reel.pull #reelT{color:#c8351f}#reelT{font-size:18px}
-#catch{display:none;bottom:120px;left:50%;transform:translateX(-50%);gap:14px;align-items:center;font-size:16px}#catch .pic{width:130px}#catch b{font-size:20px}.neu{color:#c26a00}
-.pic{display:inline-block;width:52px;line-height:0}.pic svg{width:100%;height:auto}
+#catch{display:none;bottom:120px;left:50%;transform:translateX(-50%);gap:14px;align-items:center;font-size:16px}#catch .pic{width:190px}.stufe{color:var(--c);font-weight:800;font-size:17px}.fkarte{cursor:pointer;font:inherit;color:inherit}.karte.fkarte{margin:0}.fkarte:hover{background:#fffbe9}.qpunkte{display:flex;gap:4px;justify-content:center;margin-top:5px}.qpunkte i{width:10px;height:10px;border-radius:50%;background:#e9e0c8}.qpunkte i.an{background:var(--c)}.fseite{display:flex;gap:18px;background:#fff;border-radius:22px;border:3px solid #e9e0c8;padding:14px 18px;margin-top:10px;flex-wrap:wrap}.fseite.r2{border-color:#8ccf8a}.fseite.r3{border-color:#6fa8f0}.fseite.r4{border-color:#f0b92e}.fbild{flex:1 1 280px;background:linear-gradient(#cdeaf6,#8fcbe6);border-radius:18px;display:grid;place-items:center;padding:12px;min-height:200px}.fbild .pic{width:min(100%,320px)}.fdaten{flex:1 1 280px}.fdaten h2{margin:0;font-size:25px}.fdaten p{margin:2px 0 8px;font-weight:600;opacity:.8}.fz{display:flex;justify-content:space-between;gap:14px;padding:4px 0;border-top:1px solid #efe6cf;font-size:14.5px}.fz span{font-weight:600}.fz>span{opacity:.7}.fz b{text-align:right}.selt{color:#7d8f86}.selt.s2{color:#3f9a5a}.selt.s3{color:#4a7fd8}.selt.s4{color:#c9851a}.frage{position:relative}.frage .pic{filter:brightness(0) opacity(.14)}.frage b{position:absolute;inset:0;display:grid;place-items:center;font-size:92px;color:#fff;text-shadow:0 4px 0 #2f6f8f}.kombi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kombi>div{background:#fff;border-radius:16px;padding:9px 12px}.kombi small{display:block;font-weight:700;opacity:.65;margin-bottom:5px}.chip{display:inline-block;background:#f4ecd6;border-radius:12px;padding:4px 10px;margin:2px 5px 2px 0;font-weight:700}.chip.ok2{background:#cdeec0}.stufen{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.stufen .karte{padding:7px 4px}.stufen .pic{width:88px}.stufen .karte b{font-size:14px}#catch b{font-size:20px}.neu{color:#c26a00}
+.pic{display:inline-block;width:52px;line-height:0}.pic img{width:100%;height:auto;display:block}
 #panel{display:none;position:fixed;inset:0;z-index:5;background:#17343c66;align-items:center;justify-content:center}
 .fenster{width:min(760px,calc(94vw/var(--zf)));height:min(620px,calc(88vh/var(--zf)));background:#fff8e6;border-radius:28px;box-shadow:0 12px 40px #0005;display:flex;flex-direction:column;overflow:hidden}
 .fenster header{display:flex;align-items:center;gap:14px;padding:14px 18px 8px 24px}.fenster h2{margin:0;flex:1;font-size:23px}#panelX{width:40px;height:40px;border-radius:50%;padding:0}#panelM{font-size:18px}
@@ -144,27 +144,29 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="net">Verbinde …</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./spiel.js?v=29"></script>
-<script src="./haus.js?v=29"></script>
-<script src="./insel.js?v=29"></script>
-<script src="./welt.js?v=29"></script>
-<script src="./werk.js?v=29"></script>
-<script src="./beruf.js?v=29"></script>
-<script src="./leben.js?v=29"></script>
-<script src="./truhe.js?v=29"></script>
-<script src="./menu.js?v=29"></script>
-<script src="./bewohner.js?v=29"></script>
-<script src="./tiere.js?v=29"></script>
-<script src="./hotel.js?v=29"></script>
-<script src="./nachbarn.js?v=29"></script>
-<script src="./laeden.js?v=29"></script>
-<script src="./stile.js?v=29"></script>
-<script src="./karte.js?v=29"></script>
-<script src="./sichern.js?v=29"></script>
-<script src="./spiele.js?v=29"></script>
-<script src="./kaffee.js?v=29"></script>
-<script src="./boden.js?v=29"></script>
-<script src="./stadt.js?v=29"></script>
+<script src="./fische.js?v=30"></script>
+<script src="./spiel.js?v=30"></script>
+<script src="./angeln.js?v=30"></script>
+<script src="./haus.js?v=30"></script>
+<script src="./insel.js?v=30"></script>
+<script src="./welt.js?v=30"></script>
+<script src="./werk.js?v=30"></script>
+<script src="./beruf.js?v=30"></script>
+<script src="./leben.js?v=30"></script>
+<script src="./truhe.js?v=30"></script>
+<script src="./menu.js?v=30"></script>
+<script src="./bewohner.js?v=30"></script>
+<script src="./tiere.js?v=30"></script>
+<script src="./hotel.js?v=30"></script>
+<script src="./nachbarn.js?v=30"></script>
+<script src="./laeden.js?v=30"></script>
+<script src="./stile.js?v=30"></script>
+<script src="./karte.js?v=30"></script>
+<script src="./sichern.js?v=30"></script>
+<script src="./spiele.js?v=30"></script>
+<script src="./kaffee.js?v=30"></script>
+<script src="./boden.js?v=30"></script>
+<script src="./stadt.js?v=30"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
@@ -191,7 +193,7 @@ const TOOLS=[
  {k:'angler',n:'Anglershop',i:'🎣',c:{wood:50,stone:20},ab2:1},
  {k:'cafe',n:'Stadtcafé',i:'☕',c:{wood:40,brett:20,ziegel:10},ab2:2},
  {k:'gaertnerei',n:'Gärtnerei',i:'🌻',c:{wood:40,berry:30,brett:10},ab2:2},
- {k:'museum',n:'Museum',i:'🏺',c:{stone:60,brett:20,ziegel:30},ab2:2},
+ {k:'museumg',n:'Naturkundemuseum',i:'🏺',c:{stone:60,brett:20,ziegel:30},ab2:2},
  {k:'restaurant',n:'Restaurant',i:'🍽️',c:{wood:50,brett:25,ziegel:25},ab2:3},
  {k:'musik',n:'Musikbühne',i:'🎸',c:{wood:60,brett:40,ziegel:15},ab2:4},
  {k:'deko',n:'Gartenschmuck',i:'🌿',c:{}},
@@ -200,7 +202,7 @@ const TOOLS=[
  {k:'bowling',n:'Bowlingbahn',i:'🎳',c:{wood:50,brett:20,ziegel:10},ab:2},
  {k:'laufsteg',n:'Modehaus',i:'👠',c:{wood:40,brett:15,ziegel:15},ab:2},
  {k:'spielhalle',n:'Spielhalle',i:'🕹️',c:{wood:40,stone:30,brett:10},ab:2}];
-const EINMAL=['shop','rathaus','boutique','hotel','museum',...LADENK,...FREIK];
+const EINMAL=['shop','rathaus','boutique','hotel','museum','museumg',...LADENK,...FREIK];
 // Plätze in der Leiste (Tasten 1–0); 'bau' und 'gel' öffnen eine Auswahl
 const SLOTS=[0,1,2,3,4,5,6,'bau','gel',9];
 const GOALS=[
@@ -254,7 +256,7 @@ let ep=1;
 // hält die Spielerdaten klein: Gekauftes und Verbrauchtes gegeneinander aufrechnen, der Bestand bleibt gleich
 const FLX=new RegExp('^fl:('+Object.keys(TIERE).join('|')+')[1-5]$');
 function kompakt(s){for(const k in s.got)if(FLX.test(k))delete s.got[k];for(const k in s.spent){if(!/^(f|fo|d|b|m):/.test(k))continue;const w=k[0]==='m'&&SBIT[k.slice(2)];if(w)merkeStil(s,k.slice(2));const n=Math.min((s.got[k]||0)-(k[0]==='m'&&!w?1:0),s.spent[k]);if(n>0){s.got[k]-=n;s.spent[k]-=n;if(!s.spent[k])delete s.spent[k];if(!s.got[k])delete s.got[k]}}}
-function save(path,data){if(data&&path.startsWith('players/')){const s=stats[+path.slice(-1)];kompakt(s);data=clone(s)}if(horcht)geaendert.add(path);pending.set(path,data&&{...data,e:ep});flush(path)}
+function save(path,data){if(data&&path.startsWith('players/')){const s=stats[+path.slice(-1)];kompakt(s);data=clone(s)}if(horcht)geaendert.add(path);pending.set(path,data&&{...(path.startsWith('players/')?packe(data):data),e:ep});flush(path)}
 const epOf=d=>Number.isInteger(d?.e)&&d.e>0&&d.e<1e6?d.e:0;
 const kern=l=>l&&{h:l.h,c:l.c,s:l.s,o:[1,2].includes(l.o)?l.o:0};
 const ORT={1:[17,14],2:[19,14]};
@@ -280,13 +282,13 @@ function apply(path,d,e=epOf(d)){plusT=0;tilesV++;
  const[kind,id]=String(path).split('/');
  if(e>ep){newStart(e);if(mode)say('Die Insel wurde zurückgesetzt. Ihr fangt neu an!',6000)}
  if(e<ep){if(kind!=='players'||!d)return;d={name:d.name,col:d.col,look:kern(d.look)}}
- if(d){d={...d};delete d.e}
+ if(d){d=kind==='players'?{...entpacke(d)}:{...d};delete d.e}
  if(kind==='land'){d?.g==='w'||d?.g==='l'?landmap[id]=d.g:delete landmap[id];landV++;{const b=bodenGueltig(d);b?bodenmap[id]=b:delete bodenmap[id];bodenV++}return}
  if(kind==='rooms')return applyRoom(id,String(path).split('/')[2],d);
  if(kind==='tiles'){d?tiles[id]=d:delete tiles[id]}
  else if(kind==='players'&&d){const p=id==='p1'?1:id==='p2'?2:0;if(!p)return;
   if(ready&&mine().includes(p))return;
-  stats[p]={got:{...d.got},spent:{...d.spent},name:d.name,col:d.col,look:d.look,rec:{...d.rec},bait:d.bait,rod:Math.min(3,d.rod|0),...(JOBS[d.job]?{job:d.job}:{}),pr:saubereWare(d.pr),pz:d.pz?1:0,...(d.day?.c&&Array.isArray(d.day.done)?{day:d.day}:{})};setLook(p,d.look);
+  stats[p]={got:{...d.got},spent:{...d.spent},name:d.name,col:d.col,look:d.look,rec:{...d.rec},bait:d.bait,rod:Math.min(3,d.rod|0),...(ruteOf(d.ang)?{ang:d.ang}:{}),...(JOBS[d.job]?{job:d.job}:{}),pr:saubereWare(d.pr),pz:d.pz?1:0,...(d.day?.c&&Array.isArray(d.day.done)?{day:d.day}:{})};setLook(p,d.look);
   if(d.name)chars[p].name=String(d.name).slice(0,14);if(/^#[0-9a-f]{6}$/i.test(d.col))chars[p].col=d.col;
   if(!mode)document.querySelector('[data-m="'+p+'"]').textContent='Figur '+p+' ('+chars[p].name+')'}}
 function setLook(p,l){const hex=v=>/^#[0-9a-f]{6}$/i.test(v);
@@ -296,14 +298,15 @@ function give(p,r,n=1,quiet){n+=handPlus(p,r);jobHand(p,r);stats[p].got[r]=(stat
 function pay(p,c){for(const r in c)stats[p].spent[r]=(stats[p].spent[r]||0)+c[r];if(Object.keys(c).length)save('players/p'+p,clone(stats[p]))}
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-const BIG=['house','shop','rathaus','boutique','fabrik','hotel','museum',...LADENK,...FREIK,'dekog'],INNEN=BIG.filter(k=>k!=='dekog'); // belegen 2x2 Felder
+const BIG=['house','shop','rathaus','boutique','fabrik','hotel','museum','museumg',...LADENK,...FREIK,'dekog'],INNEN=BIG.filter(k=>k!=='dekog'); // belegen 2x2 Felder
 function thing(x,y){
  const t=tiles[x+'_'+y],n=natural(x,y);
  if(!t||t.k==='cut'||t.k==='frei')for(const[a,b]of[[1,0],[0,1],[1,1]]){const h=tiles[(x-a)+'_'+(y-b)];if(h&&(BIG.includes(h.k)||a&&!b&&h.k==='dekob'||!a&&b&&h.k==='dekov'))return{k:'part',x:x-a,y:y-b}}
+ if(!t||t.k==='cut'||t.k==='frei')for(const[a,b]of ix().mg)if(x>=a&&x<a+5&&y>=b&&y<b+4)return{k:'part',x:a,y:b};
  if(t){if(t.k==='frei')return null;if(t.k==='cut'){return!n?null:Date.now()-t.t>REGROW[n]?{k:n}:{k:'stump',was:n}}return t}
  return n?{k:n}:null}
 // alle Felder, die ein Bauteil belegt; das erste ist der Anker
-function spots(c,k){const{x,y}=target(c);if(k==='deko')k=dekoArt(dekoWahl);if(c.tool&&aim&&mode&&c===chars[+mode]&&!c.room)return felder(k,x,y);if(k==='dekob'){const ax=c.dx<0?x-1:x;return[[ax,y],[ax+1,y]]}if(k==='dekov'){const ay=c.dy<0?y-1:y;return[[x,ay],[x,ay+1]]}if(!BIG.includes(k))return[[x,y]];
+function spots(c,k){const{x,y}=target(c);if(k==='deko')k=dekoArt(dekoWahl);if(c.tool&&aim&&mode&&c===chars[+mode]&&!c.room)return felder(k,x,y);if(k==='dekob'){const ax=c.dx<0?x-1:x;return[[ax,y],[ax+1,y]]}if(k==='dekov'){const ay=c.dy<0?y-1:y;return[[x,ay],[x,ay+1]]}if(k==='museumg')return felder(k,c.dx<0?x-4:c.dx>0?x:x-2,c.dx?y-2:c.dy<0?y-3:y);if(!BIG.includes(k))return[[x,y]];
  const ax=c.dx<0?x-1:x,ay=c.dx?y-1:c.dy<0?y-1:y;return[[ax,ay],[ax+1,ay],[ax,ay+1],[ax+1,ay+1]]}
 // Baufeld unter dem Mauszeiger, sonst das Feld vor der Figur
 let aim=null;
@@ -334,12 +337,12 @@ function act(p){
   else if(!o||o.k==='stump'){
    // auch vom Uferrand aus: Wasser ein kleines Stück weiter vorn zählt
    for(const r of[.85,1.4,1.8]){const wx=c.x/T+c.dx*r,wy=c.y/T+c.dy*r;
-    if(ground(Math.floor(wx),Math.floor(wy))==='water'&&tiles[Math.floor(wx)+'_'+Math.floor(wy)]?.k!=='steg'){acts[p]++;fishing[p]={at:now+(1500+Math.random()*3500)/((stats[p].rod||0)>1?1.7:1)/(1+.5*wetterK('regen')),x:c.x/T+c.dx*(r+.5),y:c.y/T+c.dy*(r+.5)};say('Angel ausgeworfen … ('+BAITS.find(b=>b.id===baitOf(p)).n+')',1400);break}}}
+    if(ground(Math.floor(wx),Math.floor(wy))==='water'&&tiles[Math.floor(wx)+'_'+Math.floor(wy)]?.k!=='steg'){acts[p]++;fishing[p]={at:now+(1500+Math.random()*3500)/rodOf(p).bi/(1+.5*wetterK('regen')),x:c.x/T+c.dx*(r+.5),y:c.y/T+c.dy*(r+.5)};say('Angel ausgeworfen … ('+rodOf(p).n+' mit '+koederOf(baitOf(p)).n+')',1400);break}}}
   return}
  acts[p]++;
  if(tool.k==='remove'){
   const t=tiles[x+'_'+y];
-  if(t&&INNEN.includes(t.k)&&[1,2].some(q=>(remote[q]?.rm===x+'_'+y||t.k==='hotel'&&raumNr(remote[q]?.rm)>=0||t.k==='museum'&&HALLE[remote[q]?.rm])&&Date.now()-remote[q].seen<4000))return say('Da ist gerade jemand drin!');
+  if(t&&INNEN.includes(t.k)&&[1,2].some(q=>(remote[q]?.rm===x+'_'+y||t.k==='hotel'&&raumNr(remote[q]?.rm)>=0||mk(t.k)==='museum'&&HALLE[remote[q]?.rm])&&Date.now()-remote[q].seen<4000))return say('Da ist gerade jemand drin!');
   if(t&&t.b&&TIERE[t.b])return say('Hier wohnt '+TIERE[t.b].n+'. Im Rathaus könnt ihr einen Auszug vereinbaren.',3000);
   if(t&&t.k==='truhe'&&truheLeeren(p,t.c)){savePlayer(p);say('Der Inhalt liegt jetzt im gemeinsamen Inventar.',2500)}
   if(t&&(t.k==='house'||t.k==='fabrik')){const h=x+'_'+y,r=roomOf(h);
@@ -358,7 +361,7 @@ function act(p){
  if(tool.k==='fence'&&o?.k==='fence')return zaunKlick(p,x,y);
  const need=spots(c,tool.k);
  for(const[a,b]of need){const q=thing(a,b),gr=ground(a,b);
-  if(gr==='water'||(q&&q.k!=='stump')||bridgeSite(a+.5,b+.5))return say(gr!=='water'&&!q?'Dieser Platz bleibt für eine Brücke frei.':BIG.includes(tool.k)?'Dafür braucht ihr 2×2 freie Felder.':'Hier ist kein Platz.');
+  if(gr==='water'||(q&&q.k!=='stump')||bridgeSite(a+.5,b+.5))return say(gr!=='water'&&!q?'Dieser Platz bleibt für eine Brücke frei.':tool.k==='museumg'?'Dafür braucht ihr 5×4 freie Felder.':BIG.includes(tool.k)?'Dafür braucht ihr 2×2 freie Felder.':'Hier ist kein Platz.');
   if(gr==='sand'&&tool.k==='field')return say('Auf Sand wächst nichts.')}
  if(tool.k==='deko'){if(!dekoDa(dekoWahl)&&STADT[dekoWahl])return say('Dafür habt ihr noch nicht genug Perlen.');if(!dekoDa(dekoWahl)){pick(p,0);return say('Davon habt ihr keinen Vorrat mehr. Nachschub gibt es im Laden.',2500)}dekoTausch(p,dekoWahl,-1);bump(p,'build',1);setTile(need[0][0],need[0][1],{k:dekoArt(dekoWahl),d:dekoWahl,t:now,...(dekoR&&dekoIt(dekoWahl)?{r:dekoR}:{}),...(dekoIt(dekoWahl)?.farben&&stadtF[dekoWahl]?{f:stadtF[dekoWahl]}:{})});if(!dekoDa(dekoWahl)&&!STADT[dekoWahl])pick(p,0);return bar()}
  for(const r in tool.c)if(have(r)<tool.c[r])return say('Es fehlt: '+Object.entries(tool.c).map(([r,n])=>n+' '+RES[r]).join(' '));
@@ -377,7 +380,7 @@ addEventListener('keydown',e=>{
  if(chatAuf){if(e.code==='Escape'){e.preventDefault();closeChat()}return}
  if(emoMenu){const n=/^Digit([0-9])$/.exec(e.code);if(n)return mach(EMOS[(+n[1]+9)%10].k);if(e.code==='Escape'||e.code==='KeyC')return zeigEmos(false)}
  if(!panel&&!e.repeat&&!e.ctrlKey&&!e.metaKey){if(e.code==='KeyC')return zeigEmos(true);if((e.code==='KeyT'||/Enter/.test(e.code))&&!fishing[+mode]?.reel){e.preventDefault();return openChat()}}
- const hot={KeyI:'inv',KeyL:'lex',KeyJ:'day',KeyK:'kat',KeyG:'gard',KeyP:'job',KeyM:'karte',...(myRoom()?{KeyH:inFab()?'fab':festRoom(myRoom())?null:'home'}:{})}[e.code];
+ const hot={KeyI:'inv',KeyL:'lex',KeyN:'bag',KeyJ:'day',KeyK:'kat',KeyG:'gard',KeyP:'job',KeyM:'karte',...(myRoom()?{KeyH:inFab()?'fab':festRoom(myRoom())?null:'home'}:{})}[e.code];
  if(panel&&drueber&&(panel==='inv'||panel==='truhe')&&(e.code==='KeyE'||e.code==='KeyR')){e.preventDefault();return drueber(e.code==='KeyR')}
  if(panel){if(/INPUT|SELECT/.test(document.activeElement?.tagName)&&e.code!=='Escape')return;if(e.code==='Escape'||hot===panel||(e.code==='KeyE'&&!e.repeat)||(e.code==='KeyB'&&panel==='bauen'))closePanel();else if(hot)openPanel(hot);return}
  if(hot&&!e.repeat)return openPanel(hot);if(e.code==='KeyH'&&!e.repeat&&!plan&&hausNah(chars[+mode]))return openPanel('fassade',hausNah(chars[+mode]));
@@ -467,5 +470,5 @@ $('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('
 bar();hud();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=29"></script>
+<script type="module" src="./world.js?v=30"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

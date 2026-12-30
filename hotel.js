@@ -81,7 +81,7 @@ const drinHalt={},theke={shop:()=>{const S=[[5,1.45],[7,2.45],[8,4.45],[12,4.45]
 function freiePlatz(h,x,z){const o=occ(h,''),S=sizeOf(h);for(let r=0;r<9;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;const u=Math.floor(x)+a,v=Math.floor(z)+b;if(u>=0&&v>=0&&u<S.w&&v<S.d&&!o[u+'_'+v])return[u+.5,v+.5]}return[x,z]}
 let drinL=[],drinT=0,drinH='';
 function drinnen(h){const jetzt=performance.now();if(h===drinH&&jetzt-drinT<400)return drinL;drinT=jetzt;drinH=h;const l=[],k=kindOf(h),id=k&&werArbeitet(k),c=chars[+mode];
- if(id&&amDienst(id)){const[x,z]=LADEN[k]||k==='museum'?[sizeOf(h).w/2,.55]:theke[k]?theke[k]():freiePlatz(h,9.5,13.5);l.push({id,x,z,dx:0,dz:1,sit:0,dienst:k})}
+ if(id&&amDienst(id)){const[x,z]=k==='museum'?[7,2.45]:LADEN[k]?[sizeOf(h).w/2,.55]:theke[k]?theke[k]():freiePlatz(h,9.5,13.5);l.push({id,x,z,dx:0,dz:1,sit:0,dienst:k})}
  const G=()=>gaesteHeute(),n=nachtNr();
  if(k==='hotel'){let s=0;const orte=[[3.6,5.6,.6],[8.4,5.7,-.6],[1.6,7.5,.5],[10.3,7.5,-.5],[7.6,6.9,-.4],[4.4,7.4,.4]];G().forEach((id,i)=>{if(id&&!isNight()&&dice(n+'lobby'+i,100)<65){const o=orte[s++];l.push({id,x:o[0],z:o[1],dx:o[2],dz:1,sit:0,gast:i})}})}
  if(k==='cafe'||k==='restaurant')l.push(...lokalGaeste(k,h));if(k==='musik')l.push(...publikum(h).filter(q=>!l.some(o=>o.id===q.id)));
