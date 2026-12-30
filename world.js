@@ -2,15 +2,15 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=40';
-import {modell5} from './modelle5.js?v=40';
-import {modell6} from './modelle6.js?v=40';
-import {modell7,gebaeude7} from './modelle7.js?v=40';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=40';
-import {macheSpiele} from './spiele3d.js?v=40';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=40';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=40';
-import {baukasten} from './modelle3.js?v=40';
+import {kleidung} from './kleider.js?v=41';
+import {modell5} from './modelle5.js?v=41';
+import {modell6} from './modelle6.js?v=41';
+import {modell7,gebaeude7} from './modelle7.js?v=41';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=41';
+import {macheSpiele} from './spiele3d.js?v=41';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=41';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=41';
+import {baukasten} from './modelle3.js?v=41';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -521,7 +521,7 @@ function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
  const tag=document.createElement('div');tag.className='tag';document.body.append(tag);
  g.rotation.order='YXZ';return{blob,g,legL,legR,armL,armR,body,head,eyes,axe,rod,tag,yaw:0,swing:1,acts:0,blink:2}}
 const blobGeo=new THREE.PlaneGeometry(.86,.72).rotateX(-Math.PI/2),blobMat=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,6,32,32,32);
- r.addColorStop(0,'rgba(20,50,20,.55)');r.addColorStop(.6,'rgba(20,50,20,.32)');r.addColorStop(1,'rgba(20,50,20,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
+ r.addColorStop(0,'rgba(0,0,0,.3)');r.addColorStop(.6,'rgba(0,0,0,.14)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
  return curved(new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}))})();
 const figs={};document.body.classList.add('menu');
 const lineMat=curved(new THREE.LineBasicMaterial({color:'#ffffff'}));
