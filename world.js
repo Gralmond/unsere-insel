@@ -2,15 +2,15 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=38';
-import {modell5} from './modelle5.js?v=38';
-import {modell6} from './modelle6.js?v=38';
-import {modell7,gebaeude7} from './modelle7.js?v=38';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=38';
-import {macheSpiele} from './spiele3d.js?v=38';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=38';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=38';
-import {baukasten} from './modelle3.js?v=38';
+import {kleidung} from './kleider.js?v=39';
+import {modell5} from './modelle5.js?v=39';
+import {modell6} from './modelle6.js?v=39';
+import {modell7,gebaeude7} from './modelle7.js?v=39';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=39';
+import {macheSpiele} from './spiele3d.js?v=39';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=39';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=39';
+import {baukasten} from './modelle3.js?v=39';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -783,7 +783,7 @@ function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle'|
       q=new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:ladeTex('welle'+c,'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${b*64}" height="${d*64}" viewBox="0 0 ${b} ${d}"><rect width="${b}" height="${d}" fill="#dff6ff" opacity=".1"/><rect x=".04" y=".04" width="${b-.08}" height="${d-.08}" fill="none" stroke="#f2fcff" stroke-width=".06" opacity=".75"/>${wl}</svg>`),Math.round(b*64),Math.round(d*64)),transparent:true,depthWrite:false})));q.scale.set(b,d,1);q.rotation.x=-Math.PI/2;q.position.set(x,y+h+.006,zz);q.renderOrder=7;g.add(q)},groesse3=f=>Math.min(1.2,.36+Math.sqrt(f.max)*.036);
    if(S1&&!TIEFB[S1]){const B=boden[S1].split(' ');let nb=0,ns=0;for(const f of da(S1)){const unten=B.includes(f.id),i=unten?nb++:ns++;if(!z(f))continue;const s=groesse3(f),x0=i%2?15:0;
      if(unten){const n=Math.ceil(B.length/2),s1=Math.min(.85,Math.max(.55,s)),m=fb(f.id,x0+1+(i/2|0)*(13/n)+13/n/2+.5,.42+s1*.42,1.62,s1,-.35);AU.f.push({m,s:s1,fest:1,x:m.position.x,geh:/^(krebs|signal|wollhand|yeti|riesenkr|assel|feuersal|riesensal|schuppenf)$/.test(f.id)?.45:0,p:dice(f.id+'p',100)/10});continue}
-     const m=fb(f.id,3,1,1,s,-.35);AU.f.push({m,s,x0,w:12,v:.06+dice(f.id+'v',30)/240,p:dice(f.id+'p',100)/100*20,y:Math.min(2-s*.44,.8+((i>>1)*7%25)/25*1.3),z:.72+((i>>1)%8)*.11})}
+     const m=fb(f.id,3,1,1,s,-.35);AU.f.push({m,s,x0,w:12,v:.022+dice(f.id+'v',30)/750,p:dice(f.id+'p',100)/100*20,y:Math.min(2-s*.44,.8+((i>>1)*7%25)/25*1.3),z:.72+((i>>1)%8)*.11})}
     for(const x of[8,23]){plakette(FSAAL[S1].n,x,.24,2.06,3,-.3);wasser(13.7,1.76,1.8,x,.39,1,{r:'#2f9cc8',m:'#1f86cc',x:'#2438c8'}[S1],{r:.28,m:.28,x:.24}[S1])}}
    if(S1==='b'){const S0=['qualle','spiegele','sepia','perlboot','oktopus','mandarin'],G=/krabbe|kreb|krabb|hummer|languste|einsied|garnele|putzer|harlekin|winker|dekor|palmend|pfeil|wellhorn|kauri|kegel|nackt/;let nb=0,ns=0;
     for(const f of da('b')){const schw=S0.includes(f.id),i=schw?ns++:nb++;if(!z(f))continue;if(schw){const m=fb(f.id,5,1,3,.72,-.5);AU.f.push({m,s:.72,x0:.8,w:14.4,v:.03+i*.006,p:i*3.1,y:1.75,z:1.7+i*.55});continue}
@@ -791,7 +791,7 @@ function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle'|
     plakette('Meeresboden',10.5,.24,6.06,3,-.3);wasser(16.7,1.56,4.72,10.5,.42,3.5,'#1f94d2',.24)}
    if(S1==='t'){const O=['laubfrosch','schildi','tfrosch','kroete','fkoenig','schmucks','posthorn','ochsenf','pfeilgift','schnapp','wlaeufer','gelbrand'];let ns=0;
     for(const f of da('t')){const k=O.indexOf(f.id),i=k<0?ns++:0;if(!z(f))continue;if(k>=0){const x=10.5-7+k%6*2.8,m=fb(f.id,x,1.36,3.5+(k<6?-1.45:.95),.8,-.5);AU.f.push({m,s:.8,fest:1,x,geh:0,p:dice(f.id+'p',100)/10});continue}
-     const s=Math.min(1,.42+Math.sqrt(f.max)*.045),m=fb(f.id,5,.6,3,s,-.95);AU.f.push({m,s,x0:.6,w:14.8,v:.035+dice(f.id+'v',30)/400,p:dice(f.id+'p',100)/100*20,y:.62,z:1.7+(i*7%19)*.2,auf:.03})}
+     const s=Math.min(1,.42+Math.sqrt(f.max)*.045),m=fb(f.id,5,.6,3,s,-.95);AU.f.push({m,s,x0:.6,w:14.8,v:.018+dice(f.id+'v',30)/900,p:dice(f.id+'p',100)/100*20,y:.62,z:1.7+(i*7%19)*.2,auf:.03})}
     plakette('Teich',10.5,.24,6.06,3,-.3);wasser(16.6,.62,4.66,10.5,.36,3.5,'#1f9a9c',.28)}
    const G0=saal==='fisch'&&groesst();if(G0){fb(G0.f.id,10,1.62,4.72,1,-.12);const txt=G0.f.n+' · '+G0.r.cm+' cm · '+chars[G0.r.big].name,m=new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:ladeTex('rek'+txt,'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="150"><g fill="#fff8e8" font-family="sans-serif" font-weight="800" text-anchor="middle"><text x="320" y="56" font-size="44" fill="#ffd97a">Größter Fang</text><text x="320" y="118" font-size="${Math.min(46,1000/txt.length)}">${txt.replace(/[<&>]/g,'')}</text></g></svg>`),640,150),transparent:true})));m.scale.set(2.2,.515,1);m.position.set(10,1.03,4.68);m.rotation.x=-.12;g.add(m)}}
   else{Object.keys(KUNST).forEach((q,i)=>{if(!ausg('ku_'+q))return;const m=flaeche('ku'+q,bildAus(KUNST[q][2])),[x,y]=HALLE['97_98'].l.filter(q=>q[0]==='staffelei')[i].slice(1);m.scale.set(.84,.64,1);m.position.set(x+.5,1.025,y+.5+.137);m.rotation.x=-.12;g.add(m)});
