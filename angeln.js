@@ -123,13 +123,14 @@ angler|tief|leucht|Angelt selbst. Kollegen unter sich.
 fangkreb|-|-|Boxt schneller, als ihr blinzelt.
 vampir|tief|leucht,tinte|Trinkt gar kein Blut. Nur Krümel.
 dumbo|tief|koenig|Flattert mit den Ohren und verzaubert alle.`.split('\n').map(z=>{const[id,r,k,t]=z.split('|'),R=/R$/.test(t);return[id,{r:r==='-'?null:r.split(','),k:k==='-'?null:k.split(','),t:t.replace(/R$/,''),regen:R}]}));
+Object.assign(FINFO,INFO2);
 Object.assign(WATER_NAME,{x:'Tiefsee'});
 const passtFisch=(f,r,b)=>{const q=FINFO[f.id];return!q||(!q.r||q.r.includes(r))&&(!q.k||q.k.includes(b))};
 function pickFish(p,w){const b=koederOf(baitOf(p)),R=rodOf(p),night=isNight(),regen=wetterK('regen')>.5,ok=FISH.filter(f=>(!f.t||(f.t==='n')===night||f.t==='n'&&R.id==='mond')&&(!FINFO[f.id]?.regen||regen)&&passtFisch(f,R.id,b.id));
  let z=Math.random()*100,r=0;while(r<3&&(z-=b.w[r])>=0)r++;
  // wer genau diesen Köder oder diese Rute verlangt, beißt darauf eher als Fische, denen alles recht ist
  const zieh=l=>{const g=f=>1+(FINFO[f.id]?.k?1:0)+(FINFO[f.id]?.r?1:0);let n=Math.random()*l.reduce((a,f)=>a+g(f),0);return l.find(f=>(n-=g(f))<0)||l[0]};
- for(let q=r+1;q>0;q--){if(w==='m'&&R.id==='tief'&&Math.random()<.4){const l=ok.filter(f=>f.w==='x'&&f.r===q);if(l.length)return zieh(l)}const l=ok.filter(f=>f.w===w&&f.r===q);if(l.length)return zieh(l)}
+ for(let q=r+1;q>0;q--){if(w==='m'&&R.id==='tief'&&Math.random()<.7){const l=ok.filter(f=>f.w==='x'&&f.r===q);if(l.length)return zieh(l)}const l=ok.filter(f=>f.w===w&&f.r===q);if(l.length)return zieh(l)}
  return FISH.find(f=>f.w===w&&f.r===1&&!f.t)}
 // Stufe auswürfeln; gute Ruten machen die gewöhnlichen Stufen seltener
 function stufeZiehen(q=[82,13,4,1,0,0],luck=1){const l=q.map((v,i)=>i?v*luck:v);let z=Math.random()*l.reduce((a,v)=>a+v,0),i=0;while(i<5&&(z-=l[i])>=0)i++;return i}
@@ -193,5 +194,10 @@ function fischSeite(f){const r=recOf(f.id),I=FINFO[f.id]||{},p=+mode,L=FISH.filt
 // ---------- Köder und Ruten im Laden ----------
 const rutenReihe=(p,r,kauf,ab)=>{const i=RODS.indexOf(r);return row('🎣',r.n,r.d,hatRute(p,r)?el('span',{className:'ok'},'✓ gekauft'):ab||(i<4&&i>(stats[p].rod||0)+1?el('span',{className:'zu'},'erst '+RODS[i-1].n):kauf(s=>{if(i<4)s.rod=i;else s.got['rd:'+r.id]=1;s.ang=r.id;say(r.n+' gekauft! Sie ist schon in deiner Hand.',2500)})))};
 // Spielerdaten klein halten: ab einer gewissen Größe werden die Zählerlisten als Text gespeichert
-const GEPACKT=['got','spent','rec'],packe=d=>{if(JSON.stringify(d).length<7500)return d;const o={...d};for(const k of GEPACKT)if(o[k]&&typeof o[k]==='object')o[k]=Object.entries(o[k]).map(([a,b])=>a+'='+(Array.isArray(b)?b.join(','):b)).join(';');return o};
-const entpacke=d=>{if(!d||!GEPACKT.some(k=>typeof d[k]==='string'))return d;const o={...d};for(const k of GEPACKT)if(typeof o[k]==='string')o[k]=Object.fromEntries(o[k].split(';').filter(Boolean).map(q=>{const i=q.lastIndexOf('='),v=q.slice(i+1);return[q.slice(0,i),v.includes(',')?v.split(',').map(Number):Number(v)]}));return o};
+// Fische stehen dann je Art in einem kurzen Eintrag: Nummer, Bestand, Museum, Rekord. Neue Arten kommen in FISH immer ans Ende, damit die Nummern gleich bleiben
+const GEPACKT=['got','spent','rec'],z36=v=>Math.round(v).toString(36);
+function packe(d){if(JSON.stringify(d).length<7500)return d;const o={...d,got:{...d.got},spent:{...d.spent},rec:{...d.rec}},fx=[];
+ FISH.forEach((f,i)=>{const a='f:'+f.id,m='mu:'+f.id,n=(o.got[a]||0)-(o.spent[a]||0),r=o.rec[f.id];if(!n&&!o.got[m]&&!r)return;fx.push([z36(i),n?z36(n):'',o.got[m]?1:'',...(r?r.map(z36):[])].join(','));delete o.got[a];delete o.spent[a];delete o.got[m];delete o.rec[f.id]});
+ o.fx=fx.join(';');for(const k of GEPACKT)o[k]=Object.entries(o[k]).map(([a,b])=>a+'='+(Array.isArray(b)?b.join(','):b)).join(';');return o}
+function entpacke(d){if(!d||!GEPACKT.some(k=>typeof d[k]==='string'))return d;const o={...d};for(const k of GEPACKT)if(typeof o[k]==='string')o[k]=Object.fromEntries(o[k].split(';').filter(Boolean).map(q=>{const i=q.lastIndexOf('='),v=q.slice(i+1);return[q.slice(0,i),v.includes(',')?v.split(',').map(Number):Number(v)]}));
+ if(typeof o.fx==='string')for(const q of o.fx.split(';')){const[i,n,m,...r]=q.split(','),f=FISH[parseInt(i,36)];if(!f)continue;const N=n?parseInt(n,36):0;if(N>0)o.got['f:'+f.id]=N;if(N<0)o.spent['f:'+f.id]=-N;if(m)o.got['mu:'+f.id]=1;if(r.length)o.rec[f.id]=r.map(v=>parseInt(v,36))}delete o.fx;return o}

@@ -2,15 +2,15 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=30';
-import {modell5} from './modelle5.js?v=30';
-import {modell6} from './modelle6.js?v=30';
-import {modell7,gebaeude7} from './modelle7.js?v=30';
-import {museumHaus,museumMoebel,museumDeko} from './museum3d.js?v=30';
-import {macheSpiele} from './spiele3d.js?v=30';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=30';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=30';
-import {baukasten} from './modelle3.js?v=30';
+import {kleidung} from './kleider.js?v=31';
+import {modell5} from './modelle5.js?v=31';
+import {modell6} from './modelle6.js?v=31';
+import {modell7,gebaeude7} from './modelle7.js?v=31';
+import {museumHaus,museumMoebel,museumDeko} from './museum3d.js?v=31';
+import {macheSpiele} from './spiele3d.js?v=31';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=31';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=31';
+import {baukasten} from './modelle3.js?v=31';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -767,14 +767,13 @@ function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle',
   if(saal==='foyer');
   else if(saal==='arch'){for(const q of DINO)if(ausg('fo_'+q)){const m=mesh(fossG(q));m.position.set(8,.05,3.5);g.add(m)}KLEIN.forEach((q,i)=>{if(!ausg('fo_'+q))return;const m=mesh(fossG(q));m.position.set(i<4?1.5:14.5,.8,2.5+(i%4)*2);m.rotation.y=i<4?.6:-.6;m.scale.setScalar(1.15);g.add(m)})}
   else if(saal==='fisch'){const da=w=>FISH.filter(f=>f.w===w),z=q=>ausg(q.id);
-   da('m').forEach((f,i)=>{if(!z(f))return;const s=Math.min(1.35,.42+Math.sqrt(f.max)*.042),m=fb(f.id,3,1,1,s);m.rotation.x=-.35;AU.f.push({m,s,v:.14+dice(f.id+'v',30)/110,p:dice(f.id+'p',100)/100*20,y:.72+(i*7%32)/32*1.35,z:.75+(i%8)*.13})});
-   da('x').forEach((f,i)=>{if(z(f))AU.f.push({m:fb(f.id,16.6+(i%3)*.9,i<3?1.75:1,1.2,.62,-.25),fest:1,p:i})});
-   da('b').forEach((f,i)=>{if(z(f)){const n=i>9;AU.f.push({m:fb(f.id,(n?14.55:1.55)+(i%5)*.96,.86,3.6+(Math.floor(i/5)%2)*.8,.62,-.5),fest:1,p:i})}});
-   [...da('r').map((f,i)=>[f,i,1,i<10?6:9]),...da('t').map((f,i)=>[f,i,13,i<12?6:9])].forEach(([f,i,x0,y0])=>{const n=x0===1?i%10:i%12,sp=x0===1?5:6;if(z(f))fb(f.id,x0+(6-sp*.95)/2+.475+(n%sp)*.95,n<sp?1.17:.97,y0+(n<sp?.6:1.28),.6,-.75)});
-   const G0=groesst();if(G0){fb(G0.f.id,10,1.62,3.72,1,-.12);const txt=G0.f.n+' · '+G0.r.cm+' cm · '+chars[G0.r.big].name,m=new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:ladeTex('rek'+txt,'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="150"><g fill="#fff8e8" font-family="sans-serif" font-weight="800" text-anchor="middle"><text x="320" y="56" font-size="44" fill="#ffd97a">Größter Fang</text><text x="320" y="118" font-size="${Math.min(46,1000/txt.length)}">${txt.replace(/[<&>]/g,'')}</text></g></svg>`),640,150),transparent:true})));m.scale.set(2.2,.515,1);m.position.set(10,1.03,3.68);m.rotation.x=-.12;g.add(m)}}
+   da('m').forEach((f,i)=>{if(!z(f))return;const s=Math.min(1.3,.36+Math.sqrt(f.max)*.036),m=fb(f.id,3,1,1,s);m.rotation.x=-.35;AU.f.push({m,s,x0:i%2?18:0,v:.12+dice(f.id+'v',30)/120,p:dice(f.id+'p',100)/100*20,y:.7+((i>>1)*7%25)/25*1.4,z:.72+((i>>1)%8)*.13})});
+   ['r','t','b','x'].forEach((k,n)=>{const y0=3+n*3;da(k).forEach((f,i)=>{const x0=i<25?1:20,q=i%25,o=q<13;if(z(f))fb(f.id,x0+(o?.5+q:1+(q-13)),o?1.29:1.09,y0+(o?.6:1.28),.67,-.75)});
+    for(const x of[7.5,26.5]){const name={r:'Fluss',t:'Teich',b:'Meeresboden',x:'Tiefsee'}[k],m=new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:ladeTex('sch'+k,'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="96"><rect x="3" y="3" width="474" height="90" rx="26" fill="#fff6e0" stroke="#e0b94a" stroke-width="7"/><text x="240" y="65" font-family="sans-serif" font-weight="800" font-size="50" fill="#5a3a24" text-anchor="middle">${name}</text></svg>`),480,96),transparent:true})));m.scale.set(2,.4,1);m.position.set(x,.38,y0+1.77);g.add(m)}});
+   const G0=groesst();if(G0){fb(G0.f.id,17,1.62,.72,1,-.12);const txt=G0.f.n+' · '+G0.r.cm+' cm · '+chars[G0.r.big].name,m=new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:ladeTex('rek'+txt,'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="150"><g fill="#fff8e8" font-family="sans-serif" font-weight="800" text-anchor="middle"><text x="320" y="56" font-size="44" fill="#ffd97a">Größter Fang</text><text x="320" y="118" font-size="${Math.min(46,1000/txt.length)}">${txt.replace(/[<&>]/g,'')}</text></g></svg>`),640,150),transparent:true})));m.scale.set(2.2,.515,1);m.position.set(17,1.03,.68);m.rotation.x=-.12;g.add(m)}}
   else{Object.keys(KUNST).forEach((q,i)=>{if(!ausg('ku_'+q))return;const m=flaeche('ku'+q,bildAus(KUNST[q][2])),[x,y]=HALLE['97_98'].l[i].slice(1);m.scale.set(.84,.64,1);m.position.set(x+.5,1.025,y+.5+.137);m.rotation.x=-.12;g.add(m)});
    const ps=[];Object.keys(TIERE).forEach((id,i)=>{const x=.62+(i%19)*.82,y=2.62-Math.floor(i/19)*.7,da=ausg('po_'+id);ps.push({g:box(.64,.62,.05,.02),c:da?RAR[TIERE[id].rar].f:'#c9a25a',at:[x,y,.03]},{g:box(.54,.52,.04,.01),c:da?'#fff6e2':'#efe0c4',at:[x,y,.045]});if(da){const m=flaeche('po'+id,window.tierBild(id),1);m.scale.set(.45,.52,1);m.position.set(x,y,.075);g.add(m)}});const m=mesh(build(ps));m.castShadow=false;g.add(m)}}
- if(AU)for(const q of AU.f){if(q.fest){q.m.rotation.z=Math.sin(t*1.3+q.p)*.07;continue}const a=t*q.v+q.p,u=a%2,x=u<1?u:2-u;q.m.position.set(2+x*12,q.y+Math.sin(t*.9+q.p)*.07,q.z);const r=u<1?-1:1;q.m.scale.x=q.alt==null?r*q.s:q.m.scale.x+(r*q.s-q.m.scale.x)*Math.min(1,Math.abs(t-q.alt)*7);q.alt=t}}
+ if(AU)for(const q of AU.f){if(q.fest){q.m.rotation.z=Math.sin(t*1.3+q.p)*.07;continue}const a=t*q.v+q.p,u=a%2,x=u<1?u:2-u;q.m.position.set(q.x0+2+x*12,q.y+Math.sin(t*.9+q.p)*.07,q.z);const r=u<1?-1:1;q.m.scale.x=q.alt==null?r*q.s:q.m.scale.x+(r*q.s-q.m.scale.x)*Math.min(1,Math.abs(t-q.alt)*7);q.alt=t}}
 // Risse im Boden, unter denen ein Fossil liegt
 const rissG=build([{g:cyl(.4,.44,.05,18),c:'#a87a4a',at:[0,.02,0]},{g:cyl(.3,.32,.05,16),c:'#8a5f38',at:[0,.04,0]},...[0,1,2,3,4].map(i=>({g:box(.34,.03,.06,.012),c:'#5b3a20',at:[Math.cos(i*1.257)*.15,.065,Math.sin(i*1.257)*.15],rot:[0,-i*1.257,0]})),{g:ball(8),c:'#f3e6c8',at:[.12,.09,.1],s:[.1,.05,.045]},{g:ball(7),c:'#f3e6c8',at:[.21,.1,.08],s:.05}]),RI=[];let riT=0;
 function drawGraben(home,t){if(home||inselJetzt!==1){for(const m of RI)m.visible=false;return}if(t-riT<.4&&t>=riT)return;riT=t;const l=grabOrte();for(let i=0;i<Math.max(l.length,RI.length);i++){const m=RI[i]=RI[i]||(()=>{const m=mesh(rissG);m.castShadow=false;scene.add(m);return m})(),q=l[i];m.visible=!!q;if(q)m.position.set(q.x+.5,heightAt(q.x+.5,q.y+.5),q.y+.5)}}

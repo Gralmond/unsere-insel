@@ -62,7 +62,7 @@ const fishStock=()=>Math.max(0,have('fish'))+FISH.reduce((s,f)=>s+Math.max(0,hav
 // ---------- kleine Bausteine für die Oberfläche (Texte nie als HTML) ----------
 function el(t,o={},...k){const e=document.createElement(t);Object.assign(e,o);for(const c of k.flat())if(c!==''&&c!=null)e.append(c);return e}
 const pearl=()=>el('i',{className:'perle'});
-function pic(x,q=0){return el('span',{className:'pic'},el('img',{src:fischUrl(x.id,q),alt:x.n,draggable:false}))}
+function pic(x,q=0){return el('span',{className:'pic'},el('img',{src:fischUrl(x.id,q),alt:x.n,draggable:false,loading:'lazy',decoding:'async'}))}
 const money=n=>el('span',{className:'geld'},n.toLocaleString('de-AT')+' ',pearl());
 
 let panel=null,tab='';
@@ -96,7 +96,7 @@ function buy(p,price,fn){if(coins()<price)return say('Dafür habt ihr noch nicht
  const s=stats[p],l=shopLvl(),laden=panel==='shop';s.spent.coin=(s.spent.coin||0)+price;fn(s);if(laden){s.got.shop=(s.got.shop||0)+price;shopPaid(p,l)}savePlayer(p);drawPanel()}
 const row=(icon,name,sub,...right)=>el('div',{className:'ware'},el('span',{className:'ic'},icon),el('div',{className:'mid'},el('b',{},name),el('small',{},sub)),...right);
 function sellView(p){
- const h=hot(),out=[personalKopf('shop'),shopKopf()],items=[...GOODS.map(([k,n,c])=>({k,n,c,i:RES[k]})),...FISH.map(f=>({k:'f:'+f.id,n:f.n,c:f.p,i:pic(f)}))];
+ const h=hot(),out=[personalKopf('shop'),shopKopf()],items=[...GOODS.map(([k,n,c])=>({k,n,c,i:RES[k]})),...FISH.map(f=>({k:'f:'+f.id,n:f.n,c:f.p,i:have('f:'+f.id)>0?pic(f):''}))];
  const hs=items.filter(q=>h.includes(q.k)).map(q=>q.n);
  out.push(el('p',{className:'info'},'Heute besonders gefragt (doppelter Preis): ',el('b',{},hs.join(' und '))));
  let any=0,fishSum=0;

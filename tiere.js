@@ -64,7 +64,7 @@ function plaudern(p,id){const I=TIERE[id],s=stats[p];if(!count(p,'q'+id)){bump(p
  else tierSatz=satzVon(id);drawPanel()}
 function schenken(p,id,k){const I=TIERE[id];if(count(p,'g'+id)||have(k)<1)return;const lieb=I.lieb.some(q=>q===k||(q==='f:'&&k.startsWith('f:'))),mag=I.mag.includes(k);
  stats[p].spent[k]=(stats[p].spent[k]||0)+1;bump(p,'g'+id,1);mehrFr(p,id,lieb?7:mag?4:2);savePlayer(p);tierSatz=lieb?I.lieblich:mag?'Oh, das mag ich. Danke dir!':'Hm, interessant. Danke, ich hebe es auf.';drawPanel()}
-function tierView(p){const id=tab,I=TIERE[id];if(!I)return[];const h=herzen(id),n=HERZ[h],src=window.tierBild?.(id),da=[...GOODS.map(([k,t])=>[k,t,RES[k]]),...FISH.map(f=>['f:'+f.id,f.n,pic(f)])].filter(q=>have(q[0])>0);
+function tierView(p){const id=tab,I=TIERE[id];if(!I)return[];const h=herzen(id),n=HERZ[h],src=window.tierBild?.(id),da=[...GOODS.map(([k,t])=>[k,t,RES[k]]),...FISH.filter(f=>have('f:'+f.id)>0).map(f=>['f:'+f.id,f.n,pic(f)])].filter(q=>have(q[0])>0);
  return[el('div',{className:'garderobe'},src?el('img',{className:'spiegel',src,alt:I.n}):'',el('div',{className:'schrank'},
   el('p',{className:'info'},el('b',{},I.n),' · '+I.art),steckbrief(id),el('div',{className:'sprech'},tierSatz),einladungBox(p,id),
   el('div',{className:'sterne'},'♥'.repeat(h)+'♡'.repeat(5-h)),el('small',{},n?'Noch '+(n-fr(id))+' Punkte bis zum nächsten Herz':'Beste Freunde!'),
