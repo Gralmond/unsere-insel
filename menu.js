@@ -3,7 +3,14 @@
 // ---------- Hauptmenü ----------
 let mySlot=0; // Figur des angemeldeten Kontos (0 = ohne Konto)
 const mail=()=>sb.auth.getSession().then(r=>r.data?.session?.user?.email||'');
-function screen(...ids){for(const s of['login','join','home','look','guest','help'])$('s-'+s).hidden=!ids.includes(s)}
+function screen(...ids){for(const s of['login','join','home','look','guest','help'])$('s-'+s).hidden=!ids.includes(s);menuKarte()}
+// Karte rechts nur zeigen, wenn etwas darin steht; dann rückt die Kamera die beiden nach links
+function menuKarte(){const offen=['login','join','look','guest','help'].some(s=>!$('s-'+s).hidden);$('menuKarte').classList.toggle('leer3',!offen&&!$('net').textContent.replace(/^✅.*/,'')&&$('soft').hidden);$('lookOk').hidden=$('s-home').hidden;$('lookB').classList.toggle('an',!$('s-look').hidden);$('helpB').classList.toggle('an',!$('s-help').hidden);return offen}
+function menuTakt(){if(mode)return;const n=nachtK(),b=document.body.classList,z=new Date();b.toggle('nacht',n>=.75);b.toggle('abend',n>.06&&n<.75);menuKarte();
+ $('menuZeit').textContent=z.getHours()+':'+String(z.getMinutes()).padStart(2,'0')+' Uhr · '+(n>=.75?'Die Sterne sind draußen':n>.06?(z.getHours()<12?'Die Sonne geht auf':'Die Sonne geht unter'):z.getHours()<11?'Guten Morgen':z.getHours()<17?'Schöner Tag heute':'Ein schöner Abend');
+ const q=mySlot?3-mySlot:0,da=q&&remote[q]&&Date.now()-remote[q].seen<4000;$('menuDa').hidden=!da;if(da)$('menuDa').textContent=(stats[q].name||'Deine zweite Person')+' ist gerade auf der Insel'}
+setInterval(menuTakt,1000);
+function menuZu(){const f=$('fade');f.style.transitionDuration='0s';f.style.opacity=1;window.nachMenu?.();setTimeout(()=>{f.style.transitionDuration='.8s';f.style.opacity=0;setTimeout(()=>f.style.transitionDuration='',900)},260)}
 const note=(id,t)=>{$(id).textContent=t||''};
 const FEHLER=m=>/invalid login/i.test(m)?'E-Mail oder Passwort stimmt nicht.':/not confirmed/i.test(m)?'Dieses Konto ist in Supabase noch nicht bestätigt (Haken bei „Auto Confirm User“).':/rate|many/i.test(m)?'Zu viele Versuche. Wartet kurz und probiert es noch einmal.':/SCHON_VERGEBEN/.test(m)?'Diese Figur hat schon jemand. Nimm die andere.':/fetch|network/i.test(m)?'Keine Verbindung. Prüft euer Internet.':'Das hat nicht geklappt: '+m;
 async function boot(){
@@ -44,7 +51,7 @@ function play(){if(!$('name').value.trim()){screen('home','look');$('name').focu
 const copyLink=()=>navigator.clipboard.writeText(location.href).then(()=>say('Link kopiert. Schick ihn an deine zweite Person.'),()=>say('Kopiere die Adresse oben aus der Adresszeile.'));
 function setupMenu(){
  $('loginF').onsubmit=login;$('guestB').onclick=guestMode;$('playB').onclick=play;$('lookB').onclick=()=>screen('home',$('s-look').hidden?'look':'');$('helpB').onclick=()=>screen('home',$('s-help').hidden?'help':'');
- $('inviteB').onclick=$('link').onclick=copyLink;$('outB').onclick=$('outB2').onclick=logout;$('resetB').onclick=askReset;$('newB').onclick=()=>join(1,newCode());$('backB').onclick=showLogin;boot()}
+ $('inviteB').onclick=$('link').onclick=copyLink;$('outB').onclick=$('outB2').onclick=logout;$('lookOk').onclick=()=>screen('home');$('newB').onclick=()=>join(1,newCode());$('backB').onclick=showLogin;boot()}
 
 // ---------- Insel zurücksetzen ----------
 function askReset(){if(!ready)return say('Die Insel lädt noch …');

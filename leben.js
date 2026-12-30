@@ -1,12 +1,14 @@
 // Tageszeit, Wetter, Schwimmen und Tauchen, Gesten und Chat. Wird vor dem Hauptskript geladen.
 // ---------- Uhr und Wetter: folgen aus der echten Zeit, damit beide dasselbe sehen ----------
-const jetztM=()=>(Date.now()/6e4+(window.testZeit||0))%40; // 20 Minuten Tag, 20 Minuten Nacht
+const jetztM=()=>mode?(Date.now()/6e4+(window.testZeit||0))%40:echtM(); // 20 Minuten Tag, 20 Minuten Nacht
+// Im Hauptmenü gilt die echte Uhr: Sonnenauf- und -untergang ungefähr wie in Mitteleuropa, je nach Jahreszeit
+function echtM(){const d=new Date(),h=window.testUhr??d.getHours()+d.getMinutes()/60,tag=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5,win=Math.max(new Date(d.getFullYear(),0,1).getTimezoneOffset(),new Date(d.getFullYear(),6,1).getTimezoneOffset()),mit=12.1+(d.getTimezoneOffset()<win?1:0),halb=6.1+2*Math.cos((tag-172)/365*2*Math.PI),auf=mit-halb,ab=mit+halb;return h>=auf&&h<ab?(h-auf)/(ab-auf)*20:20+((h-ab+24)%24)/(24-(ab-auf))*20}
 const isNight=()=>jetztM()>=20;
 const nachtK=()=>{const m=jetztM();return m<1?.5-m/2:m<19?0:m<21?(m-19)/2:m<39?1:1-(m-39)/2}; // 0 Tag, 1 Nacht
 const WETTER={sonne:['☀️','Sonnenschein'],regen:['🌧️','Regen'],nebel:['🌫️','Nebel']},WSLOT=10*6e4;
 const wetterIn=s=>{const r=dice('wetter'+s,100);return r<58?'sonne':r<83?'regen':'nebel'};
-const wetter=()=>window.testWetter||wetterIn(Math.floor(Date.now()/WSLOT));
-const wetterK=art=>{if(window.testWetter)return window.testWetter===art?1:0;const s=Math.floor(Date.now()/WSLOT),u=Math.min(1,(Date.now()%WSLOT)/4e4),a=wetterIn(s-1)===art?1:0,b=wetterIn(s)===art?1:0;return a+(b-a)*u};
+const wetter=()=>window.testWetter||!mode&&'sonne'||wetterIn(Math.floor(Date.now()/WSLOT));
+const wetterK=art=>{if(!mode)return art==='sonne'?1:0;if(window.testWetter)return window.testWetter===art?1:0;const s=Math.floor(Date.now()/WSLOT),u=Math.min(1,(Date.now()%WSLOT)/4e4),a=wetterIn(s-1)===art?1:0,b=wetterIn(s)===art?1:0;return a+(b-a)*u};
 const uhr=()=>{const h=6+jetztM()*.6,s=Math.floor(h%24),m=Math.floor(h%1*6)*10;return s+':'+String(m).padStart(2,'0')};
 const zeitText=()=>{const w=wetter();return(w==='sonne'&&isNight()?'🌙':WETTER[w][0])+' '+uhr()};
 const zeitTitel=()=>(isNight()?'Nacht':'Tag')+' · '+(isNight()&&wetter()==='sonne'?'Klarer Himmel':WETTER[wetter()][1])+' · noch '+Math.ceil(20-jetztM()%20)+' Minuten bis '+(isNight()?'Sonnenaufgang':'Sonnenuntergang');

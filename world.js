@@ -2,15 +2,15 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=43';
-import {modell5} from './modelle5.js?v=43';
-import {modell6} from './modelle6.js?v=43';
-import {modell7,gebaeude7} from './modelle7.js?v=43';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=43';
-import {macheSpiele} from './spiele3d.js?v=43';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=43';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=43';
-import {baukasten} from './modelle3.js?v=43';
+import {kleidung} from './kleider.js?v=44';
+import {modell5} from './modelle5.js?v=44';
+import {modell6} from './modelle6.js?v=44';
+import {modell7,gebaeude7} from './modelle7.js?v=44';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=44';
+import {macheSpiele} from './spiele3d.js?v=44';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=44';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=44';
+import {baukasten} from './modelle3.js?v=44';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -160,17 +160,17 @@ const time={value:0},haze={value:24},uLicht={value:new THREE.Vector3(1,1,1)},uHa
  const w=new THREE.Mesh(geo,m);w.frustumCulled=false;w.renderOrder=1;scene.add(w)}
 
 // ---------- Himmel ----------
-const sky=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthWrite:false,depthFunc:THREE.LessEqualDepth,uniforms:{tNoise:{value:noiseTex},uTime:time,uA:{value:1.7},uX:{value:0},uH:{value:.75},cH:{value:V(0,0,0)},cU:{value:V(0,0,0)},cO:{value:V(0,0,0)},cW:{value:V(1,1,1)},uWo:{value:.52},uN:{value:0}},
+const sky=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthWrite:false,depthFunc:THREE.LessEqualDepth,uniforms:{tNoise:{value:noiseTex},uTime:time,uA:{value:1.7},uX:{value:0},uH:{value:.75},cH:{value:V(0,0,0)},cU:{value:V(0,0,0)},cO:{value:V(0,0,0)},cW:{value:V(1,1,1)},uWo:{value:.52},uN:{value:0},uWeich:{value:1}},
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,1.,1.);}',
- fragmentShader:`varying vec2 vU;uniform float uTime,uA,uX,uH,uWo,uN;uniform vec3 cH,cU,cO,cW;
+ fragmentShader:`varying vec2 vU;uniform float uTime,uA,uX,uH,uWo,uN,uWeich;uniform vec3 cH,cU,cO,cW;
   uniform sampler2D tNoise;float n(vec2 p){return texture2D(tNoise,p/32.).r;}
   void main(){if(vU.y<uH-.12){gl_FragColor=vec4(cH,1.);
    #include <colorspace_fragment>
    return;}float y=clamp((vU.y-uH)/.3,0.,1.);vec3 c=mix(cU,cO,y);
    vec2 sp=vec2(vU.x*uA+uX*.12,vU.y)*46.,si=floor(sp);float sh=fract(sin(dot(si,vec2(127.1,311.7)))*43758.5);c+=uN*step(.9,sh)*smoothstep(.16,.02,length(fract(sp)-.5))*(.6+.4*sin(uTime*2.+sh*90.));
-   vec2 mo=(vU-vec2(.78,.93))*vec2(uA,1.);float md=length(mo);c=mix(c,vec3(1.,.95,.78),uN*smoothstep(.045,.041,md)*smoothstep(.036,.04,length(mo-vec2(.02,.012))+0.));c+=uN*vec3(.2,.22,.3)*smoothstep(.16,.0,md);
+   vec2 mo=(vU-vec2(.78+.1*uWeich,.93-.06*uWeich))*vec2(uA,1.);float md=length(mo);c=mix(c,vec3(1.,.95,.78),uN*smoothstep(.045,.041,md)*smoothstep(.036,.04,length(mo-vec2(.02,.012))+0.));c+=uN*vec3(.2,.22,.3)*smoothstep(.16,.0,md);
    vec2 p=vec2(vU.x*uA*3.+uX+uTime*.012,vU.y*11.);float q=n(p)*.6+n(p*2.3)*.28+n(p*5.)*.12;
-   c=mix(c,cW,smoothstep(uWo,uWo+.16,q)*.9);gl_FragColor=vec4(c,1.);
+   c=mix(c,cW,smoothstep(uWo,uWo+.16,q)*.9);c=mix(c,mix(cH,c,smoothstep(uH-.12,uH+.14,vU.y)),uWeich);gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
   }`}));
 sky.frustumCulled=false;sky.renderOrder=10;scene.add(sky);
@@ -599,6 +599,7 @@ function animate(p,t,dt){
  if(f.swing<1){f.swing=Math.min(1,f.swing+dt*3.2);const q=f.swing;f.armR.rotation.x=q<.4?-2.7*(q/.4):-2.7+2.4*((q-.4)/.6)}
  else if(fi)f.armR.rotation.x=-.95;
  if(c.swim)schwimmPose(c,f,t,dt,w,x,z);else f.lean=0;emoPose(p,c,f,w);
+ if(p>10)menuPose(f,p,t);
  // gefangenen Fisch stolz hochhalten
  const hf=held[p],hk=hf?[hf.i,hf.cm,hf.q].join():'';if((f.fishI||'')!==hk){if(f.fish){f.g.remove(f.fish);f.fish.traverse(o=>o.material?.dispose());f.fish=null}f.fishI=hk;if(hf){f.fish=fangBild(FISH[hf.i],hf.cm,hf.q);f.g.add(f.fish)}}
  if(hf){f.armL.rotation.x=f.armR.rotation.x=-2.75;f.axe.visible=false;const B=f.fish;B.position.y=1.32+B.s*.32+Math.sin(t*5)*.03;B.rotation.set(0,-f.g.rotation.y,Math.sin(t*6)*.05);for(const o of B.st){o.scale.setScalar(Math.max(.01,.05+.05*Math.sin(t*5+o.ph)));o.rotation.z=t+o.ph}if(B.str)B.str.rotation.z=t*.5}
@@ -903,6 +904,12 @@ let zoom=.45,zoomTo=.45;const cam={x:18,z:14.5,p:.3,d:6.4,y:.62},fade=new Set();
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoomTo=Math.min(1,Math.max(0,zoomTo+Math.sign(e.deltaY)*.1))},{passive:false});
 const val=id=>document.getElementById(id).value;
 function menuFigure(t){const c=chars[0];c.name=val('name').trim()||'Du';c.col=val('col');c.look=cleanLook({...extra,h:+val('hs'),c:val('hc'),s:val('sk'),o:+val('of')});c.dx=Math.sin(t*.7)*.55;c.dy=1}
+// ---------- Hauptmenü: die beiden sitzen Hand in Hand am Ende des Stegs ----------
+const MPLATZ={11:20.28,12:19.72};for(const q in MPLATZ){chars[q]={x:2.24*T,y:MPLATZ[q]*T,dx:-1,dy:0,tool:0,name:'',look:{h:q==='11'?1:0,c:q==='11'?'#8a4b2d':'#3c2f2a',s:'#ffd9b8',o:0},col:q==='11'?'#ff8a5c':'#5c93ee',walk:0,sit:.03};acts[q]=0}
+function menuFiguren(){marker.visible=false;const gast=!$('s-guest').hidden,ich=mySlot||(gast?1:0);for(const s of[1,2]){const c=chars[10+s],q=s===ich&&(gast||mySlot&&fillLook.done)?(menuFigure(time.value),chars[0]):chars[s];c.look={...q.look,b:null};c.col=q.col}} // der Rucksack bleibt am Ufer
+function menuPose(f,p,t){const w=p===11,A=w?f.armL:f.armR;f.yaw=-Math.PI/2;f.g.rotation.y=f.yaw;A.rotation.x=0;A.rotation.z=(w?-1:1)*.72;f.head.rotation.z=(w?1:-1)*(.08+Math.sin(t*.5+p)*.02);f.head.rotation.y=(w?-1:1)*(.1+.16*Math.max(0,Math.sin(t*.23+p*2)));f.legL.rotation.x=-1.32+Math.sin(t*1.5+p)*.13;f.legR.rotation.x=-1.32+Math.sin(t*1.5+p+2.3)*.13;f.tag.style.display='none'}
+let mkS=0;function menuKamera(dt,t){const offen=menuKarte()&&vw>=860?1:0;mkS+=(offen-mkS)*(frame.snap?1:1-Math.exp(-dt*3));const q=mkS,b=Math.min(1.5,Math.max(1,1.35/(vw/vh))),z=20+q*.95;camera.position.set(-2.9*b+q*.5,1.15+Math.sin(t*.35)*.03,z+Math.sin(t*.22)*.05);camera.lookAt(4,.45+q*.08,z)}
+window.nachMenu=()=>{sky.material.uniforms.uWeich.value=0;showBridges();syncT=-1e9;frame.snap=true;shadowDirty=true};
 function walkable(x,z){const h=myRoom();return h?inRoomFree(h,x,z):draussen(x,z)}
 function draussen(x,z){
  if(onBridge(x,z))return true;
@@ -943,8 +950,9 @@ function frame(ts){
  // Figuren
  bang.style.display='none';
  if(!p)menuFigure(t);
- for(const q of[0,1,2]){let on=q===p;
-  if(!on&&remote[q]&&Date.now()-remote[q].seen<4000){on=true;const c=chars[q],r=remote[q],k=Math.min(1,dt*12);if((c.room||null)!==home||!home&&weltY(r.y/T)!==inselJetzt)on=false;if(Math.abs(r.x-c.x)+Math.abs(r.y-c.y)>12*T){c.x=r.x;c.y=r.y}
+ if(!p)menuFiguren();
+ for(const q of[0,1,2,11,12]){let on=q>10?!p:q===p&&!!p;
+  if(p&&!on&&remote[q]&&Date.now()-remote[q].seen<4000){on=true;const c=chars[q],r=remote[q],k=Math.min(1,dt*12);if((c.room||null)!==home||!home&&weltY(r.y/T)!==inselJetzt)on=false;if(Math.abs(r.x-c.x)+Math.abs(r.y-c.y)>12*T){c.x=r.x;c.y=r.y}
    c.x+=(r.x-c.x)*k;c.y+=(r.y-c.y)*k;c.dx=r.dx;c.dy=r.dy;c.walk=r.walking?c.walk+dt*11:0;
    if(Number.isFinite(r.a))acts[q]=r.a;
    if(Array.isArray(r.f)&&r.f.every(Number.isFinite)&&r.f.length===2)fishing[q]={x:r.f[0],y:r.f[1]};else delete fishing[q];
@@ -958,13 +966,13 @@ function frame(ts){
  if(!home)for(const f of flies){const a=t*.35+f.p,x=f.cx+(inselJetzt?16:0)+Math.sin(a)*2.6+Math.sin(a*2.7),z=f.cz+(inselJetzt?60:0)+Math.cos(a*1.3)*2.2;f.g.position.set(x,.9+Math.sin(a*4)*.25,z);f.g.rotation.y=a*2;const q=Math.sin(t*16+f.p)*.9;f.a.rotation.z=-q;f.b.rotation.z=q}
  // Kamera
  // im Startfenster steht die eigene Figur links neben dem Fenster
- let tx=chars[p].x/T,tz=chars[p].y/T;if(!p&&vw>=860)tx+=cam.d*Math.tan(Math.PI*14/180)*vw/vh*.5;
+ let tx=p?chars[p].x/T:2.3,tz=p?chars[p].y/T:20;
  if(plan&&!home){panX=panZ=0;tx=plan.x;tz=plan.z}
  else if(!p||home||!chars[p].tool){const pk=1-Math.exp(-dt*6);panX-=panX*pk;panZ-=panZ*pk}
  else if(mouse&&!panel&&!chars[p].walk){const m=46,v=(6+zoom*7)*dt,g=(a,b)=>a<m?-(1-a/m):a>b-m?1-(b-a)/m:0;panX+=g(mouse[0],vw)*v;panZ+=g(mouse[1],vh)*v;const Q=REG[inselJetzt];panX=Math.max(2,Math.min(Q.x1-2,tx+panX))-tx;panZ=Math.max(Q.y0+2,Math.min(Q.y1-2,tz+panZ))-tz}
  tx+=panX;tz+=panZ;
  if(p&&!home&&Math.abs(tx-cam.x)+Math.abs(tz-cam.z)>18){cam.x=tx;cam.z=tz;syncT=-1e9}
- for(const b of STEGE){const an=anB(b)&&weltY(b.y0)===inselJetzt;b.b.visible=!home&&an;if(an){b.b.position.set(b.boot<0?b.x0-.75:b.x1+.75,WATER+.1+Math.sin(t*1.6)*.05,(b.y0+b.y1)/2);b.b.rotation.set(Math.sin(t*1.3)*.05,Math.PI/2,Math.sin(t*1.7)*.04)}}
+ for(const b of STEGE){const an=anB(b)&&weltY(b.y0)===inselJetzt;b.b.visible=!!p&&!home&&an;if(an){b.b.position.set(b.boot<0?b.x0-.75:b.x1+.75,WATER+.1+Math.sin(t*1.6)*.05,(b.y0+b.y1)/2);b.b.rotation.set(Math.sin(t*1.3)*.05,Math.PI/2,Math.sin(t*1.7)*.04)}}
  const k=1-Math.exp(-dt*7);cam.x+=(tx-cam.x)*(p?k:1);cam.z+=(tz-cam.z)*(p?k:1);zoom+=(zoomTo-zoom)*Math.min(1,dt*8);
  const pl=plan&&!home,e=1-Math.exp(-dt*(pl?6:3.2)),wp=pl?1.02+zoom*.2:p?.46+zoom*.5:.3,wd=pl?14+zoom*46:p?(7.2+zoom*9.5)*1.28:6.4;cam.p+=(wp-cam.p)*e;cam.d+=(wd-cam.d)*e;cam.y+=((p?.75:.62)-cam.y)*e;
  const pitch=cam.p,dist=cam.d;bend.uFocus.value=pl?dist*4:dist+1.5;haze.value=scene.fog.near=dist+(pl?60:17);scene.fog.far=dist+(pl?160:53);drawWetter(t,dt,home,p,dist);drawMeer(t,dt,home,p);
@@ -975,12 +983,12 @@ function frame(ts){
   camera.position.set(cam.rx,y+Math.sin(q)*D,cam.rz+Math.cos(q)*D);camera.lookAt(cam.rx,y,cam.rz)}
  else{if(frame.snap){cam.x=tx;cam.z=tz}
  camera.position.set(cam.x,cam.y+Math.sin(pitch)*dist,cam.z+Math.cos(pitch)*dist);camera.lookAt(cam.x,cam.y,cam.z)}
- frame.snap=false;camera.updateMatrixWorld();
+ if(!p)menuKamera(dt,t);frame.snap=false;camera.updateMatrixWorld();
  sky.material.uniforms.uX.value=cam.x*.05;
  // Bäume und Häuser, die die eigene Figur verdecken, werden durchsichtig
- if(!home)for(const o of objs.values()){o.m.visible=!!p||o.m.position.z<tz+.3; // Vorschau: freie Sicht
+ if(!home)for(const o of objs.values()){
   if(!/tree|fruit|house|:b_/.test(o.g)||o.g[0]==='s')continue;const hs=o.g[0]==='h',dz=o.m.position.z-chars[p].y/T,ddx=Math.abs(o.m.position.x-chars[p].x/T);
-  const hide=!pl&&dz>.25&&dz<(hs?3.4:3.2)&&ddx<(hs?1.35:1.15);
+  const hide=!!p&&!pl&&dz>.25&&dz<(hs?3.4:3.2)&&ddx<(hs?1.35:1.15);
   if(hide!==fade.has(o)){hide?fade.add(o):fade.delete(o);o.m.material=hide?ghost:mat;o.m.renderOrder=hide?2:0}}
  if(p&&!home&&!pl&&mouse&&chars[p].tool&&!panel){
   if(takeAim()&&drag&&drag!==aim.x+'_'+aim.y){drag=aim.x+'_'+aim.y;const k=TOOLS[chars[p].tool].k;if(DRAG.includes(k)&&fitsHere(k,[[aim.x,aim.y]])){act(p);syncT=-1e9}}}

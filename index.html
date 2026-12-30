@@ -13,9 +13,14 @@ canvas{display:block;width:100vw;height:100vh}
 button{font:inherit;color:inherit;background:#fff;border:2px solid #e6d6b0;border-radius:14px;padding:5px 9px;cursor:pointer}
 button small{display:block;font-size:11px;opacity:.75}
 button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transform:translateX(-50%);text-align:center;display:none}
-#start{top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,calc(94vw/var(--zf)));max-height:calc(94vh/var(--zf));overflow:auto;text-align:center}
-.menu #menu,.menu #bar,.menu #goal,.menu #res{display:none}@media(min-width:860px){#start{left:auto;right:calc(5vw/var(--zf));transform:translateY(-50%);width:min(500px,calc(46vw/var(--zf)))}}
-#start h1{margin:6px 0}#start button{margin:5px;padding:10px 16px;background:#cdeeb8}
+#start{position:fixed;inset:0;z-index:3;text-align:center;pointer-events:none;color:var(--ink)}#start>*{pointer-events:auto}
+#start h1{position:absolute;left:0;right:0;top:3.2vh;margin:0;pointer-events:none}.logo{height:min(17vh,13vw);overflow:visible;filter:drop-shadow(0 0 22px #ffd76a77)}.logo path{fill:#fffbe6;stroke:#1f5f8f;stroke-width:20;paint-order:stroke;stroke-linejoin:round;transition:stroke 1s}#menuZeit{position:absolute;left:0;right:0;top:calc(4vh + min(17vh,13vw));font-size:clamp(15px,2.2vh,24px);font-weight:700;color:#fff;text-shadow:0 1px 5px #0b2a4a,0 0 14px #0b2a4aaa;pointer-events:none}
+.abend .logo path{stroke:#a8485c}.abend #menuZeit{text-shadow:0 1px 5px #7a3048,0 0 14px #7a3048aa}.nacht .logo path{stroke:#1c2450}#menuDa{position:absolute;left:20px;top:20px;background:#1c2450b8;color:#fff;border-radius:24px;padding:9px 18px;font-weight:700;font-size:16px}#menuDa::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:#4fc24a;box-shadow:0 0 0 4px #4fc24a44;margin-right:12px}
+#s-home{position:absolute;left:0;right:0;bottom:2.4vh}#start #hello{color:#fff;text-shadow:0 1px 5px #0b2a4a,0 0 12px #0b2a4a;margin:0 0 10px}.mleiste{display:flex;justify-content:center;align-items:flex-start;gap:clamp(4px,1.4vw,26px);flex-wrap:wrap}#start .mleiste button{margin:0;padding:0;border:0;background:none;color:#fff;width:92px;font-weight:700;font-size:15px;text-shadow:0 1px 4px #0b2a4a,0 0 8px #0b2a4a}#start .mleiste i{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 6px;border-radius:50%;background:#1c2450b8;border:3px solid #ffffff55;font-size:28px;font-style:normal;text-shadow:none;transition:transform .15s,background .15s}#start .mleiste button:hover i,#start .mleiste button:focus-visible i{transform:translateY(-4px) scale(1.06);background:#2c3a7ae0}#start .mleiste button.an i{border-color:#ffd76a}
+#start .mleiste .spielen{width:auto;background:#ffd76a;color:#4a3014;border:3px solid #fff3c4;border-radius:44px;font-size:clamp(24px,3.4vh,38px);padding:15px 52px;margin-top:-2px;text-shadow:none;box-shadow:0 0 34px #ffd76a88;transition:transform .15s}#start .mleiste .spielen:hover:enabled{transform:scale(1.04)}#start .mleiste .spielen:disabled{opacity:.65}
+#menuKarte{position:absolute;right:5vw;top:54%;transform:translateY(-50%);width:min(440px,92vw);max-height:62vh;overflow:auto;background:#fff8e6f5;border-radius:26px;padding:18px 22px;box-shadow:0 14px 40px #0b2a4a66;zoom:var(--zf)}#menuKarte.leer3{display:none}@media(max-width:859px){#menuKarte{right:auto;left:50%;transform:translate(-50%,-50%)}}@media(max-height:620px){#start .mleiste i{width:50px;height:50px;font-size:22px}}
+.menu #menu,.menu #bar,.menu #goal,.menu #res{display:none}
+#start button{margin:5px;padding:10px 16px;background:#cdeeb8}
 .row{display:flex;gap:14px;justify-content:center;margin:8px}input,select{font:inherit;background:#fff;color:inherit;border:2px solid var(--ink);border-radius:10px;padding:4px 8px}input[type=color]{width:52px;height:34px;padding:2px;vertical-align:middle}
 #start p{margin:8px 0;font-weight:500;text-align:left}
 #opt{left:10px;top:66px;font-size:13px;padding:6px 14px}#opt summary{cursor:pointer}#opt div{opacity:.75;margin-top:4px}#soft{background:#ffe3c2;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
@@ -46,7 +51,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 .karteninsel{width:100%;height:auto;border-radius:18px;display:block;margin-bottom:10px}.zeile{display:flex;justify-content:space-between;padding:6px 12px;border-bottom:1px solid #eadfc2}
 .garderobe{display:flex;gap:18px;align-items:flex-start}.spiegel{width:210px;flex:none;border-radius:22px;background:linear-gradient(#cfeefb,#b9e38f);position:sticky;top:0}.schrank{flex:1;min-width:0}.kleider{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}.kleider .mb{width:100px;height:100px}.farben label{display:flex;align-items:center;gap:6px;margin-right:12px}.schrank input[type=color]{width:52px;height:34px;padding:2px}
 @media(max-width:700px){.garderobe{flex-direction:column}.spiegel{position:static;width:140px}}
-#start{padding:18px 22px}#start h1{font-size:34px;margin:4px 0 12px}#start form{display:grid;gap:12px;max-width:320px;margin:0 auto}#start form label{text-align:left;display:grid;gap:4px}#start form input{width:100%;padding:9px 12px;border-color:#e0cf9f}
+#start form{display:grid;gap:12px;max-width:320px;margin:0 auto}#start form label{text-align:left;display:grid;gap:4px}#start form input{width:100%;padding:9px 12px;border-color:#e0cf9f}
 .gross,#start .gross{display:block;width:100%;max-width:320px;margin:8px auto;padding:13px 18px;font-size:18px;background:#8fd488;border-color:#6cbb64}.gross:disabled{background:#e9e2cc;border-color:#d8cba4}#start .link{background:none;border:0;text-decoration:underline;font-size:14px;margin-top:12px}.fehler{color:#b3341f;min-height:1.3em}
 .mitte{justify-content:center}#start .reihe button{margin:0;padding:9px 13px}#net{font-size:13px;margin-top:8px}#hello{text-align:center!important;font-size:18px;font-weight:700!important}[hidden]{display:none!important}
 .liste{display:grid;gap:2px}.liste .gross{max-width:none;font-size:16px;margin:4px 0;background:#fff;border-color:#e6d6b0}.liste .p1{background:#ffe08a}#opt{position:static;padding:0;font-size:14px}.tasten{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;text-align:left;font-weight:500;align-items:center}kbd{font:inherit;font-weight:700;background:#fff;border:2px solid #e6d6b0;border-radius:9px;padding:1px 9px}
@@ -72,7 +77,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 .rar{color:#fff;font-size:12px;font-weight:800;border-radius:10px;padding:2px 9px;white-space:nowrap;display:inline-block}.steck{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.steck span:not(.rar){background:#fff;border:1.5px solid #eadfc2;border-radius:12px;padding:1px 9px;font-size:13px}.albumb{height:120px;display:block;margin:-6px auto 0}.albumb.dunkel{filter:brightness(0);opacity:.25}.herzchen{color:#e8574a;opacity:1!important;font-size:15px!important}
 .nackt{border:0;background:none;padding:0;width:100%;display:flex;flex-direction:column;align-items:center;flex:1}.karte .nackt{margin:0}.punkte{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:7px}.punkt,.karte .punkt{width:20px;height:20px;border-radius:50%;padding:0;margin:0;border:2px solid #0002}.punkt.an{box-shadow:0 0 0 2px #fff,0 0 0 4px #e0a92e}.gross3{justify-content:flex-start;gap:9px}.gross3 .punkt{width:32px;height:32px}
 /* Größe der Oberfläche: --zf Fenster, --zl Leisten. Namen und Sprechblasen folgen der Figur und wachsen nur in der Schrift */
-.fenster.breit{--zf:min(var(--zk,1),1.1)}#emos{max-height:calc(100vh/var(--zl) - 118px);overflow:auto}.fenster,dialog,#start{zoom:var(--zf)}.box:not(#start),#menu,#mini{zoom:var(--zl)}.tag{font-size:calc(14px*var(--zl))}.bang{font-size:calc(30px*var(--zl))}.blase{font-size:calc(15px*var(--zl));max-width:calc(240px*var(--zl))}
+.fenster.breit{--zf:min(var(--zk,1),1.1)}#emos{max-height:calc(100vh/var(--zl) - 118px);overflow:auto}.fenster,dialog{zoom:var(--zf)}.box,#menu,#mini{zoom:var(--zl)}.tag{font-size:calc(14px*var(--zl))}.bang{font-size:calc(30px*var(--zl))}.blase{font-size:calc(15px*var(--zl));max-width:calc(240px*var(--zl))}
 .eng #mini{bottom:84px}.eng #mini canvas{width:150px;height:106px}
 /* Umzugskarte */
 .umtop{margin-top:0}.umtop .info{margin:0 0 0 6px}.umzug{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;height:max(300px,calc(min(94vh/var(--zf),860px) - 215px));margin-top:10px}.umlinks{display:flex;flex-direction:column;min-height:0;container-type:size}.umkarte{flex:none;margin-top:0;width:min(100%,calc((100cqh - 56px)*var(--v)))}.umlinks .info{text-align:center;margin:8px 0 0}
@@ -97,7 +102,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 #res,#verlauf{left:calc(10px + var(--rand)/var(--zl))!important}#goal,#menu,#mini{right:calc(10px + var(--rand)/var(--zl))!important}
 .breitbild .fenster:not(.breit){width:min(1240px,calc(70vw/var(--zf)));height:min(860px,calc(90vh/var(--zf)))}.breitbild .fenster.breit{width:min(1500px,calc(70vw/var(--zf)));height:min(1300px,calc(96vh/var(--zf)))}
 .breitbild .spiegel{width:300px}.breitbild .liste{grid-template-columns:1fr 1fr;gap:4px 12px}.breitbild .halb .faecher{max-height:520px}
-@media(min-width:860px){.breitbild #start{right:calc((5vw + var(--rand)*.6)/var(--zf))}}
+@media(min-width:860px){.breitbild #menuKarte{right:calc((5vw + var(--rand)*.6)/var(--zf))}}
 .regler{display:grid;grid-template-columns:max-content 1fr 52px;gap:8px 14px;align-items:center}.regler input{padding:0;border:0;width:100%;height:28px;accent-color:#e0a92e;cursor:pointer}.regler output{text-align:right;font-weight:800}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -120,22 +125,21 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div hidden><div id="opt">
 <label>Stufe <select id="gfx"><option value="auto">Automatisch</option><option value="0">Sehr niedrig</option><option value="1">Niedrig</option><option value="2">Mittel</option><option value="3">Hoch</option></select></label>
 <div id="fps">Messe …</div><div id="gpu"></div></div></div>
-<div class="box" id="start">
-<h1>🏝️ Unsere Insel</h1>
+<div id="start">
+<h1><svg class="logo" viewBox="0 0 953 160" role="img" aria-label="Unsere Insel"><path d="M99.2 26.8Q96.4 30.9 96.3 37.2L95.5 72.8Q95 95.5 89 104.4Q81.9 114.9 67.8 115.2Q56.8 115.3 49 104.4Q42.9 96 42.6 75.1Q42.6 73.1 42.6 72L43.2 37.9Q43.2 33.5 42.2 29.9Q41.2 26.5 40 25.3Q38.8 24.2 37.5 23.1Q36.2 22 32.3 22Q29.2 22 28.1 22.7Q27 23.4 25.9 24.1Q24.8 24.8 24.2 26Q23.6 27.3 22.9 28.5Q22.3 29.8 21.7 32.8Q21.2 35.6 21.1 39.6L20.5 73Q20 102.8 32.9 119Q45.5 134.9 67.5 134.9Q92.9 135 105.1 119.5Q116.1 105.6 116.9 74.5L117.9 38.9Q118.1 31.8 115.4 27.4Q112.7 23 107.1 22.9Q101.9 22.9 99.2 26.8ZM140.3 51.9Q136.1 51.9 134.8 53.2Q133.6 54.5 132.3 55.9Q131 57.2 130.9 61.2L129.4 124.2Q129.3 128.7 131.6 131.6Q134 134.7 138.1 134.8Q142.7 134.9 145.7 131.9Q148.9 128.8 149.1 123.9L150.3 84.7Q161.6 74.9 170.8 75.5Q175.7 75.8 177 77.9Q178.2 79.9 179.5 82Q180.7 84 180.4 93.4L179.5 124.3Q179.3 129.2 180.7 130.8Q182 132.4 183.4 134.1Q184.7 135.7 188.8 135.7Q189.6 135.7 190.5 135.7Q194.9 135.2 196.1 133.5Q197.3 131.8 198.4 130.1Q199.6 128.4 199.7 123.8L200.3 90Q200.5 73.7 196.9 69.3Q193.3 65 189.7 60.6Q186.1 56.3 169.9 56.2Q159 56.2 150.8 60.4Q150.4 56.6 147.2 54.1Q144.2 51.9 140.3 51.9ZM221.4 112.8Q219.4 111.4 215.6 111.1Q212.6 110.9 210 112.6Q205.6 115.3 206 121.7Q206.3 127.1 212.2 130.8Q217.5 134.1 221.4 134.8Q229.4 136.3 238.2 136.2Q252 136.2 259.9 130.8Q269 124.5 270.2 114.4Q271.3 104.6 264 95.5Q260.6 91.3 252.4 87.8Q246 85 237.8 84.2Q235.1 84 234.2 83.7Q233.2 83.4 232.3 83.1Q231.3 82.9 231 82.6Q230.7 82.4 230.4 82.2Q230.1 82 229.9 81.7Q228.9 79.1 231.5 76.4Q234.5 73.3 243 72.5Q249.5 71.9 253.6 74.4Q261.5 79.3 264.9 78.2Q268.4 77.1 270.1 72.8Q271.7 68.8 269.8 64.9Q267.9 60.8 261.6 57Q255.5 53.3 240 54.1Q229.1 54.7 220.8 60.4Q214.8 64.5 211.5 73.6Q208.6 81.5 210.4 89Q212.9 99.7 229.4 101.9Q237 102.9 241 104.1Q245.5 105.5 247.1 106.9Q251.1 110.8 249.8 113.2Q248.7 115.4 244.3 115.9Q237.2 116.6 232 116.3Q226.1 116 221.4 112.8ZM343.1 96.2Q347.5 95.5 348.8 93.9Q350 92.2 351.3 90.6Q352.5 89 352.7 84Q353.1 72.1 344.2 63.3Q334.4 53.7 315.5 54.7Q297.3 55.8 287.3 70.5Q279.4 82.1 279.4 97.2Q279.5 116 292.1 126.4Q302.6 135 318.5 135.1Q339.2 135.3 350.4 124.9Q353.9 121.7 354.4 119.7Q354.9 117.7 355.3 115.7Q355.8 113.8 353.9 109.6Q352.9 107.5 351.9 107Q350.8 106.5 349.8 106Q348.8 105.6 346.4 106.1Q344.3 106.5 343.3 107.3Q342.3 108.1 341.3 109Q340.3 109.8 337.6 112.7Q333.5 117 319.4 117.1Q310.2 117.2 302.7 111.2Q297.6 107 296.7 103ZM302.5 78.9Q308.1 71.1 317.8 71.1Q324.3 71.1 330 74.6Q333.1 76.5 334.5 79.3L299.4 84.6Q301.5 80.3 302.5 78.9ZM378 51.9Q373.8 51.9 371.1 53.6Q368.5 55.5 368.4 58.7L366.8 127Q366.7 131 369.1 133.1Q371.2 135.1 375.8 135.1Q380.6 135.2 383.4 133.2Q386.8 130.8 386.9 127.3L388.3 82.9Q395.7 78.1 401.5 76.9Q408.9 75.4 414.3 78.8Q418.4 81.3 419.3 81.6Q421.9 82.3 424.2 81.2Q426.5 79.9 428.1 76.6Q428.7 75.5 429.9 71.9Q432.5 64.4 419.7 58.5Q413 55.3 402.6 55.5Q396.5 55.6 388.6 59Q387.8 55.1 384.5 53.3Q382 51.9 378 51.9ZM499 96.2Q503.5 95.5 504.7 93.9Q506 92.2 507.2 90.6Q508.5 89 508.6 84Q509 72.1 500.1 63.3Q490.4 53.7 471.5 54.7Q453.2 55.8 443.2 70.5Q435.4 82.1 435.4 97.2Q435.4 116 448 126.4Q458.6 135 474.5 135.1Q495.1 135.3 506.3 124.9Q509.8 121.7 510.3 119.7Q510.8 117.7 511.3 115.7Q511.8 113.8 509.8 109.6Q508.8 107.5 507.8 107Q506.8 106.5 505.7 106Q504.7 105.6 502.4 106.1Q500.3 106.5 499.3 107.3Q498.3 108.1 497.3 109Q496.2 109.8 493.5 112.7Q489.4 117 475.4 117.1Q466.1 117.2 458.7 111.2Q453.5 107 452.6 103ZM458.4 78.9Q464.1 71.1 473.7 71.1Q480.2 71.1 486 74.6Q489 76.5 490.4 79.3L455.4 84.6Q457.5 80.3 458.4 78.9ZM590.5 24.6Q586.8 27.1 586.8 32.1Q586.8 37.4 590.3 40.4Q593.6 43.5 599.2 43.5H609.2L607 113.7H598.8Q593.1 113.7 589.5 116.2Q585.8 118.7 585.8 123.7Q585.8 129.1 587.5 130.6Q589.2 132.1 590.9 133.6Q592.5 135.1 598.2 135.1H646.1Q651.8 135.1 655.2 132.4Q658.7 129.7 658.6 124.7Q658.5 119.5 656.9 118Q655.2 116.5 653.6 115.1Q651.9 113.7 646.5 113.7H630.6L632.8 43.5H647.1Q652.8 43.5 656.3 40.7Q659.7 38.1 659.6 33Q659.6 27.8 657.9 26.4Q656.3 24.9 654.6 23.5Q653 22.1 647.5 22.1H599.8Q594.1 22.1 590.5 24.6ZM678.6 51.9Q674.4 51.9 673.2 53.2Q671.9 54.5 670.7 55.9Q669.4 57.2 669.2 61.2L667.7 124.2Q667.6 128.7 669.9 131.6Q672.4 134.7 676.5 134.8Q681 134.9 684 131.9Q687.2 128.8 687.4 123.9L688.6 84.7Q699.9 74.9 709.1 75.5Q714 75.8 715.3 77.9Q716.5 79.9 717.8 82Q719 84 718.7 93.4L717.8 124.3Q717.6 129.2 719 130.8Q720.3 132.4 721.7 134.1Q723.1 135.7 727.2 135.7Q728 135.7 728.8 135.7Q733.2 135.2 734.4 133.5Q735.6 131.8 736.8 130.1Q737.9 128.4 738 123.8L738.6 90Q738.8 73.7 735.2 69.3Q731.6 65 728 60.6Q724.4 56.3 708.2 56.2Q697.3 56.2 689.1 60.4Q688.7 56.6 685.5 54.1Q682.5 51.9 678.6 51.9ZM759.8 112.8Q757.7 111.4 754 111.1Q751 110.9 748.3 112.6Q743.9 115.3 744.3 121.7Q744.7 127.1 750.5 130.8Q755.9 134.1 759.8 134.8Q767.7 136.3 776.5 136.2Q790.3 136.2 798.2 130.8Q807.4 124.5 808.5 114.4Q809.6 104.6 802.3 95.5Q798.9 91.3 790.7 87.8Q784.4 85 776.2 84.2Q773.4 84 772.5 83.7Q771.5 83.4 770.6 83.1Q769.6 82.9 769.3 82.6Q769.1 82.4 768.7 82.2Q768.4 82 768.2 81.7Q767.2 79.1 769.9 76.4Q772.9 73.3 781.3 72.5Q787.8 71.9 792 74.4Q799.8 79.3 803.2 78.2Q806.7 77.1 808.4 72.8Q810 68.8 808.2 64.9Q806.2 60.8 799.9 57Q793.8 53.3 778.4 54.1Q767.4 54.7 759.2 60.4Q753.1 64.5 749.9 73.6Q746.9 81.5 748.7 89Q751.2 99.7 767.7 101.9Q775.4 102.9 779.3 104.1Q783.8 105.5 785.4 106.9Q789.4 110.8 788.2 113.2Q787.1 115.4 782.7 115.9Q775.5 116.6 770.3 116.3Q764.4 116 759.8 112.8ZM881.4 96.2Q885.9 95.5 887.1 93.9Q888.4 92.2 889.6 90.6Q890.9 89 891 84Q891.4 72.1 882.5 63.3Q872.8 53.7 853.9 54.7Q835.6 55.8 825.6 70.5Q817.8 82.1 817.8 97.2Q817.8 116 830.4 126.4Q841 135 856.9 135.1Q877.5 135.3 888.7 124.9Q892.2 121.7 892.7 119.7Q893.2 117.7 893.7 115.7Q894.2 113.8 892.2 109.6Q891.2 107.5 890.2 107Q889.2 106.5 888.1 106Q887.1 105.6 884.8 106.1Q882.7 106.5 881.7 107.3Q880.7 108.1 879.6 109Q878.6 109.8 875.9 112.7Q871.8 117 857.8 117.1Q848.5 117.2 841.1 111.2Q835.9 107 835 103ZM840.8 78.9Q846.5 71.1 856.1 71.1Q862.6 71.1 868.4 74.6Q871.4 76.5 872.8 79.3L837.8 84.6Q839.9 80.3 840.8 78.9ZM920.3 14.1Q915.9 14.2 914.6 15.5Q913.3 16.9 911.9 18.2Q910.6 19.6 910.5 24L908 124.5Q907.9 129 910.4 131.9Q912.9 135.1 917.5 135.1Q922.6 135.2 925.6 132.3Q928.6 129.4 928.6 124.7L930.9 24.5Q931 19.7 929.6 18.3Q928.1 16.9 926.7 15.5Q925.2 14.1 920.3 14.1Z"/></svg></h1><div id="menuZeit"></div><div id="menuDa" hidden></div>
+<div id="menuKarte">
 <div id="s-login" hidden><form id="loginF">
 <label>E-Mail<input id="mail" type="email" autocomplete="username" required></label>
 <label>Passwort<input id="pass" type="password" autocomplete="current-password" required></label>
 <button class="gross" id="loginB">Anmelden</button><div class="fehler" id="loginE"></div></form>
 <button class="link" id="guestB" hidden>Vorerst ohne Konto spielen</button></div>
 <div id="s-join" hidden><div id="joinL"></div><div class="fehler" id="joinE"></div><button id="newB">🌱 Neue Insel gründen</button><button id="outB2">Abmelden</button></div>
-<div id="s-home" hidden><p id="hello"></p><button class="gross" id="playB" disabled>▶ Spielen</button>
-<div class="reihe mitte"><button id="lookB">👕 Figur anpassen</button><button id="inviteB">🔗 Einladen</button><button id="helpB">❓ Steuerung</button><button id="outB">🚪 Abmelden</button></div><button class="link" id="resetB">🔄 Insel zurücksetzen</button></div>
 <div id="s-look" hidden>
 <div class="row"><label>Name <input id="name" maxlength="14" autocomplete="off"></label>
 <label>Farbe <input id="col" type="color" value="#ff8a5c"></label></div>
 <div class="row"><label>Kleidung <select id="of"><option value="0">Pulli</option><option value="1">Kleid</option><option value="2">Latzhose</option></select></label>
 <label>Frisur <select id="hs"><option value="1">Bob</option><option value="0">Kurz</option><option value="2">Zöpfe</option><option value="3">Dutt</option><option value="4">Lang</option></select></label></div>
-<div class="row"><label>Haare <input id="hc" type="color" value="#8a4b2d"></label><label>Haut <input id="sk" type="color" value="#ffd9b8"></label></div></div>
+<div class="row"><label>Haare <input id="hc" type="color" value="#8a4b2d"></label><label>Haut <input id="sk" type="color" value="#ffd9b8"></label></div><button id="lookOk" class="gross" hidden>✓ Fertig</button></div>
 <div id="s-guest" hidden><div>Deine Figur (jeder nimmt eine andere):</div>
 <button data-m="1">Figur 1</button><button data-m="2">Figur 2</button><br>
 <button id="link">🔗 Einladungslink kopieren</button><button id="backB">Doch anmelden</button></div>
@@ -143,33 +147,35 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="soft" hidden>⚠️ Dein Browser zeichnet ohne Grafikkarte, deshalb ruckelt es. Schalte in den Browser-Einstellungen unter „System“ die <b>Hardware-/Grafikbeschleunigung</b> ein und starte den Browser neu.</div>
 <div id="net">Verbinde …</div>
 </div>
+<div id="s-home" hidden><p id="hello"></p><div class="mleiste"><button id="lookB"><i>👕</i>Figur</button><button id="inviteB"><i>🔗</i>Einladen</button><button class="spielen" id="playB" disabled>▶ Spielen</button><button id="helpB"><i>❓</i>Steuerung</button><button id="outB"><i>🚪</i>Abmelden</button></div></div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./fische.js?v=43"></script>
-<script src="./spiel.js?v=43"></script>
-<script src="./angeln.js?v=43"></script>
-<script src="./haus.js?v=43"></script>
-<script src="./insel.js?v=43"></script>
-<script src="./welt.js?v=43"></script>
-<script src="./werk.js?v=43"></script>
-<script src="./beruf.js?v=43"></script>
-<script src="./leben.js?v=43"></script>
-<script src="./truhe.js?v=43"></script>
-<script src="./menu.js?v=43"></script>
-<script src="./bewohner.js?v=43"></script>
-<script src="./tiere.js?v=43"></script>
-<script src="./hotel.js?v=43"></script>
-<script src="./nachbarn.js?v=43"></script>
-<script src="./laeden.js?v=43"></script>
-<script src="./gemaelde.js?v=43"></script>
-<script src="./kunst.js?v=43"></script>
-<script src="./erfolge.js?v=43"></script>
-<script src="./stile.js?v=43"></script>
-<script src="./karte.js?v=43"></script>
-<script src="./sichern.js?v=43"></script>
-<script src="./spiele.js?v=43"></script>
-<script src="./kaffee.js?v=43"></script>
-<script src="./boden.js?v=43"></script>
-<script src="./stadt.js?v=43"></script>
+<script src="./fische.js?v=44"></script>
+<script src="./spiel.js?v=44"></script>
+<script src="./angeln.js?v=44"></script>
+<script src="./haus.js?v=44"></script>
+<script src="./insel.js?v=44"></script>
+<script src="./welt.js?v=44"></script>
+<script src="./werk.js?v=44"></script>
+<script src="./beruf.js?v=44"></script>
+<script src="./leben.js?v=44"></script>
+<script src="./truhe.js?v=44"></script>
+<script src="./menu.js?v=44"></script>
+<script src="./bewohner.js?v=44"></script>
+<script src="./tiere.js?v=44"></script>
+<script src="./hotel.js?v=44"></script>
+<script src="./nachbarn.js?v=44"></script>
+<script src="./laeden.js?v=44"></script>
+<script src="./gemaelde.js?v=44"></script>
+<script src="./kunst.js?v=44"></script>
+<script src="./erfolge.js?v=44"></script>
+<script src="./stile.js?v=44"></script>
+<script src="./karte.js?v=44"></script>
+<script src="./sichern.js?v=44"></script>
+<script src="./spiele.js?v=44"></script>
+<script src="./kaffee.js?v=44"></script>
+<script src="./boden.js?v=44"></script>
+<script src="./stadt.js?v=44"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
@@ -440,7 +446,7 @@ function startGame(p){
  mode=String(p);Object.assign(chars[p],{name,col,look});stats[p].look=look;
  stats[p].name=name;stats[p].col=col;save('players/p'+p,clone(stats[p]));
  try{localStorage.setItem('insel-ich',JSON.stringify({name,col,look}))}catch(e){}
- $('start').style.display='none';document.body.classList.remove('menu');document.activeElement.blur();bar();if(checkDay(p))savePlayer(p);setTimeout(wirrHinweis,1500)}
+ $('start').style.display='none';document.body.classList.remove('menu','abend','nacht');menuZu();document.activeElement.blur();bar();if(checkDay(p))savePlayer(p);setTimeout(wirrHinweis,1500)}
 $('goal').onclick=()=>mode&&openPanel('erf');$('goal').style.cursor='pointer';
 for(const[b,k]of[['pauseB','pause'],['gardB','gard'],['lexB','lex'],['dayB','day'],['jobB','job'],['heuteB','heute'],['erfB','erf']])$(b).onclick=e=>{e.currentTarget.blur();panel===k?closePanel():openPanel(k)};
 $('panelX').onclick=closePanel;$('panelB').addEventListener('mousemove',e=>{if(!e.target.closest?.('button.fach'))drueber=null});$('panel').onclick=e=>{if(e.target===$('panel'))closePanel()};
@@ -468,12 +474,12 @@ function connect(){
   .on('broadcast',{event:'pos'},({payload:s})=>{
    if(!(s&&(s.slot===1||s.slot===2)&&[s.x,s.y,s.dx,s.dy].every(Number.isFinite)))return;
    if(mode&&s.slot===+mode)return say('Diese Figur spielt schon jemand. Lade neu und wähle die andere.');
-   s.rm=/^\d{1,2}_\d{1,2}$/.test(s.rm)?s.rm:null;const jump=(chars[s.slot].room||null)!==s.rm;remote[s.slot]={...s,seen:Date.now()};chars[s.slot].room=s.rm;chars[s.slot].sit=Number.isFinite(s.st)?Math.min(2,s.st):0;chars[s.slot].swim=s.sw>0?1:0;chars[s.slot].tauch=s.sw>1?1:0;if(jump){chars[s.slot].x=s.x;chars[s.slot].y=s.y}chars[s.slot].name=String(s.name).slice(0,14);if(/^#[0-9a-f]{6}$/i.test(s.col))chars[s.slot].col=s.col;setLook(s.slot,s.look)})
+   s.rm=/^\d{1,3}_\d{1,2}$/.test(s.rm)?s.rm:null;const jump=(chars[s.slot].room||null)!==s.rm;remote[s.slot]={...s,seen:Date.now()};chars[s.slot].room=s.rm;chars[s.slot].sit=Number.isFinite(s.st)?Math.min(2,s.st):0;chars[s.slot].swim=s.sw>0?1:0;chars[s.slot].tauch=s.sw>1?1:0;if(jump){chars[s.slot].x=s.x;chars[s.slot].y=s.y}chars[s.slot].name=String(s.name).slice(0,14);if(/^#[0-9a-f]{6}$/i.test(s.col))chars[s.slot].col=s.col;setLook(s.slot,s.look)})
   .subscribe(st=>{online=st==='SUBSCRIBED';if(online)load()});
 }
 $('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('karte')};$('s-help').append(keysHelp());setupMenu();
 bar();hud();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=43"></script>
+<script type="module" src="./world.js?v=44"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

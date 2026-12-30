@@ -14,7 +14,7 @@ function ix(){if(IX.v===tilesV&&daT)return IX;daT=1;IX.v=tilesV;IX.haus={};IX.al
 // ---------- Freischaltung und Überfahrt ----------
 const grossFrei=()=>lvl()>=LEVELS.length&&Object.keys(AREAS).every(k=>gebiet[k]);
 const STEGE=[{x0:2.2,x1:7.9,y0:19,y1:21,a:[],f:grossFrei,boot:-1},{x0:65.1,x1:70.8,y0:80,y1:82,a:[],f:grossFrei,boot:1}];
-const anB=b=>(!b.f||b.f())&&b.a.every(k=>gebiet[k]);
+const anB=b=>!mode&&b===STEGE[0]||(!b.f||b.f())&&b.a.every(k=>gebiet[k]); // im Hauptmenü steht der Steg immer
 const bootNah=c=>{if(c.room||c.swim)return null;const x=c.x/T,y=c.y/T;return STEGE.find(b=>anB(b)&&inB(b,x,y,.4)&&(b.boot<0?x<b.x0+1.7:x>b.x1-1.7))||null};
 function reisen(p){const c=chars[p],b=bootNah(c);if(!b||c.leaving)return;const zu=STEGE[b===STEGE[0]?1:0];c.leaving=true;pick(p,0);$('fade').style.transitionDuration='.6s';$('fade').style.opacity=1;
  setTimeout(()=>{c.x=(zu.boot<0?zu.x0+1:zu.x1-1)*T;c.y=(zu.y0+1)*T;c.dx=-zu.boot;c.dy=0;c.leaving=false;sofort=1;const s=stats[p],neu=!s.got.boot;s.got.boot=(s.got.boot||0)+1;savePlayer(p);bar();setTimeout(()=>{$('fade').style.opacity=0;setTimeout(()=>$('fade').style.transitionDuration='',700)},500);
