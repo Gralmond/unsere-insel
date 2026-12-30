@@ -2,15 +2,15 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=46';
-import {modell5} from './modelle5.js?v=46';
-import {modell6} from './modelle6.js?v=46';
-import {modell7,gebaeude7} from './modelle7.js?v=46';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=46';
-import {macheSpiele} from './spiele3d.js?v=46';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=46';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=46';
-import {baukasten} from './modelle3.js?v=46';
+import {kleidung} from './kleider.js?v=47';
+import {modell5} from './modelle5.js?v=47';
+import {modell6} from './modelle6.js?v=47';
+import {modell7,gebaeude7} from './modelle7.js?v=47';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=47';
+import {macheSpiele} from './spiele3d.js?v=47';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=47';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=47';
+import {baukasten} from './modelle3.js?v=47';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -459,7 +459,7 @@ function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
  // Beine: kurze Stummel mit runden Schuhen
  const beinF=HO?HO.c||skin:O?.bein||(fit===1||O?.schnitt&&O.schnitt!=='mantel'&&O.schnitt!=='jacke'?skin:fit===2?denim:fit===5?neo:'#54688c');
  const leg=x=>part([...(HO?.kurz?[{g:cyl(.062,.062,.15,16),c:skin,at:[0,-.045,0]},{g:cyl(.071,.073,.075,16),c:HO.c,at:[0,-.006,0]}]:[{g:cyl(.066,.066,.15,16),c:beinF,at:[0,-.045,0]}]),...(typeof HO?.l==='function'?HO.l(Math.sign(x)):HO?.l||[]),
-  ...(SU||[{g:clay('schuh',[{c:[0,-.128,.045],r:[.077,.06,.098]},{a:[0,-.13,-.012],b:[0,-.105,-.008],r1:.076,r2:.07}],.024,.035),c:'#8a4f2e'},{g:cyl(1,1,1,22),c:'#5e3420',at:[0,-.185,.024],s:[.079,.026,.125]}])],g,[x,.2,0]);
+  ...(SU||[{g:KL.flach(clay('schuh',[{c:[0,-.128,.045],r:[.077,.06,.098]},{a:[0,-.13,-.012],b:[0,-.105,-.008],r1:.076,r2:.07}],.024,.035)),c:'#8a4f2e'},{g:cyl(1,1,1,22),c:'#5e3420',at:[0,-.185,.024],s:[.079,.026,.125]}])],g,[x,.2,0]);
  const legL=leg(-.08),legR=leg(.08);
  const body=new THREE.Group();body.position.y=.205;g.add(body);
  // Kleidung: glatte Glockenformen mit einem einzigen Zierstreifen
