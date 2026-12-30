@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Unsere Insel: Bildnachweis</title>
+<style>body{font-family:sans-serif;background:#fff8e8;color:#4a3428;margin:24px}#l{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}canvas{width:100%;height:120px;object-fit:contain}div div{font-size:12px}a{color:inherit}</style>
+<h1>Bildnachweis der Galerie</h1><p>Alle Werke sind gemeinfrei. Die Bilder stammen von Wikimedia Commons. <b id="z"></b></p><div id="l"></div>
+<script src="./gemaelde.js?v=32"></script><script>
+let ok=0,weg=[];const z=()=>document.getElementById('z').textContent=ok+' von '+GEM.length+' geladen'+(weg.length?' · fehlt: '+weg.join(', '):'');z();
+GEM.forEach((g,n)=>setTimeout(()=>{const d=document.createElement('div'),c=document.createElement('canvas'),a=document.createElement('a'),i=new Image();a.href=g.seite;a.textContent=g.n+' · '+g.a;d.append(c,a);document.getElementById('l').append(d);i.crossOrigin='anonymous';i.onload=()=>{c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);try{x.getImageData(0,0,1,1);const q=i.height/i.width*500;if(Math.abs(q-g.h)>6)weg.push(g.id+' Höhe '+Math.round(q));ok++}catch(e){weg.push(g.id+' gesperrt')}z()};i.onerror=()=>{weg.push(g.id);z()};i.src=g.url},n*120));
+</script></html>
