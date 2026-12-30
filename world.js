@@ -2,15 +2,15 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=45';
-import {modell5} from './modelle5.js?v=45';
-import {modell6} from './modelle6.js?v=45';
-import {modell7,gebaeude7} from './modelle7.js?v=45';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=45';
-import {macheSpiele} from './spiele3d.js?v=45';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=45';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=45';
-import {baukasten} from './modelle3.js?v=45';
+import {kleidung} from './kleider.js?v=46';
+import {modell5} from './modelle5.js?v=46';
+import {modell6} from './modelle6.js?v=46';
+import {modell7,gebaeude7} from './modelle7.js?v=46';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=46';
+import {macheSpiele} from './spiele3d.js?v=46';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=46';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=46';
+import {baukasten} from './modelle3.js?v=46';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -454,10 +454,10 @@ const haarC=new Map();function haarUnterHut(t,h,G0,ps){const key=t+h;if(haarC.ha
   if(m<d+.012){const k=Math.max(.05,m-.014)/d;q.setXYZ(i,x*k/.885,(y*k+.14-.012)/1.03,(z*k-.03)/.97)}}
  q.needsUpdate=true;haarC.set(key,g);return g}
 function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
- const g=new THREE.Group(),L=c.look,skin=L.s,hair=L.c,fit=L.o||0,neo='#2f3a46',ctx={f:c.col,t:tone,haut:L.s,haar:L.c},O=KL.ober[fit]?.(ctx),HO=fit===5?null:KL.hose[L.l]?.(ctx),SU=KL.schuh[L.u]?.(ctx),kleid=fit===1||fit===4||!!O?.schnitt,shirt=fit===5?neo:c.col,cream='#fff4dd',denim='#4a78b8',
+ const g=new THREE.Group(),L=c.look,skin=L.s,hair=L.c,fit=L.o||0,neo='#2f3a46',ctx={f:c.col,t:tone,haut:L.s,haar:L.c},O=KL.ober[fit]?.(ctx),HO=fit===5?null:KL.hose[L.l]?.(ctx),SU=KL.schuh[L.u]?.(ctx),kleid=fit===1||fit===4||!!O?.schnitt&&O.schnitt!=='jacke',shirt=fit===5?neo:c.col,cream='#fff4dd',denim='#4a78b8',
   part=(ps,p=g,at,m0=charMat)=>{const m=mesh(build(ps),m0);if(at)m.position.set(...at);p.add(m);return m};
  // Beine: kurze Stummel mit runden Schuhen
- const beinF=HO?HO.c||skin:O?.bein||(fit===1||O?.schnitt&&O.schnitt!=='mantel'?skin:fit===2?denim:fit===5?neo:'#54688c');
+ const beinF=HO?HO.c||skin:O?.bein||(fit===1||O?.schnitt&&O.schnitt!=='mantel'&&O.schnitt!=='jacke'?skin:fit===2?denim:fit===5?neo:'#54688c');
  const leg=x=>part([...(HO?.kurz?[{g:cyl(.062,.062,.15,16),c:skin,at:[0,-.045,0]},{g:cyl(.071,.073,.075,16),c:HO.c,at:[0,-.006,0]}]:[{g:cyl(.066,.066,.15,16),c:beinF,at:[0,-.045,0]}]),...(typeof HO?.l==='function'?HO.l(Math.sign(x)):HO?.l||[]),
   ...(SU||[{g:clay('schuh',[{c:[0,-.128,.045],r:[.077,.06,.098]},{a:[0,-.13,-.012],b:[0,-.105,-.008],r1:.076,r2:.07}],.024,.035),c:'#8a4f2e'},{g:cyl(1,1,1,22),c:'#5e3420',at:[0,-.185,.024],s:[.079,.026,.125]}])],g,[x,.2,0]);
  const legL=leg(-.08),legR=leg(.08);
@@ -467,13 +467,13 @@ function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
  if(O)part([{g:KL.schnitt[O.schnitt||'normal'](),c:O.c,s:D},...O.p],body);
  else if(fit===1)part([{g:top([.176,-.03],[.198,-.02],[.2,.005],[.164,.1],[.14,.17]),c:shirt,s:D},{g:lathe([[.194,-.034],[.207,-.02],[.21,.01],[.2,.036],[.186,.042]]),c:tone(shirt,.55),s:D},{g:lathe([[.135,.148],[.156,.154],[.152,.192],[.135,.198]]),c:cream,s:D}],body);
  else if(fit===5)part([{g:top([.13,0],[.154,.012],[.158,.045],[.145,.14]),c:neo,s:D},...[.1,.2].map(y=>({g:lathe([[.13,y-.02],[.163-y*.03,y-.012],[.163-y*.03,y+.028],[.13,y+.036]]),c:c.col,s:D}))],body);
- else if(fit===4){part([{g:top([.15,-.05],[.176,-.04],[.178,-.01],[.152,.13]),c:shirt,s:D},{g:lathe([[.17,-.055],[.186,-.042],[.187,-.012],[.172,-.004]]),c:tone(shirt,.72),s:D},{g:box(.03,.36,.02,.009),c:tone(shirt,.72),at:[0,.17,.141]},...[.06,.16,.26].map(y=>({g:ball(8),c:cream,at:[.034,y,.147],s:[.018,.018,.012]}))],body)}
- else part([{g:top([.13,0],[.154,.012],[.158,.045],[.145,.14]),c:shirt,s:D},...(fit===2?[{g:lathe([[0,-.012],[.138,-.012],[.163,.002],[.168,.045],[.157,.15],[.142,.156]]),c:denim,s:D},{g:box(.18,.14,.04,.019),c:denim,at:[0,.21,.132],rot:[.05,0,0]},...[-1,1].flatMap(s=>[{g:new THREE.CapsuleGeometry(.019,.11,4,10),c:denim,at:[s*.076,.322,.128],rot:[-.2,0,0]},{g:ball(8),c:'#ffd45e',at:[s*.07,.262,.155],s:.017}])]:fit===3?[[.03,.166,.163],[.115,.159,.155],[.2,.16,.162]].map(([y,a,b])=>({g:lathe([[a-.02,y-.005],[a,y],[b,y+.034],[b-.02,y+.04]]),c:cream,s:D})):[{g:lathe([[.14,.075],[.163,.082],[.158,.122],[.138,.129]]),c:cream,s:D}])],body);
- if(HO&&!kleid&&fit!==2&&fit!==25)part([...(HO.rock?HO.rock:[]),KL.bund(HO.b),...(HO.p||[])],body);
+ else if(fit===4){part([{g:top([.15,-.05],[.176,-.04],[.178,-.01],[.152,.13]),c:shirt,s:D},{g:lathe([[.17,-.055],[.186,-.042],[.187,-.012],[.172,-.004]]),c:tone(shirt,.72),s:D},KL.leiste(tone(shirt,.72),.016,.01,'mantel'),...[.06,.16,.26,.34].map(y=>KL.knopf(0,y,cream,.016,.013,'mantel'))],body)}
+ else part([{g:top([.13,0],[.154,.012],[.158,.045],[.145,.14]),c:shirt,s:D},...(fit===2?[{g:lathe([[0,-.012],[.138,-.012],[.163,.002],[.168,.045],[.157,.15],[.142,.156]]),c:denim,s:D},KL.bahn(.13,.29,KL.lin(-.094,-.078),KL.lin(.094,.078),denim,.014),KL.bahn(.165,.225,-.04,.04,tone(denim,.86),.019),...[1,-1].flatMap(h=>[-1,1].map(x=>KL.bahn(h>0?.262:.13,.392,h>0?x*.06-.016:t=>x*(.03+.03*t)-.016,h>0?x*.06+.016:t=>x*(.03+.03*t)+.016,denim,h>0?.018:.01,'normal',h))),...[-1,1].map(x=>KL.knopf(x*.06,.272,'#ffd45e',.016,.02))]:fit===3?[[.03,.166,.163],[.115,.159,.155],[.2,.16,.162]].map(([y,a,b])=>({g:lathe([[a-.02,y-.005],[a,y],[b,y+.034],[b-.02,y+.04]]),c:cream,s:D})):[{g:lathe([[.14,.075],[.163,.082],[.158,.122],[.138,.129]]),c:cream,s:D}])],body);
+ if(HO&&!kleid&&fit!==2&&fit!==25)part([...(HO.rock?HO.rock:[]),KL.bund(HO.b),...(O?.schnitt?[]:HO.p||[])],body);
  part([{g:cyl(.056,.062,.12,16),c:skin,at:[0,.42,0]},{g:new THREE.TorusGeometry(.076,.024,10,26),c:O?.kragen||(fit===2?tone(shirt,.8):cream),at:[0,.395,0],rot:[Math.PI/2,0,0]}],body);
  // Arme mit Fäustling-Händen und Daumen
  const kurz=fit===1||O?.aerm==='kurz'||O?.aerm==='frei',aermF=O?O.aerm==='frei'?skin:O.arme||O.c:shirt;
- const arm=s=>part([{g:O?.aerm==='weit'?KL.aerm.weit():lathe(kurz?[[0,.05],[.04,.038],[.055,0],[.066,-.06],[.07,-.085],[.06,-.096],[0,-.085]].reverse():[[0,.05],[.038,.038],[.05,0],[.06,-.1],[.068,-.172],[.058,-.184],[0,-.165]].reverse(),18),c:aermF},{g:clay('hand'+s+(kurz?1:0),[...(kurz?[{a:[0,-.06,0],b:[0,-.18,0],r1:.042,r2:.038}]:[]),{c:[0,-.212,0],r:[.036,.055,.048]},{a:[0,-.225,.004],b:[0,-.27,.014],r1:.034,r2:.022},{a:[-s*.012,-.2,.035],b:[-s*.024,-.232,.066],r1:.02,r2:.015,k:.015}],.016,.025),c:skin}],body,[s*.143,.338,0]);
+ const arm=s=>part([{g:O?.aerm==='weit'?KL.aerm.weit():lathe(O?.aerm==='frei'?[[0,.05],[.02,.046],[.035,.034],[.044,.01],[.045,-.06],[.041,-.11],[0,-.12]].reverse():kurz?[[0,.054],[.022,.05],[.041,.036],[.051,.016],[.055,0],[.066,-.06],[.07,-.085],[.06,-.096],[0,-.085]].reverse():[[0,.052],[.021,.048],[.037,.036],[.046,.017],[.05,0],[.06,-.1],[.068,-.172],[.058,-.184],[0,-.165]].reverse(),18),c:aermF},...(O?.buend?[KL.buend(O.buend)]:[]),{g:clay('hand'+s+(kurz?1:0),[...(kurz?[{a:[0,-.06,0],b:[0,-.18,0],r1:.042,r2:.038}]:[]),{c:[0,-.212,0],r:[.036,.055,.048]},{a:[0,-.225,.004],b:[0,-.27,.014],r1:.034,r2:.022},{a:[-s*.012,-.2,.035],b:[-s*.024,-.232,.066],r1:.02,r2:.015,k:.015}],.016,.025),c:skin}],body,[s*.143,.338,0]);
  const armL=arm(-1),armR=arm(1);armL.rotation.z=-.4;armR.rotation.z=.4;
  const head=new THREE.Group();head.position.y=.705;body.add(head);head.scale.setScalar(.95);
  // Haut mit weich eingefärbten Wangen
@@ -600,6 +600,7 @@ function animate(p,t,dt){
  else if(fi)f.armR.rotation.x=-.95;
  if(c.swim)schwimmPose(c,f,t,dt,w,x,z);else f.lean=0;emoPose(p,c,f,w);
  if(p>10)menuPose(f,p,t);
+ f.legL.position.z=f.legR.position.z=c.sit&&[12,13,19,23].includes(c.look.o)?.1:0; // weite Röcke: Beine schauen vorne heraus
  // gefangenen Fisch stolz hochhalten
  const hf=held[p],hk=hf?[hf.i,hf.cm,hf.q].join():'';if((f.fishI||'')!==hk){if(f.fish){f.g.remove(f.fish);f.fish.traverse(o=>o.material?.dispose());f.fish=null}f.fishI=hk;if(hf){f.fish=fangBild(FISH[hf.i],hf.cm,hf.q);f.g.add(f.fish)}}
  if(hf){f.armL.rotation.x=f.armR.rotation.x=-2.75;f.axe.visible=false;const B=f.fish;B.position.y=1.32+B.s*.32+Math.sin(t*5)*.03;B.rotation.set(0,-f.g.rotation.y,Math.sin(t*6)*.05);for(const o of B.st){o.scale.setScalar(Math.max(.01,.05+.05*Math.sin(t*5+o.ph)));o.rotation.z=t+o.ph}if(B.str)B.str.rotation.z=t*.5}
