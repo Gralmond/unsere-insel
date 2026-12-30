@@ -43,6 +43,7 @@ const partnerDa=()=>mode&&remote[3-mode]&&Date.now()-remote[3-mode].seen<4000;
 function tierPos(l){if(!Array.isArray(l))return;tierMsg=Date.now();l.slice(0,60).forEach(z=>{if(!Array.isArray(z)||!tier[z[0]])return;const q=z.slice(1);if(q.length===7&&q.every(Number.isFinite)){const t=tier[z[0]];t.net=q;if(Math.hypot(q[0]-t.x,q[1]-t.z)>4){t.x=q[0];t.z=q[1]}}})}
 function tierStep(dt,draussenFrei){if(!mode)return;const free=(x,z)=>{const k=thing(Math.floor(x),Math.floor(z))?.k;return k!=='field'&&draussenFrei(x,z)};const folgt=partnerDa()&&+mode===2&&Date.now()-tierMsg<5000,ich=chars[+mode];
  for(const id of draussenTiere()){const t=tier[id],I=TIERE[id],spricht=panel==='tier'&&tab===id;
+  {const hs=hausVon(id);if(t.haus!==hs){t.haus=hs;const v=vorHaus(id);t.x=v[0]+(Math.random()-.5)*.9;t.z=v[1]+Math.random()*.5;t.dx=0;t.dz=1;t.go=t.plan=t.net=null;t.walk=0;t.sit=0;t.wait=1+Math.random()*5}} // beim Laden und nach einem Umzug: vor der eigenen Haustür
   if(folgt){if(!t.net)continue;const[x,z,dx,dz,w,s,ak]=t.net,ex=x-t.x,ez=z-t.z,d=Math.hypot(ex,ez),k=Math.min(1,dt*(d>1?5:2.6));t.x+=ex*k;t.z+=ez*k;t.walk=w||d>.12?t.walk+dt*I.v*6:0;t.sit=s;t.akt=w?0:ak|0;if(d>.12){t.dx=ex/d;t.dz=ez/d}else{t.dx=dx;t.dz=dz}continue}
   if(!free(t.x,t.z)){ // zugebaut: nächster freier Platz
    let b=null;for(let r=1;r<14&&!b;r++)for(let a=0;a<12&&!b;a++){const x=t.x+Math.cos(a*.524)*r,z=t.z+Math.sin(a*.524)*r;if(free(x,z))b=[x,z]}if(b){t.x=b[0];t.z=b[1]}else[t.x,t.z]=vorHaus(id);t.go=null}

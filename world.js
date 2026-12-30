@@ -2,15 +2,15 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=41';
-import {modell5} from './modelle5.js?v=41';
-import {modell6} from './modelle6.js?v=41';
-import {modell7,gebaeude7} from './modelle7.js?v=41';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=41';
-import {macheSpiele} from './spiele3d.js?v=41';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=41';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=41';
-import {baukasten} from './modelle3.js?v=41';
+import {kleidung} from './kleider.js?v=42';
+import {modell5} from './modelle5.js?v=42';
+import {modell6} from './modelle6.js?v=42';
+import {modell7,gebaeude7} from './modelle7.js?v=42';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=42';
+import {macheSpiele} from './spiele3d.js?v=42';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=42';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=42';
+import {baukasten} from './modelle3.js?v=42';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -850,7 +850,7 @@ function buildPreview(c){const bo=c&&!fishing[+mode]&&TOOLS[c.tool].k==='boden'&
  if(bo){if(!bpB){bpB=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),curved(new THREE.MeshBasicMaterial({transparent:true,opacity:.9,depthWrite:false})));bpB.renderOrder=3;scene.add(bpB)}if(bpB.userData.b!==bodenWahl){bpB.userData.b=bodenWahl;let t=bodenPics[bodenWahl];if(!t){t=bodenPics[bodenWahl]=new THREE.CanvasTexture(bKachel(bodenWahl));t.colorSpace=THREE.SRGBColorSpace}bpB.material.map=t;bpB.material.needsUpdate=true}bpB.rotation.y=-bodenR*Math.PI/2;bpB.position.set(aim.x+.5,Math.max(heightAt(aim.x+.5,aim.y+.5),WATER)+.03,aim.y+.5)}
  if(c&&!fishing[+mode]&&TOOLS[c.tool].k==='deko'&&dekoIt(dekoWahl)){const d=stadtId(dekoWahl),id='mb:'+d;if(id!==bpK){if(bp)scene.remove(bp);bpK=id;bp=furnMesh(d,preMat);bp.castShadow=false;bp.renderOrder=2;scene.add(bp)}const s=spots(c,'deko'),v=dekoArt(dekoWahl)==='dekov',x=s[0][0]+(s.length>1&&!v?1:.5),z=s[0][1]+(s.length>2||v?1:.5);bp.rotation.y=dekoR*Math.PI/2;bp.position.set(x,Math.max(heightAt(x,z),WATER)+.02,z);return}
  let k=c&&!fishing[+mode]?BM[TOOLS[c.tool].k==='deko'?'d_'+dekoWahl:TOOLS[c.tool].k]:'';if(k==='fence'){const m=aim?zaunMaske(aim.x,aim.y,zaunR,zaunA):3;k=zaunA==='holz'?'zaun'+m:'zaun_'+zaunA+'~'+m;if(zaunA!=='holz')zaunG(k)}if(k!==bpK){if(bp)scene.remove(bp);bp=null;bpK=k||'';if(k){bp=new THREE.Mesh(G[k],preMat);bp.renderOrder=2;scene.add(bp)}}
- if(bp){const s=spots(c,TOOLS[c.tool].k),h=s.length>4?2.5:s.length>1?1:.5,x=s[0][0]+h,z=s[0][1]+(s.length>4?2:h);bp.position.set(x,bpK==='steg0'?0:Math.max(heightAt(x,z),WATER)+.02,z)}}
+ if(bp){const s=spots(c,TOOLS[c.tool].k),h=s.length>4?2:s.length>1?1:.5,x=s[0][0]+h,z=s[0][1]+(s.length>4?2:h);bp.position.set(x,bpK==='steg0'?0:Math.max(heightAt(x,z),WATER)+.02,z)}}
 const bauPics={};window.bauBild=k=>{if(k==='fence')return window.moebelBild('zaun_'+zaunA);if(!BM[k])return'';if(bauPics[k])return bauPics[k];
  try{window.moebelBild('pflanze');const o=new THREE.Mesh(G[BM[k]],new THREE.MeshLambertMaterial({vertexColors:true}));ts2.add(o);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(V(0,0,0)),D=b.getSize(V(0,0,0)).length()/2/Math.sin(12*Math.PI/180)*.92;
   tc.position.set(c.x+D*.4,c.y+D*.42,c.z+D*.82);tc.lookAt(c);tr.render(ts2,tc);bauPics[k]=tr.domElement.toDataURL();ts2.remove(o);o.material.dispose();return bauPics[k]}catch(e){return''}};
@@ -976,8 +976,8 @@ function frame(ts){
  if(p&&!home&&!pl&&mouse&&chars[p].tool&&!panel){
   if(takeAim()&&drag&&drag!==aim.x+'_'+aim.y){drag=aim.x+'_'+aim.y;const k=TOOLS[chars[p].tool].k;if(DRAG.includes(k)&&fitsHere(k,[[aim.x,aim.y]])){act(p);syncT=-1e9}}}
  buildPreview(p&&!home&&aim!==false&&!(pl&&(!chars[p].tool||plan.von))?chars[p]:null);
- if(pl)marker.visible=false;else if(p&&!home){const c=chars[p],s=spots(c,TOOLS[c.tool].k),v=s.length===2&&s[1][0]===s[0][0],b=s.length>1&&!v;marker.visible=!fishing[p]&&!c.swim&&!(c.tool&&aim===false);marker.material.color.set(!c.tool?'#ffffff':c.tool===9?'#ff6a55':fitsHere(TOOLS[c.tool].k,s)?'#a6ff7a':'#ff6a55');s.length>4?marker.scale.set(5,1,4):marker.scale.set(b?2:1,1,s.length>2||v?2:1);
-  const mx=s[0][0]+(b?1:.5),mz=s[0][1]+(s.length>2||v?1:.5);marker.position.set(mx,Math.max(heightAt(mx,mz),WATER)+.05,mz)}
+ if(pl)marker.visible=false;else if(p&&!home){const c=chars[p],s=spots(c,TOOLS[c.tool].k),v=s.length===2&&s[1][0]===s[0][0],b=s.length>1&&!v;marker.visible=!fishing[p]&&!c.swim&&!(c.tool&&aim===false);marker.material.color.set(!c.tool?'#ffffff':c.tool===9?'#ff6a55':fitsHere(TOOLS[c.tool].k,s)?'#a6ff7a':'#ff6a55');s.length>4?marker.scale.set(4,1,4):marker.scale.set(b?2:1,1,s.length>2||v?2:1);
+  const mx=s[0][0]+(s.length>4?2:b?1:.5),mz=s[0][1]+(s.length>4?2:s.length>2||v?1:.5);marker.position.set(mx,Math.max(heightAt(mx,mz),WATER)+.05,mz)}
  // Bildgröße richtet sich nach dem Pixelbudget der Stufe
  groesseBild();
  if(raw<1500&&ts>4000){slow+=raw;frames++;if(slow>2000){const ms=slow/frames;slow=frames=0;fps(ms);
