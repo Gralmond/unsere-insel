@@ -84,7 +84,7 @@ function drinnen(h){const jetzt=performance.now();if(h===drinH&&jetzt-drinT<400)
  if(id&&amDienst(id)){const[x,z]=k==='museum'?[7,2.45]:LADEN[k]?[sizeOf(h).w/2,.55]:theke[k]?theke[k]():freiePlatz(h,9.5,13.5);l.push({id,x,z,dx:0,dz:1,sit:0,dienst:k})}
  const G=()=>gaesteHeute(),n=nachtNr();
  if(k==='hotel'){let s=0;const orte=[[3.6,5.6,.6],[8.4,5.7,-.6],[1.6,7.5,.5],[10.3,7.5,-.5],[7.6,6.9,-.4],[4.4,7.4,.4]];G().forEach((id,i)=>{if(id&&!isNight()&&dice(n+'lobby'+i,100)<65){const o=orte[s++];l.push({id,x:o[0],z:o[1],dx:o[2],dz:1,sit:0,gast:i})}})}
- if(k==='cafe'||k==='restaurant')l.push(...lokalGaeste(k,h));if(k==='musik')l.push(...publikum(h).filter(q=>!l.some(o=>o.id===q.id)));
+ if(k==='cafe'||k==='restaurant')l.push(...lokalGaeste(k,h));if(k==='kunsth'){const m=sizeOf(h).w/2;l.push({id:'odilon',x:m+1.55,z:1.75,dx:-.2,dz:1,sit:0,haendler:1})}if(k==='musik')l.push(...publikum(h).filter(q=>!l.some(o=>o.id===q.id)));
  if(FREIZEIT[k])l.push(...freizeitGaeste(k,h));
  if(k==='house'){const b=tiles[h].b,kf=kaffeeIn(h);if(kf&&tischeIn(h).length){const T0=tischeIn(h)[0],q=sitzPlaetze(h).sort((a,b)=>Math.hypot(a.x-T0.x,a.z-T0.z)-Math.hypot(b.x-T0.x,b.z-T0.z))[0];if(q)l.push({id:kf.id,...q,sit:1,lokal:1,kaffee:1})}else if(TIERE[b]&&schlaeft(b)){const q=bettPlatz(h);if(q)l.push({id:b,...q,sit:0,lieg:1})}}
  const r=raumNr(h);if(r>=0){const id=G()[r];if(id&&(isNight()||dice(n+'lobby'+r,100)>=65)){const[x,z]=freiePlatz(h,sizeOf(h).w-1.5,2.5);l.push({id,x,z,dx:-.3,dz:1,sit:isNight()?1:0,gast:r})}}
@@ -92,6 +92,6 @@ function drinnen(h){const jetzt=performance.now();if(h===drinH&&jetzt-drinT<400)
  for(const q of l)if(c.room===h&&!q.lieg&&!q.lokal&&!q.tanz&&!q.buehne){const ex=c.x/T-q.x,ez=c.y/T-q.z,d=Math.hypot(ex,ez);if(d<3.2&&(q.dienst==null||!theke[k]||ez>0)){q.dx=ex/d;q.dz=ez/d}}
  return drinL=l}
 function nahDrin(c){const x=c.x/T+c.dx*.4,z=c.y/T+c.dy*.4;let b=null,m=.95;for(const q of drinnen(c.room)){const d=Math.hypot(q.x-x,q.z-z);if(d<m){m=d;b=q}}return b}
-function anredenDrin(q){if(q.lieg)return say('Pst! '+TIERE[q.id].n+' schläft tief und fest.',2000);if(q.gast!=null)return openPanel('gast',q.id);tierSatz=q.dienst?ARBEIT[q.dienst].s[Math.floor(Math.random()*3)]:hausVon(q.id)?satzVon(q.id):'Hallo! Ich bin '+TIERE[q.id].n+' und nur zu Besuch. Schön habt ihr es hier!';openPanel('tier',q.id)}
+function anredenDrin(q){if(q.haendler)return openPanel('kunsth');if(q.lieg)return say('Pst! '+TIERE[q.id].n+' schläft tief und fest.',2000);if(q.gast!=null)return openPanel('gast',q.id);tierSatz=q.dienst?ARBEIT[q.dienst].s[Math.floor(Math.random()*3)]:hausVon(q.id)?satzVon(q.id):'Hallo! Ich bin '+TIERE[q.id].n+' und nur zu Besuch. Schön habt ihr es hier!';openPanel('tier',q.id)}
 // Begrüßung als Sprechblase, wenn jemand hereinkommt
-const tierRuf={};function begruessen(h){const k=kindOf(h),id=k&&werArbeitet(k);if(id&&amDienst(id))tierRuf[id]={t:ARBEIT[k].s[Math.floor(Math.random()*3)],bis:Date.now()+5500}}
+const tierRuf={};function begruessen(h){if(kindOf(h)==='kunsth')tierRuf.odilon={t:LAUNE[laune()].s[dice(nachtNr()+'satz',3)],bis:Date.now()+6000};const k=kindOf(h),id=k&&werArbeitet(k);if(id&&amDienst(id))tierRuf[id]={t:ARBEIT[k].s[Math.floor(Math.random()*3)],bis:Date.now()+5500}}

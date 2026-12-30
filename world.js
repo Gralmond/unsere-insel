@@ -2,15 +2,15 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=31';
-import {modell5} from './modelle5.js?v=31';
-import {modell6} from './modelle6.js?v=31';
-import {modell7,gebaeude7} from './modelle7.js?v=31';
-import {museumHaus,museumMoebel,museumDeko} from './museum3d.js?v=31';
-import {macheSpiele} from './spiele3d.js?v=31';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=31';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=31';
-import {baukasten} from './modelle3.js?v=31';
+import {kleidung} from './kleider.js?v=32';
+import {modell5} from './modelle5.js?v=32';
+import {modell6} from './modelle6.js?v=32';
+import {modell7,gebaeude7} from './modelle7.js?v=32';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=32';
+import {macheSpiele} from './spiele3d.js?v=32';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=32';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=32';
+import {baukasten} from './modelle3.js?v=32';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -358,7 +358,7 @@ for(const b of BRIDGES){const ps=[],L=bLen(b),B=b.q?b.x1-b.x0:b.y1-b.y0,n=Math.r
  b.g=build(ps)}
 
 
-{const kit={THREE,box,cyl,ball},g=gebaeude4(kit),d=deko4(kit);for(const k in g)G['haus_'+k]=build(g[k]);const g7=gebaeude7(kit);for(const k in g7)G['haus_'+k]=build(g7[k]);G.haus_museum=build(museumHaus(kit,0));G.haus_museumg=build(museumHaus(kit,1));for(const k in d)G[k]=build(d[k])}
+{const kit={THREE,box,cyl,ball},g=gebaeude4(kit),d=deko4(kit);for(const k in g)G['haus_'+k]=build(g[k]);const g7=gebaeude7(kit);for(const k in g7)G['haus_'+k]=build(g7[k]);G.haus_kunsth=build(kunstHaus(kit));G.haus_museum=build(museumHaus(kit,0));G.haus_museumg=build(museumHaus(kit,1));for(const k in d)G[k]=build(d[k])}
 G.truhe=build(modell2('truhe',{THREE,box,cyl,ball}).p);
 const toy=(spec,shine,rim,warm)=>curved(new THREE.MeshPhongMaterial({vertexColors:true,specular:spec,shininess:shine}),s=>{
  s.uniforms.uTag=uTag;s.fragmentShader='uniform float uTag;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`float rimL=1.-clamp(dot(normal,geometryViewDir),0.,1.);rimL*=rimL*rimL*(.45+.55*max(normal.y,0.));
@@ -759,20 +759,28 @@ const kit4={THREE,box,cyl,ball},FO={},fossG=k=>FO[k]=FO[k]||build(foss4(k,kit4))
 window.fossBild=k=>{const id='foss_'+k;if(pics[id])return pics[id];try{window.moebelBild('pflanze');const o=new THREE.Mesh(fossG(k),new THREE.MeshLambertMaterial({vertexColors:true}));ts2.add(o);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(V(0,0,0)),D=b.getSize(V(0,0,0)).length()/2/Math.sin(12*Math.PI/180)*.92;tc.position.set(c.x+D*.25,c.y+D*.45,c.z+D*.86);tc.lookAt(c);tr.render(ts2,tc);pics[id]=tr.domElement.toDataURL();ts2.remove(o);return pics[id]}catch(e){return''}};
 const texte=new Map();function bildTex(k,src){if(texte.has(k))return texte.get(k);const t=new THREE.Texture();t.colorSpace=THREE.SRGBColorSpace;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=240;c.height=Math.round(240*(i.height||152)/(i.width||240));c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.image=c;t.needsUpdate=true};i.src=src;texte.set(k,t);return t}
 const tafelG=new THREE.PlaneGeometry(1,1),flaeche=(k,src,durch)=>new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:bildTex(k,src),transparent:!!durch,alphaTest:durch?.35:0,side:THREE.DoubleSide})));
+const gemTexe=new Map();function gemTex(q){if(gemTexe.has(q.id))return gemTexe.get(q.id);const t=new THREE.Texture(),c=document.createElement('canvas'),x=c.getContext('2d');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;c.width=300;c.height=Math.round(300*q.h/500);x.fillStyle='#efe0c0';x.fillRect(0,0,c.width,c.height);x.fillStyle='#8a7350';x.font='700 26px sans-serif';x.textAlign='center';q.n.split(' ').forEach((w,i,l)=>x.fillText(w,150,c.height/2+(i-(l.length-1)/2)*30,280));t.image=c;t.needsUpdate=true;gemTexe.set(q.id,t);
+ const hol=n=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{x.drawImage(i,0,0,c.width,c.height);t.needsUpdate=true};i.onerror=()=>{if(n<3)setTimeout(()=>hol(n+1),4000*(n+1))};i.src=q.url};hol(0);return t} // bis das Bild geladen ist, steht der Titel im Rahmen
 const SAAL={'96_98':'fisch','97_98':'kunst','98_98':'arch'};
-function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle',saal=SAAL[h]||'foyer',groesst=()=>FISH.reduce((a,f)=>{const r=recOf(f.id);return r&&(!a||r.cm>a.r.cm)?{f,r}:a},null),key=an?h+'|'+Object.keys({...stats[1].got,...stats[2].got}).filter(q=>q.startsWith('mu:')).length+(saal==='fisch'?'|'+(groesst()?.r.cm||0):''):'';
+function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle'||k==='kunsth',saal=k==='kunsth'?'haendler':SAAL[h]||'foyer',groesst=()=>FISH.reduce((a,f)=>{const r=recOf(f.id);return r&&(!a||r.cm>a.r.cm)?{f,r}:a},null),key=an?h+'|'+Object.keys({...stats[1].got,...stats[2].got}).filter(q=>q.startsWith('mu:')).length+(saal==='fisch'?'|'+(groesst()?.r.cm||0):'')+(saal==='haendler'?'|'+staender(h).length+gemHeute().map(q=>q.g.id+q.weg).join():''):'';
  if(key!==auK){auK=key;if(AU){inner.remove(AU.g);AU.g.traverse(o=>o.material&&o.material!==mat&&o.material!==glowMat&&o.material.dispose());AU=null}shadowDirty=true;if(!an)return;const g=new THREE.Group();AU={g,f:[]};inner.add(g);
-  {const d=museumDeko(saal,sizeOf(h),kit),m=mesh(build(d.p));g.add(m);if(d.l.length)g.add(new THREE.Mesh(build(d.l),glowMat))}
+  if(saal!=='haendler'){const d=museumDeko(saal,sizeOf(h),kit),m=mesh(build(d.p));g.add(m);if(d.l.length)g.add(new THREE.Mesh(build(d.l),glowMat))}
   const fb=(id,x,y,z,s,rx=0)=>{const m=fischBild(id);m.material.map=ladeTex('k'+id,fischUrl(id),240,160);curved(m.material);m.scale.set(s,s,1);m.position.set(x,y,z);m.rotation.x=rx;g.add(m);return m};
-  if(saal==='foyer');
+  // Gemälde in ihren Rahmen: b und h sind der Platz, den das Bild füllen darf
+  const rahmen=[],gemaelde=(g0,x,y,z,b,h,rx,leer)=>{const v=g0.h/500,B=Math.min(b,h/v),H=B*v,n=[0,-Math.sin(rx),Math.cos(rx)],at=d=>[x,y+n[1]*d,z+n[2]*d];if(leer){rahmen.push({g:box(B,H,.02,.008),c:'#e2d3b4',at:at(.07),rot:[rx,0,0]});return}
+   rahmen.push({g:box(B+.12,H+.12,.07,.02),c:'#d9ab45',at:at(.08),rot:[rx,0,0]},{g:box(B+.05,H+.05,.07,.01),c:'#a87a22',at:at(.09),rot:[rx,0,0]});const m=new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:gemTex(g0)})));m.scale.set(B,H,1);m.position.set(...at(.13));m.rotation.x=rx;g.add(m)};
+  if(saal==='haendler'){const l=gemHeute();staender(h).forEach((k,i)=>{const q=l[i],[x,y]=k.split('_').map(v=>parseInt(v));if(q&&!q.weg)gemaelde(q.g,x+.5,1.08,y+.56,1.15,1.05,-.2)})}
+  if(saal==='foyer'||saal==='haendler');
   else if(saal==='arch'){for(const q of DINO)if(ausg('fo_'+q)){const m=mesh(fossG(q));m.position.set(8,.05,3.5);g.add(m)}KLEIN.forEach((q,i)=>{if(!ausg('fo_'+q))return;const m=mesh(fossG(q));m.position.set(i<4?1.5:14.5,.8,2.5+(i%4)*2);m.rotation.y=i<4?.6:-.6;m.scale.setScalar(1.15);g.add(m)})}
   else if(saal==='fisch'){const da=w=>FISH.filter(f=>f.w===w),z=q=>ausg(q.id);
    da('m').forEach((f,i)=>{if(!z(f))return;const s=Math.min(1.3,.36+Math.sqrt(f.max)*.036),m=fb(f.id,3,1,1,s);m.rotation.x=-.35;AU.f.push({m,s,x0:i%2?18:0,v:.12+dice(f.id+'v',30)/120,p:dice(f.id+'p',100)/100*20,y:.7+((i>>1)*7%25)/25*1.4,z:.72+((i>>1)%8)*.13})});
    ['r','t','b','x'].forEach((k,n)=>{const y0=3+n*3;da(k).forEach((f,i)=>{const x0=i<25?1:20,q=i%25,o=q<13;if(z(f))fb(f.id,x0+(o?.5+q:1+(q-13)),o?1.29:1.09,y0+(o?.6:1.28),.67,-.75)});
     for(const x of[7.5,26.5]){const name={r:'Fluss',t:'Teich',b:'Meeresboden',x:'Tiefsee'}[k],m=new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:ladeTex('sch'+k,'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="96"><rect x="3" y="3" width="474" height="90" rx="26" fill="#fff6e0" stroke="#e0b94a" stroke-width="7"/><text x="240" y="65" font-family="sans-serif" font-weight="800" font-size="50" fill="#5a3a24" text-anchor="middle">${name}</text></svg>`),480,96),transparent:true})));m.scale.set(2,.4,1);m.position.set(x,.38,y0+1.77);g.add(m)}});
    const G0=groesst();if(G0){fb(G0.f.id,17,1.62,.72,1,-.12);const txt=G0.f.n+' · '+G0.r.cm+' cm · '+chars[G0.r.big].name,m=new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:ladeTex('rek'+txt,'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="150"><g fill="#fff8e8" font-family="sans-serif" font-weight="800" text-anchor="middle"><text x="320" y="56" font-size="44" fill="#ffd97a">Größter Fang</text><text x="320" y="118" font-size="${Math.min(46,1000/txt.length)}">${txt.replace(/[<&>]/g,'')}</text></g></svg>`),640,150),transparent:true})));m.scale.set(2.2,.515,1);m.position.set(17,1.03,.68);m.rotation.x=-.12;g.add(m)}}
-  else{Object.keys(KUNST).forEach((q,i)=>{if(!ausg('ku_'+q))return;const m=flaeche('ku'+q,bildAus(KUNST[q][2])),[x,y]=HALLE['97_98'].l[i].slice(1);m.scale.set(.84,.64,1);m.position.set(x+.5,1.025,y+.5+.137);m.rotation.x=-.12;g.add(m)});
-   const ps=[];Object.keys(TIERE).forEach((id,i)=>{const x=.62+(i%19)*.82,y=2.62-Math.floor(i/19)*.7,da=ausg('po_'+id);ps.push({g:box(.64,.62,.05,.02),c:da?RAR[TIERE[id].rar].f:'#c9a25a',at:[x,y,.03]},{g:box(.54,.52,.04,.01),c:da?'#fff6e2':'#efe0c4',at:[x,y,.045]});if(da){const m=flaeche('po'+id,window.tierBild(id),1);m.scale.set(.45,.52,1);m.position.set(x,y,.075);g.add(m)}});const m=mesh(build(ps));m.castShadow=false;g.add(m)}}
+  else{Object.keys(KUNST).forEach((q,i)=>{if(!ausg('ku_'+q))return;const m=flaeche('ku'+q,bildAus(KUNST[q][2])),[x,y]=HALLE['97_98'].l.filter(q=>q[0]==='staffelei')[i].slice(1);m.scale.set(.84,.64,1);m.position.set(x+.5,1.025,y+.5+.137);m.rotation.x=-.12;g.add(m)});
+   GWAND.forEach(([x,y],e)=>{wandVon(e).forEach((q,i)=>gemaelde(q,x+.65+i*1.3,1.1,y+.44,1.1,1.36,-.45,!ausg('g_'+q.id)));const n=GEPOCHE[e],m=new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:ladeTex('gw'+e,'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="72"><text x="360" y="54" font-family="serif" font-weight="700" font-size="60" fill="#ffe9b0" text-anchor="middle">${n}</text></svg>`),720,72),transparent:true})));m.scale.set(4.6,.46,1);m.position.set(x+6.5,.24,y+1.08);m.rotation.x=-.6;g.add(m)});
+   const ps=[],pj=Math.ceil(Object.keys(TIERE).length/2);Object.keys(TIERE).forEach((id,i)=>{const x=1.2+(i%pj)*(28.6/(pj-1)),y=2.55-Math.floor(i/pj)*.74,da=ausg('po_'+id);ps.push({g:box(.64,.62,.05,.02),c:da?RAR[TIERE[id].rar].f:'#c9a25a',at:[x,y,.03]},{g:box(.54,.52,.04,.01),c:da?'#fff6e2':'#efe0c4',at:[x,y,.045]});if(da){const m=flaeche('po'+id,window.tierBild(id),1);m.scale.set(.45,.52,1);m.position.set(x,y,.075);g.add(m)}});const m=mesh(build(ps));m.castShadow=false;g.add(m)}
+  if(rahmen.length){const m=mesh(build(rahmen));m.castShadow=false;g.add(m)}}
  if(AU)for(const q of AU.f){if(q.fest){q.m.rotation.z=Math.sin(t*1.3+q.p)*.07;continue}const a=t*q.v+q.p,u=a%2,x=u<1?u:2-u;q.m.position.set(q.x0+2+x*12,q.y+Math.sin(t*.9+q.p)*.07,q.z);const r=u<1?-1:1;q.m.scale.x=q.alt==null?r*q.s:q.m.scale.x+(r*q.s-q.m.scale.x)*Math.min(1,Math.abs(t-q.alt)*7);q.alt=t}}
 // Risse im Boden, unter denen ein Fossil liegt
 const rissG=build([{g:cyl(.4,.44,.05,18),c:'#a87a4a',at:[0,.02,0]},{g:cyl(.3,.32,.05,16),c:'#8a5f38',at:[0,.04,0]},...[0,1,2,3,4].map(i=>({g:box(.34,.03,.06,.012),c:'#5b3a20',at:[Math.cos(i*1.257)*.15,.065,Math.sin(i*1.257)*.15],rot:[0,-i*1.257,0]})),{g:ball(8),c:'#f3e6c8',at:[.12,.09,.1],s:[.1,.05,.045]},{g:ball(7),c:'#f3e6c8',at:[.21,.1,.08],s:.05}]),RI=[];let riT=0;

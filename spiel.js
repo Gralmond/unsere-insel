@@ -68,7 +68,7 @@ const money=n=>el('span',{className:'geld'},n.toLocaleString('de-AT')+' ',pearl(
 let panel=null,tab='';
 function openPanel(k,t){
  if(!mode||!ready)return;if(fishing[+mode])endReel(+mode);
- for(const q in keys)keys[q]=false;panel=k;drueber=null;lexAuf=null;tab=t||{shop:'sell',lex:'alle',kat:'strand',rat:'stufe',hotel:'kasse',inv:'alles',bauen:'wege',mode:'o',gard:'stil',karte:''}[k]||LTABS[k]?.[0][0]||'';if(k==='rat'&&t==='bewohner')tab=wohnTab();umzug.id=null;if(k==='karte'){karteW=null;karteInfo=''}$('panel').style.display='flex';drawPanel()}
+ for(const q in keys)keys[q]=false;panel=k;drueber=null;lexAuf=null;gemAuf=null;if(k==='kunsth')haendlerSatz='';tab=t||{shop:'sell',lex:'alle',kat:'strand',rat:'stufe',hotel:'kasse',inv:'alles',bauen:'wege',mode:'o',gard:'stil',karte:''}[k]||LTABS[k]?.[0][0]||'';if(k==='rat'&&t==='bewohner')tab=wohnTab();umzug.id=null;if(k==='karte'){karteW=null;karteInfo=''}$('panel').style.display='flex';drawPanel()}
 function closePanel(){panel=null;$('panel').style.display='none';if(mode)bar()}
 const TITLE={shop:'🛒 Supermarkt',lex:'📖 Insel-Lexikon',day:'📋 Tagesaufgaben'};
 let drawn='';

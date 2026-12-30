@@ -10,7 +10,7 @@ function zaunDrehen(x,y){const t=tiles[x+'_'+y];if(t?.k!=='fence')return false;c
 const dachNr=(x,y)=>{const f=tiles[x+'_'+y]?.f;return Number.isInteger(f)&&f>=0&&f<5?f:Math.floor(rnd(x,y)*5)};
 // ---------- Karte ----------
 const KZ=14,KFARB={path:'#dcc791',field:'#a3714a',steg:'#c98f4c',fence:'#fff6e2',bench:'#c98f4c',lamp:'#ffe27a',flower:'#ff8fb3',truhe:'#a9713f'};
-const KDACH=['#e8574a','#3a86d8','#f2a02e','#9a6bd0','#35ab84'],KGEB={shop:['🛒','#35ab84'],rathaus:['🏛️','#8a70cf'],boutique:['👗','#f07fa8'],fabrik:['🏭','#7d8894'],hotel:['🏨','#5b8fd6'],moebelhaus:['🛋️','#e8803c'],angler:['🎣','#2f6f9f'],cafe:['☕','#8a5a3c'],gaertnerei:['🌻','#6bbf59'],museum:['🏺','#b59a5e'],restaurant:['🍽️','#c8443a'],musik:['🎸','#7a5fc4']};
+const KDACH=['#e8574a','#3a86d8','#f2a02e','#9a6bd0','#35ab84'],KGEB={shop:['🛒','#35ab84'],rathaus:['🏛️','#8a70cf'],boutique:['👗','#f07fa8'],fabrik:['🏭','#7d8894'],hotel:['🏨','#5b8fd6'],moebelhaus:['🛋️','#e8803c'],angler:['🎣','#2f6f9f'],cafe:['☕','#8a5a3c'],gaertnerei:['🌻','#6bbf59'],museum:['🏺','#b59a5e'],restaurant:['🍽️','#c8443a'],musik:['🎸','#7a5fc4'],kunsth:['🖼️','#8a5a9f']};
 const kBild=[{},{}];
 function karteBild(w){const B=kBild[w],key=tilesV+'|'+bodenV+'|'+landCheck.v+'|'+Object.keys(gebiet).length+grossFrei()+ep;if(B.k===key)return B.c;if(B.c&&performance.now()-B.t<700)return B.c;B.k=key;B.t=performance.now();const Q=REG[w],z=KZ,c=B.c=B.c||el('canvas');c.width=Q.x1*z;c.height=(Q.y1-Q.y0)*z;const g=c.getContext('2d');
  g.fillStyle='#5cbbe4';g.fillRect(0,0,c.width,c.height);g.translate(0,-Q.y0*z);
