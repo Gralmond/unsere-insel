@@ -2,15 +2,15 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=36';
-import {modell5} from './modelle5.js?v=36';
-import {modell6} from './modelle6.js?v=36';
-import {modell7,gebaeude7} from './modelle7.js?v=36';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=36';
-import {macheSpiele} from './spiele3d.js?v=36';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=36';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=36';
-import {baukasten} from './modelle3.js?v=36';
+import {kleidung} from './kleider.js?v=37';
+import {modell5} from './modelle5.js?v=37';
+import {modell6} from './modelle6.js?v=37';
+import {modell7,gebaeude7} from './modelle7.js?v=37';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=37';
+import {macheSpiele} from './spiele3d.js?v=37';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=37';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=37';
+import {baukasten} from './modelle3.js?v=37';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -414,7 +414,7 @@ function sync(){
   if(have){objs.delete(key);const grow=/^(field|zaun)/.test(have.g)&&g.slice(0,4)===have.g.slice(0,4);
    if(first||grow)scene.remove(have.m);else{have.m.material=mat;leaving.push({m:have.m,t:0,fall:/^(tree|fruit)/.test(have.g),dir:R()<.5?-1:1})}}
   const mb=g.startsWith('mb:')&&g.split(':');if(g.startsWith('housex:'))hausG(g.slice(7));else if(g.startsWith('zaun_'))zaunG(g);if(!g||!mb&&!G[g])continue;
-  const m=mb?furnMesh(mb[1]):mesh(G[g]),r=rnd(x+3,y+8),c=o.k==='museumg'?2.5:BIG.includes(o.k)||o.k==='dekob'?1:.5,cz=o.k==='museumg'?2:o.k==='dekob'?.5:o.k==='dekov'?1:c;
+  const m=mb?furnMesh(mb[1]):mesh(G[g]),r=rnd(x+3,y+8),c=o.k==='museumg'?2:BIG.includes(o.k)||o.k==='dekob'?1:.5,cz=o.k==='museumg'?2:o.k==='dekob'?.5:o.k==='dekov'?1:c;
   m.position.set(x+c,0,y+cz);m.position.y=g.startsWith('steg')?0:heightAt(x+c,y+cz);if(mb)m.rotation.y=mb[2]*Math.PI/2;
   if(!mb&&/tree|fruit|bush|rock/.test(g)){m.rotation.y=(r-.5)*(g==='fruit'?.5:g==='treeP'?1.6:5);const s=.92+r*.2;m.userData.s=s}
   if(g==='path'){m.castShadow=false;m.rotation.y=Math.floor(r*4)*Math.PI/2}
@@ -833,7 +833,7 @@ function takeAim(){const c=chars[+mode],tn=Math.tan(camera.fov*Math.PI/360),mx=(
  {const Q=REG[inselJetzt];if(x<0||z<Q.y0||x>=Q.x1||z>=Q.y1){aim=false;return false}}
  aim=null;if(k==='remove'){ray.far=1e4;ray.ray.direction.copy(vd).normalize();ray.ray.origin.copy(hitP).addScaledVector(ray.ray.direction,-Math.min(s,9));let best=1e9;
   for(const[key,ob]of objs){if(!ob.m.visible||Math.abs(ob.m.position.x-x)>3||ob.m.position.z<z-1.5||ob.m.position.z>z+7)continue;const h=ray.intersectObject(ob.m,false)[0];if(h&&h.distance<best){best=h.distance;aim={x:key%W,y:key/W|0}}}}
- const m=BIG.includes(k)?.5:0;if(k==='museumg')aim=aim||{x:Math.floor(x-2),y:Math.floor(z-1.5)};aim=aim||{x:Math.floor(x-(k==='dekob'?.5:m)),y:Math.floor(z-(k==='dekov'?.5:m))};
+ const m=BIG.includes(k)?.5:0;if(k==='museumg')aim=aim||{x:Math.floor(x-1.5),y:Math.floor(z-1.5)};aim=aim||{x:Math.floor(x-(k==='dekob'?.5:m)),y:Math.floor(z-(k==='dekov'?.5:m))};
  if(!plan&&!fishing[+mode]&&!c.walk){const ex=x-c.x/T,ez=z-c.y/T,a=Math.round(Math.atan2(ez,ex)/(Math.PI/4))*Math.PI/4;if(Math.hypot(ex,ez)>.6){c.dx=Math.round(Math.cos(a));c.dy=Math.round(Math.sin(a))}}
  return true}
 // passt das gewählte Bauteil hierher?
@@ -881,7 +881,7 @@ function planBild(p,dt,t){const Q=REG[inselJetzt],v=(9+zoom*22)*dt;for(const[u,d
  if(plan.zieh&&mouse){const f=cam.d*2*Math.tan(camera.fov*Math.PI/360)/vh;plan.x=plan.zieh[2]-(mouse[0]-plan.zieh[0])*f;plan.z=plan.zieh[3]-(mouse[1]-plan.zieh[1])*f/Math.sin(cam.p)}
  plan.x=Math.max(2,Math.min(Q.x1-2,plan.x));plan.z=Math.max(Q.y0+2,Math.min(Q.y1-2,plan.z));plan.weit=cam.d*.25;raster.visible=plan.raster;raster.children.forEach((l,i)=>l.visible=i===inselJetzt);
  const da=mouse&&!panel&&!plan.zieh&&takeAim(),T0=plan.trag,k=TOOLS[chars[p].tool].k;auswahl.visible=false;marker.visible=false;if(!da)return;
- const zeig=(x,y,w,d,ok)=>{auswahl.visible=true;auswahl.position.set(x+w/2,.07,y+d/2);auswahl.scale.set(w,1,d);auswahl.material.color.set(ok)},gr=q=>q==='dekob'?[2,1]:q==='dekov'?[1,2]:q==='museumg'?[5,4]:BIG.includes(q)?[2,2]:[1,1];
+ const zeig=(x,y,w,d,ok)=>{auswahl.visible=true;auswahl.position.set(x+w/2,.07,y+d/2);auswahl.scale.set(w,1,d);auswahl.material.color.set(ok)},gr=q=>q==='dekob'?[2,1]:q==='dekov'?[1,2]:q==='museumg'?[4,4]:BIG.includes(q)?[2,2]:[1,1];
  if(T0){const[w,d]=gr(planK(T0)),ok=planPasst(T0,aim.x,aim.y);zeig(aim.x,aim.y,w,d,ok?'#6fdc5a':'#ff5a4a');if(T0.o){const m=T0.o.m;m.position.set(aim.x+w/2,.35+Math.sin(t*4)*.05,aim.y+d/2);if(T0.t.k!=='fence'&&istDeko(T0.t.k)&&dekoIt(T0.t.d))m.rotation.y=T0.r*Math.PI/2;if(T0.t.k==='fence')m.rotation.y=T0.r===2?Math.PI/2:0;shadowDirty=true}return}
  if(!chars[p].tool){const q=planBasis(aim.x,aim.y);if(q)zeig(q.x,q.y,...gr(q.t.k),'#ffe27a');return}
  if(plan.von){const x=Math.min(plan.von.x,aim.x),y=Math.min(plan.von.y,aim.y);return zeig(x,y,Math.abs(plan.von.x-aim.x)+1,Math.abs(plan.von.y-aim.y)+1,k==='remove'?'#ff6a55':'#6fdc5a')}

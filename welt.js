@@ -6,8 +6,8 @@ const meineWelt=()=>{const c=chars[+mode||1];return c.room?raumWelt(c.room):welt
 const gross=(x,y)=>{if(y<48)return false;const a=(x-36)/32,b=(y-74)/22.2;return a*a+b*b+(rnd(x,y)-.5)*.12<1};
 const seen2=(x,y)=>{const n=(rnd(x,y)-.5)*.12,a=(x-20)/5,b=(y-66)/3.4,c=(x-51)/6,d=(y-85)/3;return a*a+b*b+n<1||c*c+d*d+n<1};
 // Verzeichnis aller Häuser und Gebäude, neu erstellt, sobald sich ein Feld ändert
-// das große Museum belegt 5x4 Felder, sonst ist es dasselbe Gebäude; mitteVon: Mitte eines Bauteils
-const mk=k=>k==='museumg'?'museum':k,mitteVon=k=>k==='museumg'?[2.5,2]:[1,1];
+// das große Museum belegt 4x4 Felder, sonst ist es dasselbe Gebäude; mitteVon: Mitte eines Bauteils
+const mk=k=>k==='museumg'?'museum':k,mitteVon=k=>k==='museumg'?[2,2]:[1,1];
 let tilesV=0;const IX={v:-1};
 function ix(){if(IX.v===tilesV&&daT)return IX;daT=1;IX.v=tilesV;IX.haus={};IX.alle=[];IX.k=[{},{}];IX.job=[{},{}];IX.frei=[];IX.mg=[];
  for(const h in tiles){const t=tiles[h],w=weltY(+h.slice(h.indexOf('_')+1));if(!BIG.includes(t.k))continue;IX.k[w][t.k]=h;if(mk(t.k)==='museum')IX.k[w].museum=IX.k[w].museumg=h;if(t.k==='museumg')IX.mg.push(h.split('_').map(Number));if(t.k!=='house')continue;if(TIERE[t.b]){IX.haus[t.b]=h;IX.alle.push(t.b);if(t.j)IX.job[w][t.j]=t.b}else if(!t.o)IX.frei.push(h)}return IX}
