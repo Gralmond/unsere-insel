@@ -80,7 +80,7 @@ function drawPanel(){
  $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView,stil:p=>stilView(p,'shop')}[tab]||sellView,home:homeView,kat:tab==='stil'?p=>stilView(p,'shop'):katView,craft:craftView,rat:WTAB.includes(tab)?wohnView:tab==='plan'?planView:ratView,karte:karteView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:tab==='leute'?albumView:tab==='garten'?gartenLex:lexView,job:jobView,hotel:hotelView,gast:gastView,truhe:truheView,fab:fabView,tier:tierView,bag:bagView,day:dayView,...LVIEW}[panel](p));
  $('panelB').scrollTop=top;drawn=snap()}
 // neu zeichnen, wenn der andere etwas verändert hat
-const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='truhe'?kInhalt():panel==='post'?rooms[POST]?.v:panel==='hotel'||panel==='gast'?[rooms,nachtNr()]:panel==='rat'?dabei().map(id=>id+jobVon(id)).concat(freieHaeuser(),nachtNr()):panel==='karte'||panel==='rat'&&tab==='karte'?[tilesV,karteW]:panel==='fab'?Math.floor(Date.now()/4000):LVIEW[panel]?[lokalBlock(),nachtNr(),!!spieltGerade()]:0]);
+const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='truhe'?kInhalt():panel==='post'?rooms[POST]?.v:panel==='album'?rooms[ALB]?.v:panel==='hotel'||panel==='gast'?[rooms,nachtNr()]:panel==='rat'?dabei().map(id=>id+jobVon(id)).concat(freieHaeuser(),nachtNr()):panel==='karte'||panel==='rat'&&tab==='karte'?[tilesV,karteW]:panel==='fab'?Math.floor(Date.now()/4000):LVIEW[panel]?[lokalBlock(),nachtNr(),!!spieltGerade()]:0]);
 setInterval(()=>{if(panel&&document.activeElement?.tagName!=='TEXTAREA'&&!groesse.zieht&&!umzug.zieht&&snap()!==drawn)drawPanel()},700);
 
 // ---------- Supermarkt ----------

@@ -25,7 +25,7 @@ const FLOORS=[{id:'holz',n:'Dielen',a:'#d9a566',b:'#c48d4d',m:'dielen'},{id:'hel
 let rooms={}; // je Haus: cfg (Tapete, Boden, Größe) und items (Feld+Ebene → {i,r})
 const eigen=h=>rooms[h]=rooms[h]||{cfg:{},items:{}},roomOf=h=>festRoom(h)||eigen(h);
 const sizeOf=h=>festRoom(h)?.S||(kindOf(h)==='fabrik'?FABRIK:0)||SIZES[roomOf(h).cfg.s|0]||SIZES[0];
-function applyRoom(h,cell,d){if(h===POST){const q=eigen(h),b=cell&&briefGueltig(d);q.v=(q.v||0)+1;if(cell)b?q.items[cell]=b:delete q.items[cell];return}const r=eigen(h);r.v=(r.v||0)+1;
+function applyRoom(h,cell,d){if(h===POST||h===ALB){const q=eigen(h),b=cell&&(h===ALB?albumGueltig(d):briefGueltig(d));q.v=(q.v||0)+1;if(cell)b?q.items[cell]=b:delete q.items[cell];return}const r=eigen(h);r.v=(r.v||0)+1;
  if(!cell)r.cfg=d&&typeof d==='object'?d:{};
  else if(d&&itemOf(d.i))r.items[cell]={i:d.i,r:(d.r|0)&3,...(d.i==='truhe'?{c:saubereWare(d.c)}:{}),...(d.i==='kiste'?{t:Number.isFinite(d.t)?d.t:Date.now(),c:Object.fromEntries(Object.entries(d.c||{}).filter(([g,n])=>WARE[g]&&n>0&&n<=KISTE))}:{})};else delete r.items[cell]}
 function setItem(h,cell,v){const q=eigen(h);q.v=(q.v||0)+1;v?q.items[cell]=v:delete q.items[cell];save('rooms/'+h+'/'+cell,v)}
@@ -35,7 +35,7 @@ const dims=(it,r)=>r&1?[it.d,it.w]:[it.w,it.d];
 function occ(h,e){const R=roomOf(h);if(!R.oc||R.ov!==R.v){R.oc={};R.ov=R.v}if(R.oc[e])return R.oc[e];const o=R.oc[e]={};for(const[k,v]of Object.entries(R.items)){const it=itemOf(v.i);if(it.e!==e)continue;const[x,y]=k.split('_').map(q=>parseInt(q)),[w,d]=dims(it,v.r);
   for(let a=0;a<w;a++)for(let b=0;b<d;b++)o[(x+a)+'_'+(y+b)]=k}return o}
 function fits(h,it,x,y,r){const S=sizeOf(h),[w,d]=dims(it,r),o=occ(h,it.e);
- if(it.e==='w')return x>=0&&x<S.w&&!o[x+'_0'];
+ if(it.e==='w'){for(let a=0;a<it.w;a++)if(x+a<0||x+a>=S.w||o[(x+a)+'_0'])return false;return true}
  if(x<0||y<0||x+w>S.w||y+d>S.d)return false;
  for(let a=0;a<w;a++)for(let b=0;b<d;b++){if(o[(x+a)+'_'+(y+b)])return false;
   if(!it.e&&y+b===S.d-1&&Math.abs(x+a+.5-S.w/2)<1)return false} // Platz vor der Tür
@@ -95,7 +95,7 @@ function score(h){const v=Object.values(roomOf(h).items);let n=v.reduce((a,q)=>a
 const stars=n=>{const k=n?Math.min(5,1+Math.floor(n/110)):0;return'★'.repeat(k)+'☆'.repeat(5-k)};
 
 // ---------- Leiste im Haus ----------
-const thumb=id=>{if(SBIT[id]&&!window.moebelBild?.fertig(id))return bildSpaeter(id,'mb',window.moebelBild);const u=window.moebelBild?.(id);return u?el('img',{src:u,className:'mb',alt:''}):'🪑'};
+const thumb=id=>{if(/^foto/.test(id)){const f=fotoVon(itemOf(id).foto);return f?.u?el('img',{src:f.u,className:'mb mfoto',alt:''}):'🖼️'}if(SBIT[id]&&!window.moebelBild?.fertig(id))return bildSpaeter(id,'mb',window.moebelBild);const u=window.moebelBild?.(id);return u?el('img',{src:u,className:'mb',alt:''}):'🪑'};
 // Möbel direkt aus dem Hotelzimmer bestellen, sobald es die Läden gibt
 const ladenDa=k=>!!(ix().k[0][k]||ix().k[1][k]);
 const hotelLaden=b=>raumNr(myRoom())<0?[]:[b('🛒 Laden','Taste O',zumLaden),...(ladenDa('moebelhaus')?[b('🛋️ Möbelladen','bestellen',()=>{if(deco)deco.id=null;openPanel('moebelhaus')})]:[])];
