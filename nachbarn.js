@@ -80,7 +80,7 @@ function wohnung(h){const id=tiles[h]?.b,I=TIERE[id];if(!I||weltY(+h.split('_')[
  l.push(...{a:[['aquarium',1,0]],k:[['herd',1,0],['kuehl',2,0]],g:[['pflanze',1,0],['pflanze',2,0],['pflanze',0,S.d-1]],m:[['retro_deko',1,0],['tv',2,0]]}[I.hobby]);if(W>6)l.push([s+'_sofa',W-3,S.d-2,0],['kamin',4,0]);
  return wohnMerk[k]={cfg:{w:TAP[s][dice(id+'tap',3)],f:BOD[s][dice(id+'bod',2)],b:id},items:setz(l),S}}
 // nachts schlafen die meisten zu Hause
-const schlaeft=id=>{const m=jetztM();return m>=27&&m<38&&dice(nachtNr()+'schlaf'+id,100)<PERS[TIERE[id].pers].schlaf};
+const schlaeft=id=>{if(fest().nacht)return false;const m=jetztM();return m>=27&&m<38&&dice(nachtNr()+'schlaf'+id,100)<PERS[TIERE[id].pers].schlaf};
 function bettPlatz(h){for(const[k,v]of Object.entries(roomOf(h).items)){const it=itemOf(v.i);if(!/bett$/.test(it.form||''))continue;const[x,y]=k.split('_').map(Number),[w,d]=dims(it,v.r),q=v.r*H2;return{x:x+w/2+Math.sin(q)*.62,z:y+d/2+Math.cos(q)*.62,dx:Math.sin(q),dz:Math.cos(q)}}return null}
 const H2=Math.PI/2;
 

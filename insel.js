@@ -62,7 +62,7 @@ const CLOTHES=[
  ['o',6,'T-Shirt',80],['o',7,'Kapuzenpulli',160],['o',8,'Karohemd',150],['o',9,'Jeansjacke',220],['o',10,'Strickjacke',170],
  ['l','jeans','Jeanshose',110],['l','jeansk','Kurze Jeans',90],['l','stoff','Stoffhose',90],['l','jogg','Jogginghose',100],['l','rock','Faltenrock',120],['l','jrock','Jeansrock',120],
  ['u','sneaker','Turnschuhe',80],['u','gummi','Gummistiefel',90],['u','sandale','Sandalen',70],['u','stiefel','Lederstiefel',120],['u','ballerina','Ballerinas',80],['u','hase','Hasenpantoffeln',130],
- ['t','kapuze','Kapuze',110],['t','beanie','Beanie',90],['t','barett','Baskenmütze',100],['t','kopfh','Kopfhörer',180],['t','katze','Katzenohren',160],['t','haarb','Herzspange',60],
+ ['t','party','Partyhut',1,1,'fest'],['t','kapuze','Kapuze',110],['t','beanie','Beanie',90],['t','barett','Baskenmütze',100],['t','kopfh','Kopfhörer',180],['t','katze','Katzenohren',160],['t','haarb','Herzspange',60],
  ['g','lese','Lesebrille',70],['g','herzb','Herzbrille',130],['g','sternb','Sternbrille',140],['g','katzb','Katzenaugenbrille',120],['g','klappe','Augenklappe',90],
  ['b','gitarre','Gitarrenkoffer',320],['b','schul','Schulranzen',150],['b','tasche','Umhängetasche',130],['b','teddy','Teddy-Rucksack',260],
  // passend zu den Stilwelten

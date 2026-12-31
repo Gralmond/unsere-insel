@@ -1,15 +1,15 @@
 // Tageszeit, Wetter, Schwimmen und Tauchen, Gesten und Chat. Wird vor dem Hauptskript geladen.
 // ---------- Uhr und Wetter: folgen aus der echten Zeit, damit beide dasselbe sehen ----------
-const jetztM=()=>mode?(Date.now()/6e4+(window.testZeit||0))%40:echtM(); // 20 Minuten Tag, 20 Minuten Nacht
+const jetztM=()=>mode&&fest().nacht?29:mode?(Date.now()/6e4+(window.testZeit||0))%40:echtM(); // 20 Minuten Tag, 20 Minuten Nacht
 // Im Hauptmenü gilt die echte Uhr: Sonnenauf- und -untergang ungefähr wie in Mitteleuropa, je nach Jahreszeit
 function echtM(){const d=new Date(),h=window.testUhr??d.getHours()+d.getMinutes()/60,tag=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5,win=Math.max(new Date(d.getFullYear(),0,1).getTimezoneOffset(),new Date(d.getFullYear(),6,1).getTimezoneOffset()),mit=12.1+(d.getTimezoneOffset()<win?1:0),halb=6.1+2*Math.cos((tag-172)/365*2*Math.PI),auf=mit-halb,ab=mit+halb;return h>=auf&&h<ab?(h-auf)/(ab-auf)*20:20+((h-ab+24)%24)/(24-(ab-auf))*20}
 const isNight=()=>jetztM()>=20;
 const nachtK=()=>{const m=jetztM();return m<1?.5-m/2:m<19?0:m<21?(m-19)/2:m<39?1:1-(m-39)/2}; // 0 Tag, 1 Nacht
 const WETTER={sonne:['☀️','Sonnenschein'],regen:['🌧️','Regen'],nebel:['🌫️','Nebel']},WSLOT=10*6e4;
 const wetterIn=s=>{const r=dice('wetter'+s,100);return r<58?'sonne':r<83?'regen':'nebel'};
-const wetter=()=>window.testWetter||!mode&&'sonne'||wetterIn(Math.floor(Date.now()/WSLOT));
-const wetterK=art=>{if(!mode)return art==='sonne'?1:0;if(window.testWetter)return window.testWetter===art?1:0;const s=Math.floor(Date.now()/WSLOT),u=Math.min(1,(Date.now()%WSLOT)/4e4),a=wetterIn(s-1)===art?1:0,b=wetterIn(s)===art?1:0;return a+(b-a)*u};
-const uhr=()=>{const h=6+jetztM()*.6,s=Math.floor(h%24),m=Math.floor(h%1*6)*10;return s+':'+String(m).padStart(2,'0')};
+const wetter=()=>window.testWetter||fest().tag&&'sonne'||!mode&&'sonne'||wetterIn(Math.floor(Date.now()/WSLOT));
+const wetterK=art=>{if(!mode||fest().tag&&!window.testWetter)return art==='sonne'?1:0;if(window.testWetter)return window.testWetter===art?1:0;const s=Math.floor(Date.now()/WSLOT),u=Math.min(1,(Date.now()%WSLOT)/4e4),a=wetterIn(s-1)===art?1:0,b=wetterIn(s)===art?1:0;return a+(b-a)*u};
+const uhr=()=>{if(fest().nacht&&mode){const d=festJetzt();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}const h=6+jetztM()*.6,s=Math.floor(h%24),m=Math.floor(h%1*6)*10;return s+':'+String(m).padStart(2,'0')};
 const zeitText=()=>{const w=wetter();return(w==='sonne'&&isNight()?'🌙':WETTER[w][0])+' '+uhr()};
 const zeitTitel=()=>(isNight()?'Nacht':'Tag')+' · '+(isNight()&&wetter()==='sonne'?'Klarer Himmel':WETTER[wetter()][1])+' · noch '+Math.ceil(20-jetztM()%20)+' Minuten bis '+(isNight()?'Sonnenaufgang':'Sonnenuntergang');
 
@@ -40,9 +40,9 @@ function amWasser(c){return[.7,1.1,1.5].some(r=>window.istWasser?.(c.x/T+c.dx*r,
 // ---------- Gesten ----------
 const EMOS=[['winken','👋','Winken',2.4],['jubeln','🎉','Jubeln',2.4],['tanzen','🎵','Tanzen',9],['lachen','😂','Lachen',2.6],['weinen','😢','Weinen',3],['herz','❤️','Herz zeigen',2.6],['denken','🤔','Nachdenken',3],['verbeugen','🙇','Verbeugen',1.8],['hinsetzen','😌','Hinsetzen',30],['schmollen','😤','Schmollen',3],
  ['stupsen','👉','Anstupsen',1.6,1],['highfive','🙌','High Five',1.6,1],['umarmen','🤗','Umarmen',3,1],['kuss','😘','Küsschen',2.4,1],['klaps','🍑','Klaps auf den Po',1.7,1],['kitzeln','🤭','Kitzeln',2.4,1],['paartanz','💃','Zusammen tanzen',9,1],
- ['kuscheln','🥰','Kuscheln',90,2],['loeffel','🥄','Löffelchen',90,2],['lehnen','😌','Anlehnen',90,2],['haendchen','🤝','Händchen halten',90,2],['nachtkuss','😘','Gutenachtkuss',3,2],['kissen','🪶','Kissenschlacht',5,2]]
+ ['kuscheln','🥰','Kuscheln',90,2],['loeffel','🥄','Löffelchen',90,2],['lehnen','😌','Anlehnen',90,2],['haendchen','🤝','Händchen halten',90,2],['nachtkuss','😘','Gutenachtkuss',3,2],['kissen','🪶','Kissenschlacht',5,2],['funken','✨','Wunderkerze',25],['anstossen','🥂','Anstoßen',3,1]]
  .map(a=>({k:a[0],i:a[1],n:a[2],d:a[3],paar:!!a[4],bett:a[4]===2}));
-const EREAKT={stupsen:'❗',highfive:'🙌',umarmen:'💞',kuss:'😊',klaps:'😳',kitzeln:'😂',paartanz:'💃',kuscheln:'💞',loeffel:'💞',lehnen:'🥰',haendchen:'💗',nachtkuss:'😊',kissen:'😆'},emoOf=k=>EMOS.find(e=>e.k===k);
+const EREAKT={stupsen:'❗',highfive:'🙌',umarmen:'💞',kuss:'😊',klaps:'😳',kitzeln:'😂',paartanz:'💃',kuscheln:'💞',loeffel:'💞',lehnen:'🥰',haendchen:'💗',nachtkuss:'😊',kissen:'😆',anstossen:'🥂'},emoOf=k=>EMOS.find(e=>e.k===k);
 const emo={},blase={};let emoMenu=false;
 const ruf=(p,t,s,gross)=>blase[p]={t,bis:Date.now()+s*1000,gross};
 function emoStart(p,k,x){const e=emoOf(k);if(!e)return;const now=Date.now();emo[p]={k,t:now,d:e.d,r:'a'};if(!(blase[p]&&!blase[p].gross&&blase[p].bis>now))ruf(p,e.i,Math.min(e.d,3),1);
@@ -61,7 +61,7 @@ function mach(k){zeigEmos(false);const p=+mode,e=emoOf(k),c=chars[p];if(!e||fish
  delete fishing[p];c.walk=0;sofort=1;emoStart(p,k);send('emo',{p,k,x:[c.x,c.y]})}
 function zeigEmos(an){emoMenu=an;const b=$('emos');b.style.display=an?'block':'none';if(!an)return;closeChat();
  const kn=(e,i)=>el('button',{onclick:()=>mach(e.k)},el('span',{className:'gross2'},e.i),el('small',{},e.n+(i<10?' ('+(i+1)%10+')':'')));
- b.replaceChildren(...(imBett(+mode)?[el('b',{},'Im Bett'),el('div',{className:'emo'},EMOS.filter(e=>e.bett).map(e=>kn(e,99)))]:[]),el('b',{},'Gesten'),el('div',{className:'emo'},EMOS.filter(e=>!e.paar).map(kn)),el('b',{},'Mit '+chars[3-mode].name+' (stellt euch nah zusammen)'),el('div',{className:'emo'},EMOS.filter(e=>e.paar&&!e.bett).map(e=>kn(e,99))))}
+ b.replaceChildren(...(imBett(+mode)?[el('b',{},'Im Bett'),el('div',{className:'emo'},EMOS.filter(e=>e.bett).map(e=>kn(e,99)))]:[]),el('b',{},'Gesten'),el('div',{className:'emo'},EMOS.filter(e=>!e.paar&&(e.k!=='funken'||fest().tag)).map(kn)),el('b',{},'Mit '+chars[3-mode].name+' (stellt euch nah zusammen)'),el('div',{className:'emo'},EMOS.filter(e=>e.paar&&!e.bett&&(e.k!=='anstossen'||fest().tag)).map(e=>kn(e,99))))}
 
 // ---------- Chat ----------
 let chatAuf=false;const verlauf=[];
@@ -72,7 +72,7 @@ function malVerlauf(){const l=verlauf.filter(v=>v.bis>Date.now());$('verlauf').r
 function sendeChat(e){e.preventDefault();const t=$('chatI').value.trim();closeChat();if(!t)return;chatZeig(+mode,t);send('chat',{p:+mode,t});if(!partnerDa())say(chars[3-mode].name+' ist gerade nicht online und sieht die Nachricht nicht.',2500)}
 const vonAnderem=p=>(p===1||p===2)&&p!==+mode;
 function lebenKanal(ch){ch.on('broadcast',{event:'musik'},({payload:q})=>musikNetz(q));ch.on('broadcast',{event:'spiel'},({payload:q})=>spielNetz(q));return ch.on('broadcast',{event:'chat'},({payload:q})=>{if(vonAnderem(q?.p)&&typeof q.t==='string')chatZeig(q.p,q.t)})
- .on('broadcast',{event:'emo'},({payload:q})=>{if(vonAnderem(q?.p)&&emoOf(q.k))emoStart(q.p,q.k,Array.isArray(q.x)&&q.x.every(Number.isFinite)?q.x:null)})
+ .on('broadcast',{event:'rakete'},({payload:q})=>raketeNetz(q)).on('broadcast',{event:'emo'},({payload:q})=>{if(vonAnderem(q?.p)&&emoOf(q.k))emoStart(q.p,q.k,Array.isArray(q.x)&&q.x.every(Number.isFinite)?q.x:null)})
  .on('broadcast',{event:'tief'},({payload:q})=>{if(typeof q?.k==='string'&&q.k.length<40)weg.add(q.k)})}
 const sozial=()=>[knopf('💬 Chat','Taste T',openChat),knopf('😄 Gesten','Taste C',()=>zeigEmos(!emoMenu),emoMenu)];
 setInterval(()=>{if(verlauf.length)malVerlauf()},1000);
