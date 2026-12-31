@@ -2,16 +2,16 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=50';
-import {modell5} from './modelle5.js?v=50';
-import {modell6} from './modelle6.js?v=50';
-import {modell7,gebaeude7} from './modelle7.js?v=50';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=50';
-import {macheSpiele} from './spiele3d.js?v=50';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=50';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=50';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=50';
-import {baukasten} from './modelle3.js?v=50';
+import {kleidung} from './kleider.js?v=51';
+import {modell5} from './modelle5.js?v=51';
+import {modell6} from './modelle6.js?v=51';
+import {modell7,gebaeude7} from './modelle7.js?v=51';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=51';
+import {macheSpiele} from './spiele3d.js?v=51';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=51';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=51';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=51';
+import {baukasten} from './modelle3.js?v=51';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -655,7 +655,7 @@ function drawMeer(t,dt,home,p){const S=schatten,me=chars[p],tief=!home&&p&&me.ta
  const setz=(o,x,y,z,a,b=a)=>o.setMatrixAt(o.count++,lm.compose(L0.set(x,y,z),lq.identity(),V(a,b,a)));
  if(p)for(const q of meeresGrund()){if(weg.has(q.key)||Math.hypot(q.x-cam.x,q.y-cam.z)>18)continue;const[x,z]=grundOrt(q),g=.17+q.f.r*.055;S.s.setMatrixAt(S.s.count++,lm.compose(L0.set(x,WATER+.02,z),lq.setFromAxisAngle(V(0,1,0),t*.3+q.i),V(g*1.3,1,g)));
   for(let k=0;k<3&&S.b.count<112;k++){const u=(t*.55+k/3+q.i*.37)%1;setz(S.b,x+Math.sin(k*2+q.i+t)*.09,WATER+u*.34,z+Math.cos(k*3+q.i)*.08,.5+(1-u)*.7)}}
- if(p&&inselJetzt===1)for(const q of grabOrte())if(q.t==='m')for(let k=0;k<6;k++){const u=(t*.4+k/6)%1;setz(S.b,q.x+.5+Math.sin(k*2.1+t)*.16,WATER+u*.42,q.y+.5+Math.cos(k*3.3+t*.7)*.12,1.5-u*.8)} // aufsteigende Blasen über der versunkenen Stadt
+ if(p&&inselJetzt===1)for(const q of grabOrte())if(q.t==='m')for(let k=0;k<6;k++){const u=(t*.4+k/6)%1;setz(S.b,q.x+.5+Math.sin(k*2.1+t)*.16,WATER+u*.42,q.y+.5+Math.cos(k*3.3+t*.7)*.12,1.5-u*.8)} // aufsteigende Blasen über den Funden am Meeresgrund
  for(const q of[1,2]){const c=chars[q];if(!c.swim||c.room||weltY(c.y/T)!==inselJetzt||(q!==p&&!(remote[q]&&Date.now()-remote[q].seen<4000)))continue;const x=c.x/T,z=c.y/T;if(c.tauch){for(let k=0;k<4;k++){const u=(t*.9+k/4)%1;setz(S.b,x+Math.sin(k*5+t*2)*.1,WATER-.3+u*.4,z,.6+(1-u))}}else for(const o of[0,.5]){const u=(t*(c.walk?1:.55)+o)%1;setz(S.r,x,WATER+.03,z,.28+u*.5)}}
  for(const o of[S.s,S.b,S.r])o.instanceMatrix.needsUpdate=true}
 window.istWasser=(x,z)=>x>1&&z>1&&x<regVon(z).x1-1&&z>regVon(z).y0+1&&z<regVon(z).y1-1&&sample(Lm,x,z)<.42;window.gehbar=(x,z)=>walkable(x,z);
@@ -788,7 +788,7 @@ function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle'|
   if(saal==='zelt')Object.entries(roomOf(h).items).filter(([,v])=>v.i==='vitrine').forEach(([q],i)=>{const[x,y]=q.split('_').map(v=>parseInt(v)),m=mesh(fossG(['knolle','scherbe','ammonit','ei'][i%4]));m.position.set(x+.5,.79,y+.5);m.rotation.y=x?-.5:.5;m.scale.setScalar(1.1);g.add(m)});
   else if(saal==='foyer'||saal==='haendler');
   else if(saal==='dino')Object.keys(DINOS).forEach((d,i)=>{const[x,y]=DPOD[i];for(const z in DINOS[d][1])if(ausg('fo_'+d+'_'+z)){const m=mesh(fossG(d+'_'+z));m.position.set(x+3,.05,y+1.5);g.add(m)}plakette(DINOS[d][0],x+3,.27,y+2.97,2.3,-.3)});
-  else if(saal==='kultur'){const st=(l,x0,y)=>l.forEach((k,i)=>{if(!ausg('fo_'+k))return;const m=mesh(fossG(k));m.position.set(x0+i*2+.5,.79,y+.5);m.scale.setScalar(1.1);g.add(m)});st(Object.keys(SCHATZ),4,2);plakette('Alte Kulturen',15.5,2.5,.3,4.6,-.35);[[STRANDF,1,'Vom Strand'],[WALDF,11,'Aus dem Wald'],[MEERF,21,'Versunkene Stadt']].forEach(([o,x,n])=>{st(Object.keys(o),x,6);rahmen.push({g:box(3.5,.62,.1,.03),c:'#8a5a34',at:[x+4.5,.33,7.0],rot:[-.3,0,0]});plakette(n,x+4.5,.36,7.08,3.2,-.3)})}
+  else if(saal==='kultur'){const st=(l,x0,y)=>l.forEach((k,i)=>{if(!ausg('fo_'+k))return;const m=mesh(fossG(k));m.position.set(x0+i*2+.5,.79,y+.5);m.scale.setScalar(1.1);g.add(m)});st(Object.keys(SCHATZ),4,2);plakette('Alte Kulturen',15.5,2.5,.3,4.6,-.35);[[STRANDF,1,'Vom Strand'],[WALDF,11,'Aus dem Wald'],[MEERF,21,'Urzeitmeer']].forEach(([o,x,n])=>{st(Object.keys(o),x,6);rahmen.push({g:box(3.5,.62,.1,.03),c:'#8a5a34',at:[x+4.5,.33,7.0],rot:[-.3,0,0]});plakette(n,x+4.5,.36,7.08,3.2,-.3)})}
   else if(saal==='arch'){plakette('Dinosaurier',2,2.82,.42,2.5,-.4);plakette('Alte Schätze',14,2.82,.42,2.5,-.4);plakette('Langhals',8,.27,4.97,2.3,-.3);for(const q of DINO)if(ausg('fo_'+q)){const m=mesh(fossG(q));m.position.set(8,.05,3.5);g.add(m)}KLEIN.forEach((q,i)=>{if(!ausg('fo_'+q))return;const m=mesh(fossG(q));m.position.set(i<4?1.5:14.5,.8,2.5+(i%4)*2);m.rotation.y=i<4?.6:-.6;m.scale.setScalar(1.15);g.add(m)})}
   else if(saal==='fisch'||saal[1]==='_'){const da=w=>FISH.filter(f=>f.w===w),z=q=>ausg(q.id),S1=saal[1]==='_'?saal[2]:'';
    if(saal==='fisch')for(const k in FTOR)plakette(FSAAL[k].n,FTOR[k]+1,3.0,.42,2.8,-.4);
