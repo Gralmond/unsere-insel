@@ -2,15 +2,16 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=49';
-import {modell5} from './modelle5.js?v=49';
-import {modell6} from './modelle6.js?v=49';
-import {modell7,gebaeude7} from './modelle7.js?v=49';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=49';
-import {macheSpiele} from './spiele3d.js?v=49';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=49';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=49';
-import {baukasten} from './modelle3.js?v=49';
+import {kleidung} from './kleider.js?v=50';
+import {modell5} from './modelle5.js?v=50';
+import {modell6} from './modelle6.js?v=50';
+import {modell7,gebaeude7} from './modelle7.js?v=50';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=50';
+import {macheSpiele} from './spiele3d.js?v=50';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=50';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=50';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=50';
+import {baukasten} from './modelle3.js?v=50';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -358,7 +359,7 @@ for(const b of BRIDGES){const ps=[],L=bLen(b),B=b.q?b.x1-b.x0:b.y1-b.y0,n=Math.r
  b.g=build(ps)}
 
 
-{const kit={THREE,box,cyl,ball},g=gebaeude4(kit),d=deko4(kit);for(const k in g)G['haus_'+k]=build(g[k]);const g7=gebaeude7(kit);for(const k in g7)G['haus_'+k]=build(g7[k]);G.haus_kunsth=build(kunstHaus(kit));G.haus_museum=build(museumHaus(kit,0));G.haus_museumg=build(museumHaus(kit,1));for(const k in d)G[k]=build(d[k])}
+{const kit={THREE,box,cyl,ball},g=gebaeude4(kit),d=deko4(kit);for(const k in g)G['haus_'+k]=build(g[k]);const g7=gebaeude7(kit);for(const k in g7)G['haus_'+k]=build(g7[k]);G.haus_kunsth=build(kunstHaus(kit));G.haus_forscher=build(zeltHaus(kit));G.haus_museum=build(museumHaus(kit,0));G.haus_museumg=build(museumHaus(kit,1));for(const k in d)G[k]=build(d[k])}
 G.truhe=build(modell2('truhe',{THREE,box,cyl,ball}).p);
 const toy=(spec,shine,rim,warm)=>curved(new THREE.MeshPhongMaterial({vertexColors:true,specular:spec,shininess:shine}),s=>{
  s.uniforms.uTag=uTag;s.fragmentShader='uniform float uTag;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`float rimL=1.-clamp(dot(normal,geometryViewDir),0.,1.);rimL*=rimL*rimL*(.45+.55*max(normal.y,0.));
@@ -649,11 +650,12 @@ function drawWetter(t,dt,home,p,wd){const n=nachtK(),rg=wetterK('regen'),nb=wett
  const gw=n>.5&&rg<.3;gluehen.visible=gw;if(gw){for(let i=0;i<34;i++){const a=i*2.4,x=Math.round(cam.x/9)*9+Math.sin(a*7+t*.23+i)*6+Math.sin(i*31)*3,z=Math.round(cam.z/9)*9+Math.cos(a*5+t*.19+i)*5+Math.cos(i*17)*3,an=Math.max(.01,Math.sin(t*1.3+i*1.9));gluehen.setMatrixAt(i,lm.compose(L0.set(x,.6+Math.sin(t*.7+i)*.35,z),lq.identity(),V(an,an,an)))}gluehen.instanceMatrix.needsUpdate=true}
  for(const f of flies)f.g.visible=n<.5&&rg<.3}
 // Schatten der Meerestiere mit aufsteigenden Blasen, Wellenringe um Schwimmende
-const schatten=(()=>{const m=curved(new THREE.MeshBasicMaterial({color:'#06283f',transparent:true,opacity:.42,depthWrite:false})),s=new THREE.InstancedMesh(new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2),m,40),b=new THREE.InstancedMesh(build([{g:ball(8),c:'#ffffff',s:.045}]),curved(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.85})),120),r=new THREE.InstancedMesh(new THREE.RingGeometry(.86,1,34).rotateX(-Math.PI/2),curved(new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.55,depthWrite:false})),8);for(const o of[s,b,r]){o.count=0;o.frustumCulled=false;o.renderOrder=3;scene.add(o)}return{s,b,r}})();
+const schatten=(()=>{const m=curved(new THREE.MeshBasicMaterial({color:'#06283f',transparent:true,opacity:.42,depthWrite:false})),s=new THREE.InstancedMesh(new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2),m,40),b=new THREE.InstancedMesh(build([{g:ball(8),c:'#ffffff',s:.045}]),curved(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.85})),170),r=new THREE.InstancedMesh(new THREE.RingGeometry(.86,1,34).rotateX(-Math.PI/2),curved(new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.55,depthWrite:false})),8);for(const o of[s,b,r]){o.count=0;o.frustumCulled=false;o.renderOrder=3;scene.add(o)}return{s,b,r}})();
 function drawMeer(t,dt,home,p){const S=schatten,me=chars[p],tief=!home&&p&&me.tauch;uKlar.value+=((tief?1:0)-uKlar.value)*Math.min(1,dt*5);S.s.visible=S.b.visible=S.r.visible=!home;S.s.count=S.b.count=S.r.count=0;if(home)return;
  const setz=(o,x,y,z,a,b=a)=>o.setMatrixAt(o.count++,lm.compose(L0.set(x,y,z),lq.identity(),V(a,b,a)));
  if(p)for(const q of meeresGrund()){if(weg.has(q.key)||Math.hypot(q.x-cam.x,q.y-cam.z)>18)continue;const[x,z]=grundOrt(q),g=.17+q.f.r*.055;S.s.setMatrixAt(S.s.count++,lm.compose(L0.set(x,WATER+.02,z),lq.setFromAxisAngle(V(0,1,0),t*.3+q.i),V(g*1.3,1,g)));
   for(let k=0;k<3&&S.b.count<112;k++){const u=(t*.55+k/3+q.i*.37)%1;setz(S.b,x+Math.sin(k*2+q.i+t)*.09,WATER+u*.34,z+Math.cos(k*3+q.i)*.08,.5+(1-u)*.7)}}
+ if(p&&inselJetzt===1)for(const q of grabOrte())if(q.t==='m')for(let k=0;k<6;k++){const u=(t*.4+k/6)%1;setz(S.b,q.x+.5+Math.sin(k*2.1+t)*.16,WATER+u*.42,q.y+.5+Math.cos(k*3.3+t*.7)*.12,1.5-u*.8)} // aufsteigende Blasen über der versunkenen Stadt
  for(const q of[1,2]){const c=chars[q];if(!c.swim||c.room||weltY(c.y/T)!==inselJetzt||(q!==p&&!(remote[q]&&Date.now()-remote[q].seen<4000)))continue;const x=c.x/T,z=c.y/T;if(c.tauch){for(let k=0;k<4;k++){const u=(t*.9+k/4)%1;setz(S.b,x+Math.sin(k*5+t*2)*.1,WATER-.3+u*.4,z,.6+(1-u))}}else for(const o of[0,.5]){const u=(t*(c.walk?1:.55)+o)%1;setz(S.r,x,WATER+.03,z,.28+u*.5)}}
  for(const o of[S.s,S.b,S.r])o.instanceMatrix.needsUpdate=true}
 window.istWasser=(x,z)=>x>1&&z>1&&x<regVon(z).x1-1&&z>regVon(z).y0+1&&z<regVon(z).y1-1&&sample(Lm,x,z)<.42;window.gehbar=(x,z)=>walkable(x,z);
@@ -766,16 +768,16 @@ function drawTiere(t,dt,home,p){const wer=!p?[]:home?drinnen(home):draussenTiere
   if(ruft&&home||tut&&(home||Math.hypot(q.x-chars[p].x/T,q.z-chars[p].y/T)<9)){f.bl.textContent=ruft&&home?R.t:tut;f.bl.className='blase'+(ruft&&home?'':' emoji');f.bl.style.display='block';const[x,y]=toScreen(oben);f.bl.style.transform=`translate(${x}px,${y-32}px) translate(-50%,-100%)`}else f.bl.style.display='none'}}
 const tiPics={};window.tierBild=id=>{if(tiPics[id])return tiPics[id];try{window.moebelBild('pflanze');const f=makeTier(id);for(let i=0;i<9;i++)poseTier(f,.14,0,0,1,1);f.kopf.rotation.z=.08;f.g.rotation.y=.35;tr.setSize(260,300);ts2.add(f.g);const c=new THREE.PerspectiveCamera(20,260/300,.1,30);{const g=Math.max(1,f.th/1.34);c.position.set(0,.85*g,4.3*g);c.lookAt(0,.6*g,0)}tr.render(ts2,c);const u=tr.domElement.toDataURL();ts2.remove(f.g);tr.setSize(144,144);return tiPics[id]=u}catch(e){return''}};window.tierBild.fertig=id=>tiPics[id];
 // ---------- Ausstellung im Museum: folgt aus dem, was gestiftet wurde ----------
-const kit4={THREE,box,cyl,ball},FO={},fossG=k=>FO[k]=FO[k]||build(foss4(k,kit4));let AU=null,auK='';
+const FALT=[...DINO,...KLEIN],kit4={THREE,box,cyl,ball},FO={},fossG=k=>FO[k]=FO[k]||build(FALT.includes(k)?foss4(k,kit4):fund8(k,kit4));let AU=null,auK='';
 window.fossBild=k=>{const id='foss_'+k;if(pics[id])return pics[id];try{window.moebelBild('pflanze');const o=new THREE.Mesh(fossG(k),new THREE.MeshLambertMaterial({vertexColors:true}));ts2.add(o);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(V(0,0,0)),D=b.getSize(V(0,0,0)).length()/2/Math.sin(12*Math.PI/180)*.92;tc.position.set(c.x+D*.25,c.y+D*.45,c.z+D*.86);tc.lookAt(c);tr.render(ts2,tc);pics[id]=tr.domElement.toDataURL();ts2.remove(o);return pics[id]}catch(e){return''}};
 const texte=new Map();function bildTex(k,src){if(texte.has(k))return texte.get(k);const t=new THREE.Texture();t.colorSpace=THREE.SRGBColorSpace;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=240;c.height=Math.round(240*(i.height||152)/(i.width||240));c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.image=c;t.needsUpdate=true};i.src=src;texte.set(k,t);return t}
 const tafelG=new THREE.PlaneGeometry(1,1),flaeche=(k,src,durch)=>new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:bildTex(k,src),transparent:!!durch,alphaTest:durch?.35:0,side:THREE.DoubleSide})));
 const gemTexe=new Map();function gemTex(q){if(gemTexe.has(q.id))return gemTexe.get(q.id);const t=new THREE.Texture(),c=document.createElement('canvas'),x=c.getContext('2d');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;c.width=300;c.height=Math.round(300*q.h/500);x.fillStyle='#efe0c0';x.fillRect(0,0,c.width,c.height);x.fillStyle='#8a7350';x.font='700 26px sans-serif';x.textAlign='center';q.n.split(' ').forEach((w,i,l)=>x.fillText(w,150,c.height/2+(i-(l.length-1)/2)*30,280));t.image=c;t.needsUpdate=true;gemTexe.set(q.id,t);
  const hol=n=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{x.drawImage(i,0,0,c.width,c.height);t.needsUpdate=true};i.onerror=()=>{if(n<3)setTimeout(()=>hol(n+1),4000*(n+1))};i.src=q.url};hol(0);return t} // bis das Bild geladen ist, steht der Titel im Rahmen
-const SAAL={'96_98':'fisch',...Object.fromEntries(Object.entries(FSAAL).map(([k,q])=>[q.h,'f_'+k])),'97_98':'kunst','98_98':'arch'};
-function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle'||k==='kunsth',saal=k==='kunsth'?'haendler':SAAL[h]||'foyer',groesst=()=>FISH.reduce((a,f)=>{const r=recOf(f.id);return r&&(!a||r.cm>a.r.cm)?{f,r}:a},null),key=an?h+'|'+Object.keys({...stats[1].got,...stats[2].got}).filter(q=>q.startsWith('mu:')).length+(saal==='fisch'?'|'+(groesst()?.r.cm||0):'')+(saal==='haendler'?'|'+staender(h).length+gemHeute().map(q=>q.g.id+q.weg).join():''):'';
+const SAAL={'96_98':'fisch',...Object.fromEntries(Object.entries(FSAAL).map(([k,q])=>[q.h,'f_'+k])),'97_98':'kunst','98_98':'arch','104_98':'dino','105_98':'kultur'};
+function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle'||k==='kunsth'||k==='forscher',saal=k==='kunsth'?'haendler':k==='forscher'?'zelt':SAAL[h]||'foyer',groesst=()=>FISH.reduce((a,f)=>{const r=recOf(f.id);return r&&(!a||r.cm>a.r.cm)?{f,r}:a},null),key=an?h+'|'+Object.keys({...stats[1].got,...stats[2].got}).filter(q=>q.startsWith('mu:')).length+(saal==='fisch'?'|'+(groesst()?.r.cm||0):'')+(saal==='zelt'?'|'+ladenLvl(k):'')+(saal==='haendler'?'|'+staender(h).length+gemHeute().map(q=>q.g.id+q.weg).join():''):'';
  if(key!==auK){auK=key;if(AU){inner.remove(AU.g);AU.g.traverse(o=>o.material&&o.material!==mat&&o.material!==glowMat&&o.material.dispose());AU=null}shadowDirty=true;if(!an)return;const g=new THREE.Group();AU={g,f:[]};inner.add(g);
-  if(saal!=='haendler'){const d=museumDeko(saal,sizeOf(h),kit),m=mesh(build(d.p));g.add(m);if(d.l.length)g.add(new THREE.Mesh(build(d.l),glowMat))}
+  if(saal!=='haendler'&&saal!=='zelt'){const d=museumDeko(saal,sizeOf(h),kit),m=mesh(build(d.p));g.add(m);if(d.l.length)g.add(new THREE.Mesh(build(d.l),glowMat))}
   const fb=(id,x,y,z,s,rx=0)=>{const m=fischBild(id);m.material.map=ladeTex('k'+id,fischUrl(id),240,160);curved(m.material);m.scale.set(s,s,1);m.position.set(x,y,z);m.rotation.x=rx;g.add(m);return m};
   // Gemälde in ihren Rahmen: b und h sind der Platz, den das Bild füllen darf
   const rahmen=[],gemaelde=(g0,x,y,z,b,h,rx,leer)=>{const v=g0.h/500,B=Math.min(b,h/v),H=B*v,n=[0,-Math.sin(rx),Math.cos(rx)],at=d=>[x,y+n[1]*d,z+n[2]*d];if(leer){rahmen.push({g:box(B,H,.02,.008),c:'#e2d3b4',at:at(.07),rot:[rx,0,0]});return}
@@ -783,8 +785,11 @@ function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle'|
   if(saal==='haendler'){const l=gemHeute();staender(h).forEach((k,i)=>{const q=l[i],[x,y]=k.split('_').map(v=>parseInt(v));if(q&&!q.weg)gemaelde(q.g,x+.5,1.08,y+.56,1.15,1.05,-.2)})}
   // Plakette in Weinrot und Gold, überall im Museum gleich
   const plakette=(n,x,y,z0,b,rx)=>{const m=new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:ladeTex('plak'+n,'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="150" viewBox="0 0 900 150"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#ffe9a8"/><stop offset=".5" stop-color="#e0ae3e"/><stop offset="1" stop-color="#b98422"/></linearGradient></defs><path d="M34 6H866Q866 34 894 34V116Q866 116 866 144H34Q34 116 6 116V34Q34 34 34 6Z" fill="url(#g)" stroke="#8a5f18" stroke-width="5"/><path d="M50 22H850Q854 44 878 48V102Q854 106 850 128H50Q46 106 22 102V48Q46 44 50 22Z" fill="#5c1f30" stroke="#f7d77e" stroke-width="4"/><g fill="#f7d77e"><circle cx="62" cy="75" r="9"/><circle cx="838" cy="75" r="9"/><path d="M92 75l14-9 14 9-14 9zM780 75l14-9 14 9-14 9z"/></g><text x="450" y="97" font-family="Georgia,serif" font-weight="700" font-size="${n.length>18?56:n.length>11?66:78}" fill="#ffeec2" text-anchor="middle">${n}</text></svg>`),900,150),transparent:true})));m.scale.set(b,b/6,1);m.position.set(x,y,z0);m.rotation.x=rx;g.add(m)};
-  if(saal==='foyer'||saal==='haendler');
-  else if(saal==='arch'){for(const q of DINO)if(ausg('fo_'+q)){const m=mesh(fossG(q));m.position.set(8,.05,3.5);g.add(m)}KLEIN.forEach((q,i)=>{if(!ausg('fo_'+q))return;const m=mesh(fossG(q));m.position.set(i<4?1.5:14.5,.8,2.5+(i%4)*2);m.rotation.y=i<4?.6:-.6;m.scale.setScalar(1.15);g.add(m)})}
+  if(saal==='zelt')Object.entries(roomOf(h).items).filter(([,v])=>v.i==='vitrine').forEach(([q],i)=>{const[x,y]=q.split('_').map(v=>parseInt(v)),m=mesh(fossG(['knolle','scherbe','ammonit','ei'][i%4]));m.position.set(x+.5,.79,y+.5);m.rotation.y=x?-.5:.5;m.scale.setScalar(1.1);g.add(m)});
+  else if(saal==='foyer'||saal==='haendler');
+  else if(saal==='dino')Object.keys(DINOS).forEach((d,i)=>{const[x,y]=DPOD[i];for(const z in DINOS[d][1])if(ausg('fo_'+d+'_'+z)){const m=mesh(fossG(d+'_'+z));m.position.set(x+3,.05,y+1.5);g.add(m)}plakette(DINOS[d][0],x+3,.27,y+2.97,2.3,-.3)});
+  else if(saal==='kultur'){const st=(l,x0,y)=>l.forEach((k,i)=>{if(!ausg('fo_'+k))return;const m=mesh(fossG(k));m.position.set(x0+i*2+.5,.79,y+.5);m.scale.setScalar(1.1);g.add(m)});st(Object.keys(SCHATZ),4,2);plakette('Alte Kulturen',15.5,2.5,.3,4.6,-.35);[[STRANDF,1,'Vom Strand'],[WALDF,11,'Aus dem Wald'],[MEERF,21,'Versunkene Stadt']].forEach(([o,x,n])=>{st(Object.keys(o),x,6);rahmen.push({g:box(3.5,.62,.1,.03),c:'#8a5a34',at:[x+4.5,.33,7.0],rot:[-.3,0,0]});plakette(n,x+4.5,.36,7.08,3.2,-.3)})}
+  else if(saal==='arch'){plakette('Dinosaurier',2,2.82,.42,2.5,-.4);plakette('Alte Schätze',14,2.82,.42,2.5,-.4);plakette('Langhals',8,.27,4.97,2.3,-.3);for(const q of DINO)if(ausg('fo_'+q)){const m=mesh(fossG(q));m.position.set(8,.05,3.5);g.add(m)}KLEIN.forEach((q,i)=>{if(!ausg('fo_'+q))return;const m=mesh(fossG(q));m.position.set(i<4?1.5:14.5,.8,2.5+(i%4)*2);m.rotation.y=i<4?.6:-.6;m.scale.setScalar(1.15);g.add(m)})}
   else if(saal==='fisch'||saal[1]==='_'){const da=w=>FISH.filter(f=>f.w===w),z=q=>ausg(q.id),S1=saal[1]==='_'?saal[2]:'';
    if(saal==='fisch')for(const k in FTOR)plakette(FSAAL[k].n,FTOR[k]+1,3.0,.42,2.8,-.4);
    // Aquarien: Schwimmer ziehen ihre Bahnen, Krebse, Muscheln und Schnecken bleiben am Boden
@@ -812,7 +817,8 @@ function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle'|
  if(AU)for(const q of AU.f){if(q.fest){q.m.rotation.z=Math.sin(t*.8+q.p)*.04;if(q.geh){const a=t*.22+q.p;q.m.position.x=q.x+Math.sin(a)*q.geh}continue}const a=t*q.v+q.p,u=a%2,x=u<1?u:2-u;q.m.position.set(q.x0+2+x*(q.w||12),q.y+Math.sin(t*.45+q.p)*(q.auf||.07),q.z);const r=u<1?-1:1;q.m.scale.x=q.alt==null?r*q.s:q.m.scale.x+(r*q.s-q.m.scale.x)*Math.min(1,Math.abs(t-q.alt)*7);q.alt=t}}
 // Risse im Boden, unter denen ein Fossil liegt
 const rissG=build([{g:cyl(.4,.44,.05,18),c:'#a87a4a',at:[0,.02,0]},{g:cyl(.3,.32,.05,16),c:'#8a5f38',at:[0,.04,0]},...[0,1,2,3,4].map(i=>({g:box(.34,.03,.06,.012),c:'#5b3a20',at:[Math.cos(i*1.257)*.15,.065,Math.sin(i*1.257)*.15],rot:[0,-i*1.257,0]})),{g:ball(8),c:'#f3e6c8',at:[.12,.09,.1],s:[.1,.05,.045]},{g:ball(7),c:'#f3e6c8',at:[.21,.1,.08],s:.05}]),RI=[];let riT=0;
-function drawGraben(home,t){if(home||inselJetzt!==1){for(const m of RI)m.visible=false;return}if(t-riT<.4&&t>=riT)return;riT=t;const l=grabOrte();for(let i=0;i<Math.max(l.length,RI.length);i++){const m=RI[i]=RI[i]||(()=>{const m=mesh(rissG);m.castShadow=false;scene.add(m);return m})(),q=l[i];m.visible=!!q;if(q)m.position.set(q.x+.5,heightAt(q.x+.5,q.y+.5),q.y+.5)}}
+const STG={w:rissG};for(const t of['k','s','f','m'])STG[t]=build(stelle8(t,kit4));
+function drawGraben(home,t){if(home||inselJetzt!==1){for(const m of RI)m.visible=false;return}if(t-riT<.4&&t>=riT)return;riT=t;const l=grabOrte();for(let i=0;i<Math.max(l.length,RI.length);i++){const m=RI[i]=RI[i]||(()=>{const m=mesh(rissG);m.castShadow=false;scene.add(m);return m})(),q=l[i];m.visible=!!q;if(q){m.geometry=STG[q.t];m.scale.setScalar(q.t==='k'?1.4:q.t==='m'?1.35:1);m.position.set(q.x+.5,q.t==='m'?Math.max(heightAt(q.x+.5,q.y+.5),WATER-.75):heightAt(q.x+.5,q.y+.5),q.y+.5)}}}
 // Vorschau beim Einrichten
 const preMat=curved(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.72}));
 const plate=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),curved(new THREE.MeshBasicMaterial({color:'#6fdc5a',transparent:true,opacity:.45,depthWrite:false})));plate.renderOrder=3;plate.visible=false;inner.add(plate);

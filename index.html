@@ -151,32 +151,33 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="s-home" hidden><p id="hello"></p><div class="mleiste"><button id="lookB"><i>👕</i>Figur</button><button id="inviteB"><i>🔗</i>Einladen</button><button class="spielen" id="playB" disabled>▶ Spielen</button><button id="helpB"><i>❓</i>Steuerung</button><button id="outB"><i>🚪</i>Abmelden</button></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./fische.js?v=49"></script>
-<script src="./spiel.js?v=49"></script>
-<script src="./angeln.js?v=49"></script>
-<script src="./haus.js?v=49"></script>
-<script src="./insel.js?v=49"></script>
-<script src="./welt.js?v=49"></script>
-<script src="./werk.js?v=49"></script>
-<script src="./beruf.js?v=49"></script>
-<script src="./leben.js?v=49"></script>
-<script src="./truhe.js?v=49"></script>
-<script src="./menu.js?v=49"></script>
-<script src="./bewohner.js?v=49"></script>
-<script src="./tiere.js?v=49"></script>
-<script src="./hotel.js?v=49"></script>
-<script src="./nachbarn.js?v=49"></script>
-<script src="./laeden.js?v=49"></script>
-<script src="./gemaelde.js?v=49"></script>
-<script src="./kunst.js?v=49"></script>
-<script src="./erfolge.js?v=49"></script>
-<script src="./stile.js?v=49"></script>
-<script src="./karte.js?v=49"></script>
-<script src="./sichern.js?v=49"></script>
-<script src="./spiele.js?v=49"></script>
-<script src="./kaffee.js?v=49"></script>
-<script src="./boden.js?v=49"></script>
-<script src="./stadt.js?v=49"></script>
+<script src="./fische.js?v=50"></script>
+<script src="./spiel.js?v=50"></script>
+<script src="./angeln.js?v=50"></script>
+<script src="./haus.js?v=50"></script>
+<script src="./insel.js?v=50"></script>
+<script src="./welt.js?v=50"></script>
+<script src="./werk.js?v=50"></script>
+<script src="./beruf.js?v=50"></script>
+<script src="./leben.js?v=50"></script>
+<script src="./truhe.js?v=50"></script>
+<script src="./menu.js?v=50"></script>
+<script src="./bewohner.js?v=50"></script>
+<script src="./tiere.js?v=50"></script>
+<script src="./hotel.js?v=50"></script>
+<script src="./nachbarn.js?v=50"></script>
+<script src="./laeden.js?v=50"></script>
+<script src="./gemaelde.js?v=50"></script>
+<script src="./kunst.js?v=50"></script>
+<script src="./forscher.js?v=50"></script>
+<script src="./erfolge.js?v=50"></script>
+<script src="./stile.js?v=50"></script>
+<script src="./karte.js?v=50"></script>
+<script src="./sichern.js?v=50"></script>
+<script src="./spiele.js?v=50"></script>
+<script src="./kaffee.js?v=50"></script>
+<script src="./boden.js?v=50"></script>
+<script src="./stadt.js?v=50"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
@@ -205,6 +206,7 @@ const TOOLS=[
  {k:'gaertnerei',n:'Gärtnerei',i:'🌻',c:{wood:40,berry:30,brett:10},ab2:2},
  {k:'museumg',n:'Naturkundemuseum',i:'🏺',c:{stone:60,brett:20,ziegel:30},ab2:2},
  {k:'kunsth',n:'Kunsthändler',i:'🖼️',c:{wood:40,brett:20,ziegel:15},ab2:2},
+ {k:'forscher',n:'Forscherzelt',i:'🔍',c:{wood:40,brett:15,stone:20},ab2:2},
  {k:'restaurant',n:'Restaurant',i:'🍽️',c:{wood:50,brett:25,ziegel:25},ab2:3},
  {k:'musik',n:'Musikbühne',i:'🎸',c:{wood:60,brett:40,ziegel:15},ab2:4},
  {k:'deko',n:'Gartenschmuck',i:'🌿',c:{}},
@@ -481,7 +483,7 @@ function connect(){
 $('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('karte')};setupMenu();
 bar();hud();
 </script>
-<script src="./pad.js?v=49"></script>
+<script src="./pad.js?v=50"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=49"></script>
+<script type="module" src="./world.js?v=50"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

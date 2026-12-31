@@ -22,7 +22,7 @@ function springen(p){const c=chars[p];if(c.room||c.swim||c.sit||fishing[p]?.reel
 let sofort=0;
 function tauchen(p,an){const c=chars[p];c.tauch=an?1:0;if(an)c.luft=luftMax(p);sofort=1}
 function wasserAct(p){const c=chars[p];if(!c.tauch){if(!hatAnzug(p))return say('Zum Tauchen braucht ihr einen Taucheranzug aus dem Laden.',2200);return tauchen(p,1)}
- const q=tierImWasser(p);if(q){weg.add(q.key);send('tief',{k:q.key});tauchen(p,0);return caught(p,q.f)}tauchen(p,0)}
+ const gr=grabNah(c);if(gr)return graben(p,gr);const q=tierImWasser(p);if(q){weg.add(q.key);send('tief',{k:q.key});tauchen(p,0);return caught(p,q.f)}tauchen(p,0)}
 // Meerestiere am Boden: Plätze wechseln alle vier Minuten und sind für beide gleich
 const weg=new Set();let grund={k:''};
 function meeresGrund(){const s=Math.floor(Date.now()/24e4),Q=REG[meineWelt()],k=s+'|'+landCheck.v+Q.n;if(grund.k===k)return grund.l;const l=[],nacht=isNight();if(weg.size>200)weg.clear();
@@ -34,7 +34,7 @@ function meeresGrund(){const s=Math.floor(Date.now()/24e4),Q=REG[meineWelt()],k=
 const grundOrt=(q,t=Date.now()/1000)=>{const v=.2+q.f.r*.16,r=.25+q.f.r*.2;return[q.x+Math.sin(t*v+q.i)*r,q.y+Math.cos(t*v*.8+q.i*2)*r]};
 function tierImWasser(p){const c=chars[p],x=c.x/T+c.dx*.25,z=c.y/T+c.dy*.25;let b=null,m=.85;for(const q of meeresGrund()){if(weg.has(q.key))continue;const[a,d]=grundOrt(q),e=Math.hypot(a-x,d-z);if(e<m){m=e;b=q}}return b}
 function luftStep(p,dt){const c=chars[p],e=$('luft');if(!c.tauch){if(e.style.display!=='none')e.style.display='none';return}c.luft-=dt;e.style.display='block';$('luftB').style.width=Math.max(0,c.luft/luftMax(p)*100)+'%';if(c.luft<=0){tauchen(p,0);say('Luft holen!',1200)}}
-const wasserHint=p=>{const c=chars[p];return c.tauch?tierImWasser(p)?'E: fangen!':'E: auftauchen':hatAnzug(p)?'E: untertauchen':'Zum Ufer schwimmen, um herauszukommen'};
+const wasserHint=p=>{const c=chars[p];return c.tauch?grabNah(c)?'E: hier graben':tierImWasser(p)?'E: fangen!':'E: auftauchen':hatAnzug(p)?'E: untertauchen':'Zum Ufer schwimmen, um herauszukommen'};
 function amWasser(c){return[.7,1.1,1.5].some(r=>window.istWasser?.(c.x/T+c.dx*r,c.y/T+c.dy*r))}
 
 // ---------- Gesten ----------
