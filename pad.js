@@ -24,7 +24,7 @@ function padZiele(o){const w=o==='dialog'?padDialog():o==='start'?$('start'):o==
 function padAuf(q){q.e.scrollIntoView?.({block:'nearest',inline:'nearest'});const r=q.e.getBoundingClientRect();padZeig(r.left+r.width/2,r.top+r.height/2,true)}
 function padSprung(o,dx,dy){const l=padZiele(o);if(!l.length)return;if(!pad.da)return padErst(o);const t=padUnter()?.closest?.('button,input,select,a[href],[role=button]');
  if(t?.type==='range'&&dx){t.value=+t.value+dx*(+t.step||1);t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));return}
- if(/INPUT|SELECT/.test(document.activeElement?.tagName))document.activeElement.blur();
+ if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))document.activeElement.blur();
  let b=null,bw=1e9;const R=t?t.getBoundingClientRect():{left:pad.x,right:pad.x,top:pad.y,bottom:pad.y};
  for(const q of l){if(q.e===t)continue;const vor=dx?(q.x-pad.x)*dx:(q.y-pad.y)*dy;if(vor<4)continue;const q1=dx?Math.max(0,q.r.top-R.bottom,R.top-q.r.bottom):Math.max(0,q.r.left-R.right,R.left-q.r.right),mitte=dx?Math.abs(q.y-pad.y):Math.abs(q.x-pad.x),w=vor+q1*3+mitte*.35;if(w<bw){bw=w;b=q}}
  if(b)padAuf(b)}
@@ -33,7 +33,7 @@ const PFARB={col:['#ff8a5c','#e8505b','#ff7fb0','#b07cf0','#5c93ee','#29c5d8','#
 function padKlick(z){const e=z?.closest?.('button,input,select,a[href],[role=button],label,summary')||z;if(!e||e.disabled)return;
  if(e.tagName==='SELECT'){e.selectedIndex=(e.selectedIndex+1)%e.options.length;for(const a of['input','change'])e.dispatchEvent(new Event(a,{bubbles:true}));return}
  if(e.type==='color'){const l=PFARB[e.id]||PFARB.col;e.value=l[(l.indexOf(e.value)+1)%l.length];for(const a of['input','change'])e.dispatchEvent(new Event(a,{bubbles:true}));return}
- if(e.type==='range')return;if(e.tagName==='INPUT'&&!/checkbox|radio|button|submit/.test(e.type)){e.focus();return}
+ if(e.type==='range')return;if(e.tagName==='TEXTAREA'||e.tagName==='INPUT'&&!/checkbox|radio|button|submit/.test(e.type)){e.focus();return}
  e.click()}
 function padDrueck(o){if(o==='chat')return void $('chat').requestSubmit();
  const z=pad.da&&padUnter();if(PVOLL.includes(o)||z&&z!==$('c')||['plan','deco'].includes(o)&&z||z&&chars[+mode].tool&&!myRoom()){const zieh=z===$('c')||z===$('spielflaeche')||!!z?.closest?.('.um,[data-liste]')||!z?.closest?.('input,select');pad.druck={art:'maus',z,x:pad.x,y:pad.y};if(z&&zieh)padMaus('pointerdown',z,{button:0,buttons:1,pointerId:1,isPrimary:true});return}
@@ -41,7 +41,7 @@ function padDrueck(o){if(o==='chat')return void $('chat').requestSubmit();
  pad.druck={art:'taste'};pad.halt.KeyE=true;padTaste('KeyE')}
 function padLos(){const d=pad.druck;pad.druck=null;if(!d)return;if(d.art==='taste'){pad.halt.KeyE=false;return padTaste('KeyE',false)}
  const z=padUnter();padMaus('pointerup',z||document.body,{button:0,pointerId:1,isPrimary:true});if(z&&z!==$('c')&&z!==$('spielflaeche')&&Math.hypot(pad.x-d.x,pad.y-d.y)<14)padKlick(z)}
-function padZurueck(o){if(/INPUT|SELECT/.test(document.activeElement?.tagName)&&o!=='chat')return document.activeElement.blur();
+function padZurueck(o){if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)&&o!=='chat')return document.activeElement.blur();
  if(o==='dialog')return padDialog().close();if(o==='start'){if(!$('s-home').hidden)screen('home');return}
  if(o==='welt'){const c=chars[+mode];if(c.room)return;return padTipp(c.tool?'Escape':'KeyF')}padTipp('Escape')}
 function padReiter(d){const l=[...$('panelN').querySelectorAll('button')].filter(b=>!b.disabled);if(!l.length)return;const i=l.findIndex(b=>b.classList.contains('p1')||b.classList.contains('an')||b.getAttribute('aria-selected')==='true');l[(i+d+l.length)%l.length].click();requestAnimationFrame(()=>panel&&padErst('panel'))}

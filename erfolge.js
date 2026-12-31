@@ -34,6 +34,7 @@ TITLE.erf='🏆 Erfolge';LVIEW.erf=erfView;LTABS.erf=[['fisch','🐟 Fische'],['
 
 // ---------- Heute: was es gerade alles gibt ----------
 function heuteView(p){const w0=meineWelt(),INS=['Hauptinsel','große Insel'],n=nachtNr(),Z=[],zeile=(i,t,s,ok,...x)=>Z.push(row(i,t,s,...(x.length?x:[el('span',{className:ok?'ok':'geld'},ok?'✓ erledigt':'offen')])));
+ {const b=neuePost().length;if(b)zeile('💌','Post von '+chars[3-p].name,b===1?'Ein Brief wartet auf dich':b+' Briefe warten auf dich',0,el('button',{className:'p1',onclick:()=>openPanel('post')},'Ansehen'))}
  const offen=[0,1,2].filter(i=>!isDone(i)).length;zeile('📋','Tagesaufgaben',offen?'Noch '+offen+' von 3 offen':'Alle drei geschafft',!offen,el('button',{className:offen?'p1':'',onclick:()=>openPanel('day')},'Ansehen'));
  const er=erfOffen();if(er)zeile('🏆',er===1?'Ein Erfolg wartet':er+' Erfolge warten','Belohnung abholen',0,el('button',{className:'p1',onclick:()=>openPanel('erf',Object.keys(ERFOLGE()).find(k=>ERFOLGE()[k].l.some(q=>!erfDa(q)&&q.f()>=q.z))||'alles')},'Abholen'));
  if(ix().k[1].kunsth){const l=gemHeute();zeile('🖼️','Beim Kunsthändler',l.length?l.map(q=>(q.weg?'✓ ':'')+q.g.n).join(', '):'Ihr habt schon alle Gemälde',l.every(q=>q.weg))}

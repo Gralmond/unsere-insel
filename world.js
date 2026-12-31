@@ -2,16 +2,17 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=52';
-import {modell5} from './modelle5.js?v=52';
-import {modell6} from './modelle6.js?v=52';
-import {modell7,gebaeude7} from './modelle7.js?v=52';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=52';
-import {macheSpiele} from './spiele3d.js?v=52';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=52';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=52';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=52';
-import {baukasten} from './modelle3.js?v=52';
+import {kleidung} from './kleider.js?v=53';
+import {modell5} from './modelle5.js?v=53';
+import {modell6} from './modelle6.js?v=53';
+import {modell7,gebaeude7} from './modelle7.js?v=53';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=53';
+import {macheSpiele} from './spiele3d.js?v=53';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=53';
+import {modell9} from './modelle9.js?v=53';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=53';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=53';
+import {baukasten} from './modelle3.js?v=53';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -680,7 +681,7 @@ const kit={THREE,box,cyl,ball,G};
 G.roterAhorn=()=>treeOf('#a3271f','#ff7a4a');const FERTIG={b_laub:()=>G.tree,b_gold:()=>G.tree2,b_kirsch:()=>G.treeK,b_orange:()=>G.fruit,b_palme:()=>G.treeP,b_ahorn:G.roterAhorn};delete G.roterAhorn;
 const FG={};function furn(id){if(FG[id])return FG[id];if(id.startsWith('haus~'))return FG[id]={g:hausG(id.slice(5)),l:null};if(id==='zaun_holz')return FG[id]={g:G.zaun3,l:null};
  const[d,f]=id.split('~'),I=STADT[d];if(FERTIG[d])return FG[id]={g:FERTIG[d](),l:null};if(I||id.startsWith('zaun_')){const m=modell6(I?d:id,I?.farben?.[f|0]||'',kit),g=build(m.p);return FG[id]={g:m.fertig.length?join(g,...m.fertig):g,l:m.g.length?build(m.g):null}}
- const m=museumMoebel(id,kit)||modell7(id,kit)||modell5(id,kit)||modell4(id,kit)||modell2(id,kit)||modell(id,kit);return FG[id]={g:build(m.p),l:m.g.length?build(m.g):null}}
+ const m=museumMoebel(id,kit)||modell9(id,kit)||modell7(id,kit)||modell5(id,kit)||modell4(id,kit)||modell2(id,kit)||modell(id,kit);return FG[id]={g:build(m.p),l:m.g.length?build(m.g):null}}
 function furnMesh(id,m=mat){const f=furn(id),o=mesh(f.g,m);if(f.l){const l=new THREE.Mesh(f.l,m===mat?glowMat:m);o.add(l)}return o}
 function pattern(o,floor){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=o.a;x.fillRect(0,0,256,256);x.fillStyle=x.strokeStyle=o.b;
  const dot=(a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()};
@@ -825,6 +826,11 @@ function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle'|
 const rissG=build([{g:cyl(.4,.44,.05,18),c:'#a87a4a',at:[0,.02,0]},{g:cyl(.3,.32,.05,16),c:'#8a5f38',at:[0,.04,0]},...[0,1,2,3,4].map(i=>({g:box(.34,.03,.06,.012),c:'#5b3a20',at:[Math.cos(i*1.257)*.15,.065,Math.sin(i*1.257)*.15],rot:[0,-i*1.257,0]})),{g:ball(8),c:'#f3e6c8',at:[.12,.09,.1],s:[.1,.05,.045]},{g:ball(7),c:'#f3e6c8',at:[.21,.1,.08],s:.05}]),RI=[];let riT=0;
 const STG={w:rissG};for(const t of['k','s','f','m'])STG[t]=build(stelle8(t,kit4));
 function drawGraben(home,t){if(home||inselJetzt!==1){for(const m of RI)m.visible=false;return}if(t-riT<.4&&t>=riT)return;riT=t;const l=grabOrte();for(let i=0;i<Math.max(l.length,RI.length);i++){const m=RI[i]=RI[i]||(()=>{const m=mesh(rissG);m.castShadow=false;scene.add(m);return m})(),q=l[i];m.visible=!!q;if(q){m.geometry=STG[q.t];m.scale.setScalar(q.t==='k'?1.4:q.t==='m'?1.35:1);m.position.set(q.x+.5,q.t==='m'?Math.max(heightAt(q.x+.5,q.y+.5),WATER-.75):heightAt(q.x+.5,q.y+.5),q.y+.5)}}}
+// versteckte Briefe und Päckchen: schweben leicht und glitzern
+const POG={},POM=[],POF={n:0,m:new THREE.InstancedMesh(new THREE.OctahedronGeometry(1),curved(new THREE.MeshBasicMaterial({color:'#fff2a0'})),60),o:new THREE.Matrix4(),v:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Vector3()};POF.m.frustumCulled=false;
+function drawPost(home,t){POF.n=0;const l=versteckt().filter(b=>b.o[0]===(home||'')).slice(0,12);for(let i=0;i<Math.max(l.length,POM.length);i++){const m=POM[i]=POM[i]||mesh(rissG),b=l[i];m.visible=!!b;if(!b)continue;const k=b.k?'paket':'brief',Z=home?inner:scene;if(m.parent!==Z)Z.add(m);m.geometry=POG[k]=POG[k]||build(modell9(k,kit4).p);const x=b.o[1],z=b.o[2];m.position.set(x,(home?0:heightAt(x,z))+.12+Math.sin(t*2.2+i)*.05,z);m.rotation.set(k==='brief'?.5:0,t*.6+i,0);m.scale.setScalar(1.15);
+  for(let q=0;q<5&&POF.n<60;q++){const a=t*1.3+q*1.257,h=(t*.35+q*.2)%1,u=.05*Math.sin(h*Math.PI);POF.m.setMatrixAt(POF.n++,POF.o.compose(POF.v.set(x+Math.cos(a)*.38,m.position.y+h*.75,z+Math.sin(a)*.38),POF.q,POF.w.setScalar(u)))}}
+ const f=POF.m;f.count=POF.n;f.visible=POF.n>0;if(f.visible){const Z=home?inner:scene;if(f.parent!==Z)Z.add(f);f.instanceMatrix.needsUpdate=true}}
 // Vorschau beim Einrichten
 const preMat=curved(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.72}));
 const plate=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),curved(new THREE.MeshBasicMaterial({color:'#6fdc5a',transparent:true,opacity:.45,depthWrite:false})));plate.renderOrder=3;plate.visible=false;inner.add(plate);
@@ -987,7 +993,7 @@ function frame(ts){
   if(held[p]&&Date.now()>held[p].until)delete held[p]}
  const home=myRoom();if(home!==frame.home){frame.home=home;shadowDirty=true;syncT=-1e9;frame.snap=true;for(const q in figs)figs[q].g.visible=figs[q].line.visible=figs[q].bob.visible=false}
  if(ts-syncT>200){syncT=ts;home?roomSync(home):sync()}
- if(home){drawDeco(home);drawFab(home,t)}drawKaffee(home,t);drawAusstellung(home,t);drawGraben(home,t);
+ if(home){drawDeco(home);drawFab(home,t)}drawKaffee(home,t);drawAusstellung(home,t);drawGraben(home,t);drawPost(home,t);
  tierStep(dt,draussen);drawTiere(t,dt,home,p);
  // Figuren
  bang.style.display='none';

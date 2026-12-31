@@ -69,7 +69,7 @@ let panel=null,tab='';
 function openPanel(k,t){
  if(!mode||!ready)return;if(fishing[+mode])endReel(+mode);
  for(const q in keys)keys[q]=false;panel=k;drueber=null;lexAuf=null;gemAuf=null;if(k==='kunsth')haendlerSatz='';tab=t||{shop:'sell',lex:'alle',kat:'strand',rat:'stufe',hotel:'kasse',inv:'alles',bauen:'wege',mode:'o',gard:'stil',karte:''}[k]||LTABS[k]?.[0][0]||'';if(k==='rat'&&t==='bewohner')tab=wohnTab();umzug.id=null;if(k==='karte'){karteW=null;karteInfo=''}$('panel').style.display='flex';drawPanel()}
-function closePanel(){panel=null;$('panel').style.display='none';if(mode)bar()}
+function closePanel(){panel=null;briefAuf='';$('panel').style.display='none';if(mode)bar()}
 const TITLE={shop:'🛒 Supermarkt',lex:'📖 Insel-Lexikon',day:'📋 Tagesaufgaben'};
 let drawn='';
 function drawPanel(){
@@ -80,8 +80,8 @@ function drawPanel(){
  $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView,stil:p=>stilView(p,'shop')}[tab]||sellView,home:homeView,kat:tab==='stil'?p=>stilView(p,'shop'):katView,craft:craftView,rat:WTAB.includes(tab)?wohnView:tab==='plan'?planView:ratView,karte:karteView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:tab==='leute'?albumView:lexView,job:jobView,hotel:hotelView,gast:gastView,truhe:truheView,fab:fabView,tier:tierView,bag:bagView,day:dayView,...LVIEW}[panel](p));
  $('panelB').scrollTop=top;drawn=snap()}
 // neu zeichnen, wenn der andere etwas verändert hat
-const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='truhe'?kInhalt():panel==='hotel'||panel==='gast'?[rooms,nachtNr()]:panel==='rat'?dabei().map(id=>id+jobVon(id)).concat(freieHaeuser(),nachtNr()):panel==='karte'||panel==='rat'&&tab==='karte'?[tilesV,karteW]:panel==='fab'?Math.floor(Date.now()/4000):LVIEW[panel]?[lokalBlock(),nachtNr(),!!spieltGerade()]:0]);
-setInterval(()=>{if(panel&&!groesse.zieht&&!umzug.zieht&&snap()!==drawn)drawPanel()},700);
+const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='truhe'?kInhalt():panel==='post'?rooms[POST]?.v:panel==='hotel'||panel==='gast'?[rooms,nachtNr()]:panel==='rat'?dabei().map(id=>id+jobVon(id)).concat(freieHaeuser(),nachtNr()):panel==='karte'||panel==='rat'&&tab==='karte'?[tilesV,karteW]:panel==='fab'?Math.floor(Date.now()/4000):LVIEW[panel]?[lokalBlock(),nachtNr(),!!spieltGerade()]:0]);
+setInterval(()=>{if(panel&&document.activeElement?.tagName!=='TEXTAREA'&&!groesse.zieht&&!umzug.zieht&&snap()!==drawn)drawPanel()},700);
 
 // ---------- Supermarkt ----------
 const coins=()=>Math.max(0,have('coin'));
