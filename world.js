@@ -2,17 +2,18 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=53';
-import {modell5} from './modelle5.js?v=53';
-import {modell6} from './modelle6.js?v=53';
-import {modell7,gebaeude7} from './modelle7.js?v=53';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=53';
-import {macheSpiele} from './spiele3d.js?v=53';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=53';
-import {modell9} from './modelle9.js?v=53';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=53';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=53';
-import {baukasten} from './modelle3.js?v=53';
+import {kleidung} from './kleider.js?v=54';
+import {modell5} from './modelle5.js?v=54';
+import {modell6} from './modelle6.js?v=54';
+import {modell7,gebaeude7} from './modelle7.js?v=54';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=54';
+import {macheSpiele} from './spiele3d.js?v=54';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=54';
+import {modell9} from './modelle9.js?v=54';
+import {wegSteine} from './modelle10.js?v=54';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=54';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=54';
+import {baukasten} from './modelle3.js?v=54';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -79,6 +80,7 @@ for(let i=0;i<GW*GH;i++){fd[i*4]=Lm[i]*255;fd[i*4+1]=Sm[i]*255;
 const fieldTex=tex(fd,GW,GH);
 const pathData=new Uint8Array(W*H*4),pathTex=tex(pathData,W,H);
 
+const wegData=new Uint8Array(W*H*4),wegTex=tex(wegData,W,H);wegTex.magFilter=wegTex.minFilter=THREE.NearestFilter;
 // gemalter Boden: Daten je Feld (Muster, Drehung und Rand, Nachbarn, runde Ecken) und ein Blatt mit allen Mustern
 const bodenData=new Uint8Array(W*H*4),bodenTex=tex(bodenData,W,H);bodenTex.magFilter=bodenTex.minFilter=THREE.NearestFilter;
 const uBlatt={value:null},uBodenAn={value:0};{const t=new THREE.DataTexture(new Uint8Array(4),1,1);t.needsUpdate=true;uBlatt.value=t}
@@ -93,25 +95,32 @@ let rebuild,zeigeInsel,terraV=[0,0],inselJetzt=0;const uReg2={value:new THREE.Ve
  zeigeInsel=q=>{const R=REG[q];geo.setDrawRange(R.y0*4*W*4*6,(R.y1-R.y0)*4*W*4*6);uReg2.value.set(R.y0,R.y1)};
  rebuild=q=>{masks(q);const A=REG[q].y0*N*GW,B=REG[q].y1*N*GW;for(let i=A;i<B;i++){fd[i*4]=Lm[i]*255;fd[i*4+1]=Sm[i]*255}fieldTex.needsUpdate=true;lift(q);for(const o of objs.values())if(!o.g.startsWith('steg'))o.m.position.y=heightAt(o.m.position.x,o.m.position.z);shadowDirty=true};
  const m=curved(new THREE.MeshLambertMaterial(),s=>{
-  s.uniforms.uSchnee=uSchneeB;s.fragmentShader='uniform float uSchnee;\n'+s.fragmentShader.replace('#include <lights_lambert_fragment>','diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.9,1.),uSchnee*.9*smoothstep(-.34,-.12,vW.y));\n#include <lights_lambert_fragment>');
-  Object.assign(s.uniforms,{tField:{value:fieldTex},tPath:{value:pathTex},tBoden:{value:bodenTex},tBlatt:uBlatt,uBodenAn,uRandC:{value:RAND.map(q=>{const c=new THREE.Color().setRGB(...q[1].map(v=>v/255),THREE.SRGBColorSpace);return new THREE.Vector4(c.r,c.g,c.b,q[2])})},uRandD:{value:RAND.map(q=>new THREE.Vector2(q[3],q[4]))},uSize:{value:new THREE.Vector2(W,H)}});
+  s.uniforms.uSchnee=uSchneeB;s.fragmentShader='uniform float uSchnee;\n'+s.fragmentShader.replace('#include <lights_lambert_fragment>','diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.9,1.),uSchnee*.9*(1.-frei*.97)*smoothstep(-.34,-.12,vW.y));\n#include <lights_lambert_fragment>');
+  Object.assign(s.uniforms,{tField:{value:fieldTex},tPath:{value:pathTex},tWeg:{value:wegTex},uWegC:{value:WLISTE.map(k=>{const c=new THREE.Color(WART[k].b);return new THREE.Vector4(c.r,c.g,c.b,WART[k].a)})},tBoden:{value:bodenTex},tBlatt:uBlatt,uBodenAn,uRandC:{value:RAND.map(q=>{const c=new THREE.Color().setRGB(...q[1].map(v=>v/255),THREE.SRGBColorSpace);return new THREE.Vector4(c.r,c.g,c.b,q[2])})},uRandD:{value:RAND.map(q=>new THREE.Vector2(q[3],q[4]))},uSize:{value:new THREE.Vector2(W,H)}});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-   varying vec3 vW;uniform sampler2D tField,tPath,tBoden,tBlatt;uniform vec2 uSize;uniform float uBodenAn;uniform vec4 uRandC[9];uniform vec2 uRandD[9];
+   varying vec3 vW;uniform sampler2D tField,tPath,tWeg,tBoden,tBlatt;uniform vec2 uSize;uniform float uBodenAn;uniform vec4 uRandC[9];uniform vec4 uWegC[8];uniform vec2 uRandD[9];
    bool bit(float m,float b){return mod(floor(m/b+.002),2.)>.5;}
    vec4 bodenFarbe(vec2 p,vec2 dx,vec2 dy,float wob){vec4 q=floor(texture2D(tBoden,(floor(p)+.5)/uSize)*255.+.5);if(q.r<.5)return vec4(0.);
-    float n=q.r-1.,dreh=mod(q.g,4.);int e=int(floor(q.g/4.+.01));vec2 l=fract(p),c=l-.5,ddx=dx,ddy=dy;
+    float n=q.r-1.,dreh=mod(q.g,4.);int e=int(floor(q.g/4.+.01));vec4 E=floor(texture2D(tWeg,(floor(p)+.5)/uSize)*255.+.5);const float F=.46;vec2 l=fract(p),c=l-.5,ddx=dx,ddy=dy;
     if(dreh>2.5){c=vec2(-c.y,c.x);ddx=vec2(-dx.y,dx.x);ddy=vec2(-dy.y,dy.x);}else if(dreh>1.5){c=-c;ddx=-dx;ddy=-dy;}else if(dreh>.5){c=vec2(c.y,-c.x);ddx=vec2(dx.y,-dx.x);ddy=vec2(dy.y,-dy.x);}
     vec2 zelle=vec2(mod(n,10.),floor(n/10.+.01)),blatt=vec2(10.,BZEILEN);
     vec2 uv=(zelle+(16.+(c+.5)*224.)/256.)/blatt;vec4 t=textureGrad(tBlatt,uv,ddx*.875/blatt,ddy*.875/blatt);
     float d=1.,laengs=l.x;bool N=bit(q.b,1.),O=bit(q.b,2.),S=bit(q.b,4.),WW=bit(q.b,8.);
-    if(!N&&l.y<d){d=l.y;laengs=l.x;}if(!S&&1.-l.y<d){d=1.-l.y;laengs=l.x;}if(!O&&1.-l.x<d){d=1.-l.x;laengs=l.y;}if(!WW&&l.x<d){d=l.x;laengs=l.y;}
-    vec2 k=l;if(N&&O&&!bit(q.b,16.)){float a=length(l-vec2(1.,0.));if(a<d)d=a;}if(O&&S&&!bit(q.b,32.)){float a=length(l-vec2(1.,1.));if(a<d)d=a;}if(S&&WW&&!bit(q.b,64.)){float a=length(l-vec2(0.,1.));if(a<d)d=a;}if(WW&&N&&!bit(q.b,128.)){float a=length(l);if(a<d)d=a;}
-    const float R=.34;vec2 m=vec2(R);if(bit(q.a,1.)&&l.x>1.-R&&l.y<R){m=vec2(1.-R,R);}else if(bit(q.a,2.)&&l.x>1.-R&&l.y>1.-R){m=vec2(1.-R);}else if(bit(q.a,4.)&&l.x<R&&l.y>1.-R){m=vec2(R,1.-R);}else if(bit(q.a,8.)&&l.x<R&&l.y<R){m=vec2(R);}else m=vec2(-1.);
+    // Abstand zu den Seiten; neben einer gefüllten Innenecke folgt er deren Bogen
+    float sN=l.y,sS=1.-l.y,sW=l.x,sO=1.-l.x;
+    if(E.b>.5){if(bit(E.b,1.)&&l.x<F)sN=length(l-vec2(F,-F))-F;if(bit(E.b,2.)&&l.x>1.-F)sN=length(l-vec2(1.-F,-F))-F;if(bit(E.b,4.)&&l.y<F)sO=length(l-vec2(1.+F,F))-F;if(bit(E.b,8.)&&l.y>1.-F)sO=length(l-vec2(1.+F,1.-F))-F;
+     if(bit(E.b,16.)&&l.x<F)sS=length(l-vec2(F,1.+F))-F;if(bit(E.b,32.)&&l.x>1.-F)sS=length(l-vec2(1.-F,1.+F))-F;if(bit(E.b,64.)&&l.y<F)sW=length(l-vec2(-F,F))-F;if(bit(E.b,128.)&&l.y>1.-F)sW=length(l-vec2(-F,1.-F))-F;}
+    bool ecke=E.a>15.5;
+    if(ecke){d=-1.;vec2 m0=vec2(0.);if(bit(E.a,16.)&&l.x>1.-F&&l.y<F)m0=vec2(1.-F,F);if(bit(E.a,32.)&&l.x>1.-F&&l.y>1.-F)m0=vec2(1.-F);if(bit(E.a,64.)&&l.x<F&&l.y>1.-F)m0=vec2(F,1.-F);if(bit(E.a,128.)&&l.x<F&&l.y<F)m0=vec2(F);if(m0.x==0.)return vec4(0.);vec2 v=l-m0;d=length(v)-F;laengs=atan(v.y,v.x)*F;}
+    else{
+    if(!N&&sN<d){d=sN;laengs=l.x;}if(!S&&sS<d){d=sS;laengs=l.x;}if(!O&&sO<d){d=sO;laengs=l.y;}if(!WW&&sW<d){d=sW;laengs=l.y;}
+    vec2 k=l;if(N&&O&&!bit(q.b,16.)){float a=bit(E.a,1.)?length(l-vec2(1.+F,-F))-F:length(l-vec2(1.,0.));if(a<d)d=a;}if(O&&S&&!bit(q.b,32.)){float a=bit(E.a,2.)?length(l-vec2(1.+F))-F:length(l-vec2(1.,1.));if(a<d)d=a;}if(S&&WW&&!bit(q.b,64.)){float a=bit(E.a,4.)?length(l-vec2(-F,1.+F))-F:length(l-vec2(0.,1.));if(a<d)d=a;}if(WW&&N&&!bit(q.b,128.)){float a=bit(E.a,8.)?length(l-vec2(-F))-F:length(l);if(a<d)d=a;}}
+    const float R=.46;vec2 m=vec2(R);if(ecke)m=vec2(-1.);else if(bit(q.a,1.)&&l.x>1.-R&&l.y<R){m=vec2(1.-R,R);}else if(bit(q.a,2.)&&l.x>1.-R&&l.y>1.-R){m=vec2(1.-R);}else if(bit(q.a,4.)&&l.x<R&&l.y>1.-R){m=vec2(R,1.-R);}else if(bit(q.a,8.)&&l.x<R&&l.y<R){m=vec2(R);}else m=vec2(-1.);
     if(m.x>0.){vec2 v=l-m;d=R-length(v);laengs=atan(v.y,v.x)*R;}
     vec4 rc=uRandC[e];vec2 rd=uRandD[e];float aa=max(.012,length(dx)+length(dy))*.7;
     if(rd.y>.5&&rd.y<1.5)return t*smoothstep(.0,.16,d+wob*2.2);
-    float df=d;if(m.x<0.){df=1.;if(bit(q.a,16.))df=min(df,l.y);if(bit(q.a,32.))df=min(df,1.-l.x);if(bit(q.a,64.))df=min(df,1.-l.y);if(bit(q.a,128.))df=min(df,l.x);}float um=smoothstep(-aa,aa,df-.01);
+    float df=d;if(m.x<0.&&!ecke){df=1.;if(bit(q.a,16.))df=min(df,sN);if(bit(q.a,32.))df=min(df,sO);if(bit(q.a,64.))df=min(df,sS);if(bit(q.a,128.))df=min(df,sW);}float um=smoothstep(-aa,aa,df-.01);
     if(rd.y>1.5){float s=smoothstep(.07-aa,.07+aa,d)*(1.-smoothstep(.07+rc.w-aa,.07+rc.w+aa,d));t=mix(t,vec4(rc.rgb,1.),s);}
     else if(rc.w>0.){float s=1.-smoothstep(rc.w-aa,rc.w+aa,d);vec3 r=rc.rgb*(1.06-.22*smoothstep(rc.w*.55,rc.w,d));if(rd.x>0.){float j=abs(fract(laengs*rd.x+.25)-.5)/rd.x;r*=mix(.72,1.,smoothstep(.0,.022+aa*.5,.5/rd.x-j));}t=mix(t,vec4(r,1.),s);t.rgb*=1.-.22*smoothstep(rc.w+.05,rc.w,d)*(1.-s);}
     return t*um;}`.replace('BZEILEN',BREI.toFixed(1)))
@@ -125,9 +134,13 @@ let rebuild,zeigeInsel,terraV=[0,0],inselJetzt=0;const uReg2={value:new THREE.Ve
    float isSand=smoothstep(.475,.495,f.g+wob);
    float top=smoothstep(-.17,-.15,vW.y+wob*.2);
    vec3 col=mix(mix(dirt,grass,top),sand,isSand);
-   float pm=texture2D(tPath,uv).r;
-   col=mix(col,vec3(.40,.33,.15),smoothstep(.40,.44,pm));
-   if(uBodenAn>.5){vec2 bx=dFdx(vW.xz),by=dFdy(vW.xz);vec4 bo=bodenFarbe(vW.xz,bx,by,wob)*smoothstep(-.34,-.24,vW.y);col=col*(1.-bo.a)+bo.rgb;}
+   // Weg: weiches Sandbett, darauf liegen die einzelnen Steine. Schnee ist hier geräumt (frei)
+   float frei=0.,wr=0.;vec3 bett=vec3(0.);vec4 wg=texture2D(tWeg,(floor(vW.xz)+.5)/uSize);
+   if(wg.r>0.){int wi=int(wg.r*255.+.5)-1;vec4 wc=uWegC[wi];float ws=texture2D(tPath,uv).r+wob*.9;vec2 kz=floor(vW.xz*26.);float ko=fract(sin(dot(kz,vec2(12.9898,78.233)))*43758.5453);
+    bett=wc.rgb*(.94+.14*ko)*mix(.74,1.,smoothstep(.46,.60,ws));wr=smoothstep(.455,.475,ws)*wc.a;frei=smoothstep(.46,.56,ws)*wc.a;}
+   if(wg.g<.5)col=mix(col,bett,wr);
+   if(uBodenAn>.5){vec2 bx=dFdx(vW.xz),by=dFdy(vW.xz);vec4 bo=bodenFarbe(vW.xz,bx,by,wob)*smoothstep(-.34,-.24,vW.y);col=col*(1.-bo.a)+bo.rgb;frei=max(frei,bo.a);}
+   if(wg.g>.5)col=mix(col,bett,wr);
    diffuseColor.rgb=col;`)});
  const t=new THREE.Mesh(geo,m);t.receiveShadow=true;t.castShadow=true;t.frustumCulled=false;scene.add(t)}
 
@@ -268,7 +281,9 @@ G.stump_tree=build([{g:trunk(.23,.26,5),c:'#a9672f',shade:bark},{g:cyl(.19,.19,.
 G.stump_rock=build([[-.15,.1,.1],[.13,-.06,.08]].map(([x,z,r])=>({g:ball(8),c:'#a2adbb',at:[x,r*.5,z],s:[r,r*.75,r]})));
 G.stump_bush=leafDome({y:.03,R:.2,sq:.7,n:7,rows:[[.5,1.6],[0,1]],dark:'#1c7d36',light:'#6cd860'});
 // ---------- Gebautes: dick, rund, wenige Teile ----------
-G.path=build([[-.245,-.245,'#d9c48e'],[.245,-.245,'#c3aa72'],[-.245,.245,'#c9b17a'],[.245,.245,'#e0cd99']].map(([x,z,c])=>({g:box(.455,.1,.455,.035),c,at:[x,.005,z]})));
+// Musterstück je Wegart für Vorschau und Baumenü
+for(const k of WLISTE){const st=wegSteine(THREE,WART,{art:(x,y)=>x===4&&y===4?k:'',s:(x,z)=>.5+(.5-Math.max(Math.abs(x-4.5),Math.abs(z-4.5)))*1.2,y:()=>.03},[[4,4]]).translate(-4.5,0,-4.5),bo=build([{g:box(1,.06,1,.05),c:WART[k].a?WART[k].b:'#7fc04a',at:[0,0,0]}]).toNonIndexed(),s2=st.toNonIndexed(),g=new THREE.BufferGeometry();for(const a of['position','normal','color']){const u=bo.attributes[a].array,v=s2.attributes[a].array,z=new Float32Array(u.length+v.length);z.set(u);z.set(v,u.length);g.setAttribute(a,new THREE.BufferAttribute(z,3))}G['path~'+k]=g}
+G.path=G['path~natur'];
 {const w='#e3b06a',w2='#c98f4c',ps=[];for(const x of[-.33,0,.33])ps.push({g:new THREE.CapsuleGeometry(.085,.44,5,14),c:w,at:[x,.28,0],s:[1,1,.75]});
  for(const y of[.2,.42])ps.push({g:box(1.02,.1,.07,.03),c:w2,at:[0,y,-.045]});G.fence=build(ps);
  // Zaunstücke für jede Verbindung: 1 rechts, 2 links, 4 hinten, 8 vorn
@@ -406,16 +421,27 @@ function look(o,x,y){const k=o.k;
  if(k==='field')return'field'+Math.min(3,Math.floor(Math.max(0,Date.now()-o.t)/GROW*3));
  if(k==='shop')return'houseShop';
  if(k==='house'){const f=dachNr(x,y),m=o.m|0,w=o.w|0,u=o.u|0;return m||w||u?'housex:'+[m,f,w,u].join('-'):'house'+f}
- return k==='part'?'':k}
+ return k==='part'||k==='path'?'':k}
+// ---------- Wege: Maske für das Sandbett und die Steine, in Stücken von 8x8 Feldern ----------
+const wegM=new Map(),WS=8;let wegStand='';
+function wegBau(q,Q){const st=[tilesV,bodenV,landCheck.v,q].join();if(st===wegStand)return false;wegStand=st;let neu=false;const art=new Map(),an=(x,y)=>art.get(y*W+x)||'';
+ for(const h in tiles){const[x,y]=h.split('_').map(Number);if(y<Q.y0||y>=Q.y1)continue;const a=wegAuf(x,y);if(a)art.set(y*W+x,a)}
+ const maske=(x,y)=>an(x,y)?255:[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>an(x+a,y+b))&&(bodenmap[x+'_'+y]||INNEN.includes(basis(thing(x,y))?.k)||tiles[x+'_'+y]?.k==='steg')?255:0;
+ for(let y=Q.y0;y<Q.y1;y++)for(let x=0;x<Q.x1;x++){const o=(y*W+x)*4,a=an(x,y);let k=a;if(!k&&art.size)for(const[u,v]of[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]])if(k=an(x+u,y+v))break;const m=k?maske(x,y):0,r=k?WLISTE.indexOf(k)+1:0,g=a?255:0;if(pathData[o]!==m||wegData[o]!==r||wegData[o+1]!==g){pathData[o]=m;wegData[o]=r;wegData[o+1]=g;neu=true}}
+ if(neu){pathTex.needsUpdate=wegTex.needsUpdate=true}
+ const P=(x,y)=>x<0||y<0||x>=W||y>=H?0:pathData[(y*W+x)*4]/255,s=(x,z)=>{const u=x-.5,v=z-.5,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j;return(P(i,j)*(1-a)+P(i+1,j)*a)*(1-b)+(P(i,j+1)*(1-a)+P(i+1,j+1)*a)*b};
+ const da=new Set();for(let cy=Math.floor(Q.y0/WS);cy*WS<Q.y1;cy++)for(let cx=0;cx*WS<Q.x1;cx++){const f=[];let sig='';for(let y=cy*WS-1;y<=cy*WS+WS;y++)for(let x=cx*WS-1;x<=cx*WS+WS;x++){const a=an(x,y);sig+=(a?WLISTE.indexOf(a)+1:0)+(P(x,y)?'x':'');if(a&&y>=cy*WS&&y<cy*WS+WS&&x>=cx*WS&&x<cx*WS+WS)f.push([x,y])}if(!f.length)continue;
+  const k=cx+'_'+cy;da.add(k);sig+=landCheck.v;const alt=wegM.get(k);if(alt?.sig===sig)continue;if(alt){scene.remove(alt.m);alt.m.geometry.dispose()}const m=mesh(wegSteine(THREE,WART,{art:an,s,y:heightAt},f),charMat);m.castShadow=false;m.geometry.computeBoundingSphere();m.geometry.boundingSphere.radius+=6;scene.add(m);wegM.set(k,{m,sig});neu=true}
+ for(const[k,o]of wegM)if(!da.has(k)){scene.remove(o.m);o.m.geometry.dispose();wegM.delete(k);neu=true}
+ return neu}
 const p0=()=>+mode||0;
 let first=true,shadowDirty=true,shadowTick=0;
 function sync(){
- let changed=false,pathChanged=false;landCheck();const q=p0()?meineWelt():0,Q=REG[q];if(q!==inselJetzt||first){inselJetzt=q;zeigeInsel(q);showBridges();for(const[k,o]of objs)if(weltY(o.y)!==q){scene.remove(o.m);objs.delete(k)}first=changed=true}
+ let changed=false;landCheck();const q=p0()?meineWelt():0,Q=REG[q];if(q!==inselJetzt||first){inselJetzt=q;zeigeInsel(q);showBridges();for(const[k,o]of objs)if(weltY(o.y)!==q){scene.remove(o.m);objs.delete(k)}first=changed=true}
  if(landCheck.v!==terraV[q]){if(terraV[q]||landCheck.v>1)rebuild(q);terraV[q]=landCheck.v;showBridges();changed=true}
  for(let y=Q.y0;y<Q.y1;y++)for(let x=0;x<Q.x1;x++){
-  if(GR[y*W+x]==='water'&&!tiles[x+'_'+y]&&!objs.has(y*W+x)){if(pathData[(y*W+x)*4]){pathData[(y*W+x)*4]=0;pathChanged=true}continue}
-  const o=thing(x,y),key=y*W+x,g=o?look(o,x,y):'',have=objs.get(key),pv=o&&o.k==='path'?255:0;
-  if(pathData[key*4]!==pv){pathData[key*4]=pv;pathChanged=changed=true}
+  if(GR[y*W+x]==='water'&&!tiles[x+'_'+y]&&!objs.has(y*W+x))continue
+  const o=thing(x,y),key=y*W+x,g=o?look(o,x,y):'',have=objs.get(key);
   if((have?have.g:'')===g)continue;changed=true;
   if(have){objs.delete(key);const grow=/^(field|zaun)/.test(have.g)&&g.slice(0,4)===have.g.slice(0,4);
    if(first||grow)scene.remove(have.m);else{have.m.material=mat;leaving.push({m:have.m,t:0,fall:/^(tree|fruit)/.test(have.g),dir:R()<.5?-1:1})}}
@@ -423,14 +449,13 @@ function sync(){
   const m=mb?furnMesh(mb[1]):mesh(G[g]),r=rnd(x+3,y+8),c=o.k==='museumg'?2:BIG.includes(o.k)||o.k==='dekob'?1:.5,cz=o.k==='museumg'?2:o.k==='dekob'?.5:o.k==='dekov'?1:c;
   m.position.set(x+c,0,y+cz);m.position.y=g.startsWith('steg')?0:heightAt(x+c,y+cz);if(mb)m.rotation.y=mb[2]*Math.PI/2;
   if(!mb&&/tree|fruit|bush|rock/.test(g)){m.rotation.y=(r-.5)*(g==='fruit'?.5:g==='treeP'?1.6:5);const s=.92+r*.2;m.userData.s=s}
-  if(g==='path'){m.castShadow=false;m.rotation.y=Math.floor(r*4)*Math.PI/2}
   if(g==='houseFab')m.userData.rauch=[0,1,2,3].map(i=>{const q=mesh(rauchGeo,rauchMat);q.castShadow=q.receiveShadow=false;m.add(q);return q});
   if(g==='lamp'){const l=new THREE.Mesh(G.glow,glowMat);m.add(l)}
   const fresh=!first&&!(have&&/^(field|zaun)/.test(have.g));m.userData.pop=fresh?0:1;m.scale.setScalar(fresh?.01:m.userData.s||1);
   if(mb&&STADT[o.d]&&NKATS[STADT[o.d].kat]&&STADT[o.d].w*STADT[o.d].d<2&&!STADT[o.d].sit)m.rotation.y+=(r-.5)*.9;
   scene.add(m);objs.set(key,{g,m,x,y,ly:mb&&LICHTY[o.d]})}
- if(pathChanged)pathTex.needsUpdate=true;
- if(bodenStand!==bodenV+'|'+q+landCheck.v){bodenStand=bodenV+'|'+q+landCheck.v;let n=0;for(const k in bodenmap){n=1;break}if(n)bodenAn();bodenDaten(bodenData,W,Q);bodenTex.needsUpdate=true;changed=true}
+ if(wegBau(q,Q))changed=true;
+ if(bodenStand!==bodenV+'|'+q+landCheck.v){bodenStand=bodenV+'|'+q+landCheck.v;let n=0;for(const k in bodenmap){n=1;break}if(n)bodenAn();bodenDaten(bodenData,W,Q);eckDaten(wegData,bodenData,W,Q);wegTex.needsUpdate=true;bodenTex.needsUpdate=true;changed=true}
  if(changed){placeTufts();shadowDirty=true}
  first=false}
 // ---------- Figuren ----------
@@ -872,15 +897,15 @@ function takeAim(){const c=chars[+mode],tn=Math.tan(camera.fov*Math.PI/360),mx=(
 function fitsHere(k,s){const o=thing(...s[0]);if(k==='boden')return ground(...s[0])!=='water';if(k==='remove')return!!o;const w=ground(...s[0])==='water';
  if(s.some(([a,b])=>bridgeSite(a+.5,b+.5)))return false;if(k==='steg'||k==='fill')return w&&!o;
  return s.every(([a,b])=>{const q=thing(a,b),g=ground(a,b);return g!=='water'&&!(q&&q.k!=='stump')&&!(g==='sand'&&k==='field')})}
-const BM={path:'path',fence:'fence',field:'field0',flower:'flower',bench:'bench',lamp:'lamp',house:'house0',shop:'houseShop',rathaus:'houseRat',boutique:'houseMode',fabrik:'houseFab',hotel:'houseHotel',steg:'steg0',truhe:'truhe',museum:'haus_museum',museumg:'haus_museumg',...Object.fromEntries([...LADENK,...FREIK].map(k=>[k,'haus_'+k])),...Object.fromEntries(Object.keys(PFL).map(k=>['d_'+k,'d_'+k]))};
+const BM={...Object.fromEntries(WLISTE.map(k=>['path~'+k,'path~'+k])),path:'path',fence:'fence',field:'field0',flower:'flower',bench:'bench',lamp:'lamp',house:'house0',shop:'houseShop',rathaus:'houseRat',boutique:'houseMode',fabrik:'houseFab',hotel:'houseHotel',steg:'steg0',truhe:'truhe',museum:'haus_museum',museumg:'haus_museumg',...Object.fromEntries([...LADENK,...FREIK].map(k=>[k,'haus_'+k])),...Object.fromEntries(Object.keys(PFL).map(k=>['d_'+k,'d_'+k]))};
 let bp=null,bpK='';
 let bpB=null;const bodenPics={};
 function buildPreview(c){const bo=c&&!fishing[+mode]&&TOOLS[c.tool].k==='boden'&&bodenWahl&&aim;if(bpB)bpB.visible=!!bo;
  if(bo){if(!bpB){bpB=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),curved(new THREE.MeshBasicMaterial({transparent:true,opacity:.9,depthWrite:false})));bpB.renderOrder=3;scene.add(bpB)}if(bpB.userData.b!==bodenWahl){bpB.userData.b=bodenWahl;let t=bodenPics[bodenWahl];if(!t){t=bodenPics[bodenWahl]=new THREE.CanvasTexture(bKachel(bodenWahl));t.colorSpace=THREE.SRGBColorSpace}bpB.material.map=t;bpB.material.needsUpdate=true}bpB.rotation.y=-bodenR*Math.PI/2;bpB.position.set(aim.x+.5,Math.max(heightAt(aim.x+.5,aim.y+.5),WATER)+.03,aim.y+.5)}
  if(c&&!fishing[+mode]&&TOOLS[c.tool].k==='deko'&&dekoIt(dekoWahl)){const d=stadtId(dekoWahl),id='mb:'+d;if(id!==bpK){if(bp)scene.remove(bp);bpK=id;bp=furnMesh(d,preMat);bp.castShadow=false;bp.renderOrder=2;scene.add(bp)}const s=spots(c,'deko'),v=dekoArt(dekoWahl)==='dekov',x=s[0][0]+(s.length>1&&!v?1:.5),z=s[0][1]+(s.length>2||v?1:.5);bp.rotation.y=dekoR*Math.PI/2;bp.position.set(x,Math.max(heightAt(x,z),WATER)+.02,z);return}
- let k=c&&!fishing[+mode]?BM[TOOLS[c.tool].k==='deko'?'d_'+dekoWahl:TOOLS[c.tool].k]:'';if(k==='fence'){const m=aim?zaunMaske(aim.x,aim.y,zaunR,zaunA):3;k=zaunA==='holz'?'zaun'+m:'zaun_'+zaunA+'~'+m;if(zaunA!=='holz')zaunG(k)}if(k!==bpK){if(bp)scene.remove(bp);bp=null;bpK=k||'';if(k){bp=new THREE.Mesh(G[k],preMat);bp.renderOrder=2;scene.add(bp)}}
+ let k=c&&!fishing[+mode]?BM[TOOLS[c.tool].k==='deko'?'d_'+dekoWahl:TOOLS[c.tool].k]:'';if(k==='fence'){const m=aim?zaunMaske(aim.x,aim.y,zaunR,zaunA):3;k=zaunA==='holz'?'zaun'+m:'zaun_'+zaunA+'~'+m;if(zaunA!=='holz')zaunG(k)}if(k==='path')k='path~'+wegA;if(k!==bpK){if(bp)scene.remove(bp);bp=null;bpK=k||'';if(k){bp=new THREE.Mesh(G[k],preMat);bp.renderOrder=2;scene.add(bp)}}
  if(bp){const s=spots(c,TOOLS[c.tool].k),h=s.length>4?2:s.length>1?1:.5,x=s[0][0]+h,z=s[0][1]+(s.length>4?2:h);bp.position.set(x,bpK==='steg0'?0:Math.max(heightAt(x,z),WATER)+.02,z)}}
-const bauPics={};window.bauBild=k=>{if(k==='fence')return window.moebelBild('zaun_'+zaunA);if(!BM[k])return'';if(bauPics[k])return bauPics[k];
+const bauPics={};window.bauBild=k=>{if(k==='fence')return window.moebelBild('zaun_'+zaunA);if(k==='path')k='path~'+wegA;if(!BM[k])return'';if(bauPics[k])return bauPics[k];
  try{window.moebelBild('pflanze');const o=new THREE.Mesh(G[BM[k]],new THREE.MeshLambertMaterial({vertexColors:true}));ts2.add(o);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(V(0,0,0)),D=b.getSize(V(0,0,0)).length()/2/Math.sin(12*Math.PI/180)*.92;
   tc.position.set(c.x+D*.4,c.y+D*.42,c.z+D*.82);tc.lookAt(c);tr.render(ts2,tc);bauPics[k]=tr.domElement.toDataURL();ts2.remove(o);o.material.dispose();return bauPics[k]}catch(e){return''}};
 // Vorschaubilder für Katalog und Leiste, einmalig mit einem kleinen zweiten Zeichner
@@ -917,7 +942,7 @@ function planBild(p,dt,t){const Q=REG[inselJetzt],v=(9+zoom*22)*dt;for(const[u,d
  if(T0){const[w,d]=gr(planK(T0)),ok=planPasst(T0,aim.x,aim.y);zeig(aim.x,aim.y,w,d,ok?'#6fdc5a':'#ff5a4a');if(T0.o){const m=T0.o.m;m.position.set(aim.x+w/2,.35+Math.sin(t*4)*.05,aim.y+d/2);if(T0.t.k!=='fence'&&istDeko(T0.t.k)&&dekoIt(T0.t.d))m.rotation.y=T0.r*Math.PI/2;if(T0.t.k==='fence')m.rotation.y=T0.r===2?Math.PI/2:0;shadowDirty=true}return}
  if(!chars[p].tool){const q=planBasis(aim.x,aim.y);if(q)zeig(q.x,q.y,...gr(q.t.k),'#ffe27a');return}
  if(plan.von){const x=Math.min(plan.von.x,aim.x),y=Math.min(plan.von.y,aim.y);return zeig(x,y,Math.abs(plan.von.x-aim.x)+1,Math.abs(plan.von.y-aim.y)+1,k==='remove'?'#ff6a55':'#6fdc5a')}
- if(k==='remove'){const o=thing(aim.x,aim.y)||bodenmap[aim.x+'_'+aim.y],b=o?.k==='part'?{x:o.x,y:o.y}:aim,q=tiles[b.x+'_'+b.y]?.k;if(o)zeig(b.x,b.y,...gr(q),'#ff6a55')}else{const s=spots(chars[p],k),ok=k==='fence'&&tiles[aim.x+'_'+aim.y]?.k==='fence'||fitsHere(k,s);zeig(s[0][0],s[0][1],s[s.length-1][0]-s[0][0]+1,s[s.length-1][1]-s[0][1]+1,ok?'#6fdc5a':'#ff5a4a')}
+ if(k==='remove'){const o=thing(aim.x,aim.y)||bodenmap[aim.x+'_'+aim.y],b=o?.k==='part'?{x:o.x,y:o.y}:aim,q=tiles[b.x+'_'+b.y]?.k;if(o)zeig(b.x,b.y,...gr(q),'#ff6a55')}else{const s=spots(chars[p],k),ok=k==='fence'&&tiles[aim.x+'_'+aim.y]?.k==='fence'||k==='path'&&tiles[aim.x+'_'+aim.y]?.k==='path'||fitsHere(k,s);zeig(s[0][0],s[0][1],s[s.length-1][0]-s[0][0]+1,s[s.length-1][1]-s[0][1]+1,ok?'#6fdc5a':'#ff5a4a')}
  if(drag&&drag!==aim.x+'_'+aim.y){drag=aim.x+'_'+aim.y;if((DRAG.includes(k)&&fitsHere(k,[[aim.x,aim.y]]))||k==='remove'&&thing(aim.x,aim.y)){planAct(p,aim.x,aim.y);syncT=-1e9}}}
 let zoom=.45,zoomTo=.45;const cam={x:18,z:14.5,p:.3,d:6.4,y:.62},fade=new Set();
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoomTo=Math.min(1,Math.max(0,zoomTo+Math.sign(e.deltaY)*.1))},{passive:false});
