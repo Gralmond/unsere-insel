@@ -20,7 +20,7 @@ export function wegSteine(THREE,WART,env,felder,rand=.57){const pos=[],nor=[],co
   for(const z of zellen(A.f,x,y)){const c=z.c;if(!gut(c))continue;let zu=0;
    let p=z.p.map(q=>{if(gut(q))return q;zu++;let a=0,b=1;for(let i=0;i<6;i++){const m=(a+b)/2;gut([c[0]+(q[0]-c[0])*m,c[1]+(q[1]-c[1])*m])?a=m:b=m}return[c[0]+(q[0]-c[0])*a,c[1]+(q[1]-c[1])*a]});
    let fl=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];fl+=a[0]*b[1]-b[0]*a[1]}if(Math.abs(fl)/2<(A.f==='k'?.0008:.011))continue;
-   p=A.f==='t'||A.f==='k'?rund(p,1):rund(p,2,z.r?.17:.24);const mx=p.reduce((a,q)=>a+q[0],0)/p.length,my=p.reduce((a,q)=>a+q[1],0)/p.length;
+   p=A.f==='t'||A.f==='k'?rund(p,1):rund(p,1,z.r?.2:.27);const mx=p.reduce((a,q)=>a+q[0],0)/p.length,my=p.reduce((a,q)=>a+q[1],0)/p.length;
    const h0=env.y(mx,my),h=F.h*(.85+zuf(mx,my,9)*.3),n=p.length,B=pos.length/3,f=.93+zuf(mx,my,10)*.14;C.set(A.c[Math.floor(zuf(mx,my,11)*A.c.length)]);const kipp=A.f==='h'?0:.02;
    const kx=(zuf(mx,my,12)-.5)*kipp,ky=(zuf(mx,my,13)-.5)*kipp;
    // drei Ringe: Fuß, Kante, Oberseite

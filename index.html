@@ -126,6 +126,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="panel"><div class="fenster"><header><h2 id="panelT"></h2><span id="panelM"></span><button id="panelX" title="Schließen (Esc)">✕</button></header><nav id="panelN"></nav><div id="panelB"></div></div></div>
 <div hidden><div id="opt">
 <label>Stufe <select id="gfx"><option value="auto">Automatisch</option><option value="0">Sehr niedrig</option><option value="1">Niedrig</option><option value="2">Mittel</option><option value="3">Hoch</option></select></label>
+<label class="akku"><input type="checkbox" id="akku"> 🔋 Akku sparen <small>(30 Bilder/s, nur auf diesem Gerät)</small></label>
 <div id="fps">Messe …</div><div id="gpu"></div></div></div>
 <div id="start">
 <h1><svg class="logo" viewBox="0 0 953 160" role="img" aria-label="Unsere Insel"><path d="M99.2 26.8Q96.4 30.9 96.3 37.2L95.5 72.8Q95 95.5 89 104.4Q81.9 114.9 67.8 115.2Q56.8 115.3 49 104.4Q42.9 96 42.6 75.1Q42.6 73.1 42.6 72L43.2 37.9Q43.2 33.5 42.2 29.9Q41.2 26.5 40 25.3Q38.8 24.2 37.5 23.1Q36.2 22 32.3 22Q29.2 22 28.1 22.7Q27 23.4 25.9 24.1Q24.8 24.8 24.2 26Q23.6 27.3 22.9 28.5Q22.3 29.8 21.7 32.8Q21.2 35.6 21.1 39.6L20.5 73Q20 102.8 32.9 119Q45.5 134.9 67.5 134.9Q92.9 135 105.1 119.5Q116.1 105.6 116.9 74.5L117.9 38.9Q118.1 31.8 115.4 27.4Q112.7 23 107.1 22.9Q101.9 22.9 99.2 26.8ZM140.3 51.9Q136.1 51.9 134.8 53.2Q133.6 54.5 132.3 55.9Q131 57.2 130.9 61.2L129.4 124.2Q129.3 128.7 131.6 131.6Q134 134.7 138.1 134.8Q142.7 134.9 145.7 131.9Q148.9 128.8 149.1 123.9L150.3 84.7Q161.6 74.9 170.8 75.5Q175.7 75.8 177 77.9Q178.2 79.9 179.5 82Q180.7 84 180.4 93.4L179.5 124.3Q179.3 129.2 180.7 130.8Q182 132.4 183.4 134.1Q184.7 135.7 188.8 135.7Q189.6 135.7 190.5 135.7Q194.9 135.2 196.1 133.5Q197.3 131.8 198.4 130.1Q199.6 128.4 199.7 123.8L200.3 90Q200.5 73.7 196.9 69.3Q193.3 65 189.7 60.6Q186.1 56.3 169.9 56.2Q159 56.2 150.8 60.4Q150.4 56.6 147.2 54.1Q144.2 51.9 140.3 51.9ZM221.4 112.8Q219.4 111.4 215.6 111.1Q212.6 110.9 210 112.6Q205.6 115.3 206 121.7Q206.3 127.1 212.2 130.8Q217.5 134.1 221.4 134.8Q229.4 136.3 238.2 136.2Q252 136.2 259.9 130.8Q269 124.5 270.2 114.4Q271.3 104.6 264 95.5Q260.6 91.3 252.4 87.8Q246 85 237.8 84.2Q235.1 84 234.2 83.7Q233.2 83.4 232.3 83.1Q231.3 82.9 231 82.6Q230.7 82.4 230.4 82.2Q230.1 82 229.9 81.7Q228.9 79.1 231.5 76.4Q234.5 73.3 243 72.5Q249.5 71.9 253.6 74.4Q261.5 79.3 264.9 78.2Q268.4 77.1 270.1 72.8Q271.7 68.8 269.8 64.9Q267.9 60.8 261.6 57Q255.5 53.3 240 54.1Q229.1 54.7 220.8 60.4Q214.8 64.5 211.5 73.6Q208.6 81.5 210.4 89Q212.9 99.7 229.4 101.9Q237 102.9 241 104.1Q245.5 105.5 247.1 106.9Q251.1 110.8 249.8 113.2Q248.7 115.4 244.3 115.9Q237.2 116.6 232 116.3Q226.1 116 221.4 112.8ZM343.1 96.2Q347.5 95.5 348.8 93.9Q350 92.2 351.3 90.6Q352.5 89 352.7 84Q353.1 72.1 344.2 63.3Q334.4 53.7 315.5 54.7Q297.3 55.8 287.3 70.5Q279.4 82.1 279.4 97.2Q279.5 116 292.1 126.4Q302.6 135 318.5 135.1Q339.2 135.3 350.4 124.9Q353.9 121.7 354.4 119.7Q354.9 117.7 355.3 115.7Q355.8 113.8 353.9 109.6Q352.9 107.5 351.9 107Q350.8 106.5 349.8 106Q348.8 105.6 346.4 106.1Q344.3 106.5 343.3 107.3Q342.3 108.1 341.3 109Q340.3 109.8 337.6 112.7Q333.5 117 319.4 117.1Q310.2 117.2 302.7 111.2Q297.6 107 296.7 103ZM302.5 78.9Q308.1 71.1 317.8 71.1Q324.3 71.1 330 74.6Q333.1 76.5 334.5 79.3L299.4 84.6Q301.5 80.3 302.5 78.9ZM378 51.9Q373.8 51.9 371.1 53.6Q368.5 55.5 368.4 58.7L366.8 127Q366.7 131 369.1 133.1Q371.2 135.1 375.8 135.1Q380.6 135.2 383.4 133.2Q386.8 130.8 386.9 127.3L388.3 82.9Q395.7 78.1 401.5 76.9Q408.9 75.4 414.3 78.8Q418.4 81.3 419.3 81.6Q421.9 82.3 424.2 81.2Q426.5 79.9 428.1 76.6Q428.7 75.5 429.9 71.9Q432.5 64.4 419.7 58.5Q413 55.3 402.6 55.5Q396.5 55.6 388.6 59Q387.8 55.1 384.5 53.3Q382 51.9 378 51.9ZM499 96.2Q503.5 95.5 504.7 93.9Q506 92.2 507.2 90.6Q508.5 89 508.6 84Q509 72.1 500.1 63.3Q490.4 53.7 471.5 54.7Q453.2 55.8 443.2 70.5Q435.4 82.1 435.4 97.2Q435.4 116 448 126.4Q458.6 135 474.5 135.1Q495.1 135.3 506.3 124.9Q509.8 121.7 510.3 119.7Q510.8 117.7 511.3 115.7Q511.8 113.8 509.8 109.6Q508.8 107.5 507.8 107Q506.8 106.5 505.7 106Q504.7 105.6 502.4 106.1Q500.3 106.5 499.3 107.3Q498.3 108.1 497.3 109Q496.2 109.8 493.5 112.7Q489.4 117 475.4 117.1Q466.1 117.2 458.7 111.2Q453.5 107 452.6 103ZM458.4 78.9Q464.1 71.1 473.7 71.1Q480.2 71.1 486 74.6Q489 76.5 490.4 79.3L455.4 84.6Q457.5 80.3 458.4 78.9ZM590.5 24.6Q586.8 27.1 586.8 32.1Q586.8 37.4 590.3 40.4Q593.6 43.5 599.2 43.5H609.2L607 113.7H598.8Q593.1 113.7 589.5 116.2Q585.8 118.7 585.8 123.7Q585.8 129.1 587.5 130.6Q589.2 132.1 590.9 133.6Q592.5 135.1 598.2 135.1H646.1Q651.8 135.1 655.2 132.4Q658.7 129.7 658.6 124.7Q658.5 119.5 656.9 118Q655.2 116.5 653.6 115.1Q651.9 113.7 646.5 113.7H630.6L632.8 43.5H647.1Q652.8 43.5 656.3 40.7Q659.7 38.1 659.6 33Q659.6 27.8 657.9 26.4Q656.3 24.9 654.6 23.5Q653 22.1 647.5 22.1H599.8Q594.1 22.1 590.5 24.6ZM678.6 51.9Q674.4 51.9 673.2 53.2Q671.9 54.5 670.7 55.9Q669.4 57.2 669.2 61.2L667.7 124.2Q667.6 128.7 669.9 131.6Q672.4 134.7 676.5 134.8Q681 134.9 684 131.9Q687.2 128.8 687.4 123.9L688.6 84.7Q699.9 74.9 709.1 75.5Q714 75.8 715.3 77.9Q716.5 79.9 717.8 82Q719 84 718.7 93.4L717.8 124.3Q717.6 129.2 719 130.8Q720.3 132.4 721.7 134.1Q723.1 135.7 727.2 135.7Q728 135.7 728.8 135.7Q733.2 135.2 734.4 133.5Q735.6 131.8 736.8 130.1Q737.9 128.4 738 123.8L738.6 90Q738.8 73.7 735.2 69.3Q731.6 65 728 60.6Q724.4 56.3 708.2 56.2Q697.3 56.2 689.1 60.4Q688.7 56.6 685.5 54.1Q682.5 51.9 678.6 51.9ZM759.8 112.8Q757.7 111.4 754 111.1Q751 110.9 748.3 112.6Q743.9 115.3 744.3 121.7Q744.7 127.1 750.5 130.8Q755.9 134.1 759.8 134.8Q767.7 136.3 776.5 136.2Q790.3 136.2 798.2 130.8Q807.4 124.5 808.5 114.4Q809.6 104.6 802.3 95.5Q798.9 91.3 790.7 87.8Q784.4 85 776.2 84.2Q773.4 84 772.5 83.7Q771.5 83.4 770.6 83.1Q769.6 82.9 769.3 82.6Q769.1 82.4 768.7 82.2Q768.4 82 768.2 81.7Q767.2 79.1 769.9 76.4Q772.9 73.3 781.3 72.5Q787.8 71.9 792 74.4Q799.8 79.3 803.2 78.2Q806.7 77.1 808.4 72.8Q810 68.8 808.2 64.9Q806.2 60.8 799.9 57Q793.8 53.3 778.4 54.1Q767.4 54.7 759.2 60.4Q753.1 64.5 749.9 73.6Q746.9 81.5 748.7 89Q751.2 99.7 767.7 101.9Q775.4 102.9 779.3 104.1Q783.8 105.5 785.4 106.9Q789.4 110.8 788.2 113.2Q787.1 115.4 782.7 115.9Q775.5 116.6 770.3 116.3Q764.4 116 759.8 112.8ZM881.4 96.2Q885.9 95.5 887.1 93.9Q888.4 92.2 889.6 90.6Q890.9 89 891 84Q891.4 72.1 882.5 63.3Q872.8 53.7 853.9 54.7Q835.6 55.8 825.6 70.5Q817.8 82.1 817.8 97.2Q817.8 116 830.4 126.4Q841 135 856.9 135.1Q877.5 135.3 888.7 124.9Q892.2 121.7 892.7 119.7Q893.2 117.7 893.7 115.7Q894.2 113.8 892.2 109.6Q891.2 107.5 890.2 107Q889.2 106.5 888.1 106Q887.1 105.6 884.8 106.1Q882.7 106.5 881.7 107.3Q880.7 108.1 879.6 109Q878.6 109.8 875.9 112.7Q871.8 117 857.8 117.1Q848.5 117.2 841.1 111.2Q835.9 107 835 103ZM840.8 78.9Q846.5 71.1 856.1 71.1Q862.6 71.1 868.4 74.6Q871.4 76.5 872.8 79.3L837.8 84.6Q839.9 80.3 840.8 78.9ZM920.3 14.1Q915.9 14.2 914.6 15.5Q913.3 16.9 911.9 18.2Q910.6 19.6 910.5 24L908 124.5Q907.9 129 910.4 131.9Q912.9 135.1 917.5 135.1Q922.6 135.2 925.6 132.3Q928.6 129.4 928.6 124.7L930.9 24.5Q931 19.7 929.6 18.3Q928.1 16.9 926.7 15.5Q925.2 14.1 920.3 14.1Z"/></svg></h1><div id="menuZeit"></div><div id="menuDa" hidden></div>
@@ -152,36 +153,36 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="s-home" hidden><p id="hello"></p><div class="mleiste"><button id="lookB"><i>👕</i>Figur</button><button id="inviteB"><i>🔗</i>Einladen</button><button class="spielen" id="playB" disabled>▶ Spielen</button><button id="helpB"><i>❓</i>Steuerung</button><button id="outB"><i>🚪</i>Abmelden</button></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./fische.js?v=54"></script>
-<script src="./spiel.js?v=54"></script>
-<script src="./angeln.js?v=54"></script>
-<script src="./haus.js?v=54"></script>
-<script src="./insel.js?v=54"></script>
-<script src="./welt.js?v=54"></script>
-<script src="./werk.js?v=54"></script>
-<script src="./beruf.js?v=54"></script>
-<script src="./fest.js?v=54"></script>
-<script src="./leben.js?v=54"></script>
-<script src="./truhe.js?v=54"></script>
-<script src="./menu.js?v=54"></script>
-<script src="./bewohner.js?v=54"></script>
-<script src="./tiere.js?v=54"></script>
-<script src="./hotel.js?v=54"></script>
-<script src="./nachbarn.js?v=54"></script>
-<script src="./laeden.js?v=54"></script>
-<script src="./gemaelde.js?v=54"></script>
-<script src="./kunst.js?v=54"></script>
-<script src="./forscher.js?v=54"></script>
-<script src="./erfolge.js?v=54"></script>
-<script src="./stile.js?v=54"></script>
-<script src="./karte.js?v=54"></script>
-<script src="./sichern.js?v=54"></script>
-<script src="./spiele.js?v=54"></script>
-<script src="./kaffee.js?v=54"></script>
-<script src="./boden.js?v=54"></script>
-<script src="./stadt.js?v=54"></script>
-<script src="./wege.js?v=54"></script>
-<script src="./post.js?v=54"></script>
+<script src="./fische.js?v=55"></script>
+<script src="./spiel.js?v=55"></script>
+<script src="./angeln.js?v=55"></script>
+<script src="./haus.js?v=55"></script>
+<script src="./insel.js?v=55"></script>
+<script src="./welt.js?v=55"></script>
+<script src="./werk.js?v=55"></script>
+<script src="./beruf.js?v=55"></script>
+<script src="./fest.js?v=55"></script>
+<script src="./leben.js?v=55"></script>
+<script src="./truhe.js?v=55"></script>
+<script src="./menu.js?v=55"></script>
+<script src="./bewohner.js?v=55"></script>
+<script src="./tiere.js?v=55"></script>
+<script src="./hotel.js?v=55"></script>
+<script src="./nachbarn.js?v=55"></script>
+<script src="./laeden.js?v=55"></script>
+<script src="./gemaelde.js?v=55"></script>
+<script src="./kunst.js?v=55"></script>
+<script src="./forscher.js?v=55"></script>
+<script src="./erfolge.js?v=55"></script>
+<script src="./stile.js?v=55"></script>
+<script src="./karte.js?v=55"></script>
+<script src="./sichern.js?v=55"></script>
+<script src="./spiele.js?v=55"></script>
+<script src="./kaffee.js?v=55"></script>
+<script src="./boden.js?v=55"></script>
+<script src="./stadt.js?v=55"></script>
+<script src="./wege.js?v=55"></script>
+<script src="./post.js?v=55"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
@@ -488,7 +489,7 @@ function connect(){
 $('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('karte')};setupMenu();
 bar();hud();
 </script>
-<script src="./pad.js?v=54"></script>
+<script src="./pad.js?v=55"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=54"></script>
+<script type="module" src="./world.js?v=55"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>
