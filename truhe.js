@@ -2,7 +2,7 @@
 // Privates liegt in stats[p].pr; was dort liegt, zählt nicht zum gemeinsamen Vorrat.
 const LKEY=/^(f:|b:|m:)?[a-z0-9_]{1,30}$/;
 const saubereWare=c=>Object.fromEntries(Object.entries(c&&typeof c==='object'?c:{}).filter(([k,n])=>LKEY.test(k)&&infoVon(k)&&Number.isInteger(n)&&n>0&&n<1e6).slice(0,60));
-const infoVon=k=>{const g=GOODS.find(q=>q[0]===k);if(g)return{n:g[1],i:()=>RES[k],a:'vorrat'};const id=k.slice(2);
+const infoVon=k=>{const g=GOODS.find(q=>q[0]===k);if(g)return{n:g[1],i:()=>warenBild(k),a:/^(g_|bl_)/.test(k)?'garten':'vorrat'};const id=k.slice(2);
  if(k[0]==='f'){const f=fishOf(id);return f&&{n:f.n,i:()=>pic(f),a:'fisch'}}if(k[0]==='b'){const b=BAITS.find(q=>q.id===id&&q.p);return b&&{n:b.n,i:()=>b.i,a:'koeder'}}if(k[0]==='m'){const i=itemOf(id);return i&&(i.f||ITEMS.includes(i))?{n:i.n,i:()=>thumb(id),a:'moebel'}:null}return null};
 const alleWaren=()=>alleWaren.l=alleWaren.l||[...GOODS.map(q=>q[0]),...FISH.map(f=>'f:'+f.id),...BAITS.filter(b=>b.p).map(b=>'b:'+b.id),...ITEMS.map(i=>'m:'+i.id),...XITEMS.filter(i=>i.f).map(i=>'m:'+i.id)];
 const gemein=k=>k[0]==='m'&&k[1]===':'?stock(k.slice(2)):Math.max(0,have(k)),privat=(p,k)=>stats[p].pr?.[k]||0;

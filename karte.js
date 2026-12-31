@@ -19,7 +19,7 @@ function karteBild(w){const B=kBild[w],key=tilesV+'|'+bodenV+'|'+landCheck.v+'|'
  flaeche('#7fd0ee',1.9);flaeche('#a5e2f3',1.25);flaeche('#f4e0a8',.8);flaeche('#8ed25f',.74,'grass');
  if(!w)for(const k in AREAS)if(!gebiet[k]){const a=AREAS[k];g.fillStyle='#ffffff40';g.beginPath();g.ellipse(a.cx*z,a.cy*z,a.rx*z,a.ry*z,0,0,7);g.fill();g.textAlign='center';g.font='800 20px sans-serif';g.fillStyle='#17455c';g.fillText('🔒 '+a.n,a.cx*z,a.cy*z+7)}
  for(const k in bodenmap){const[x,y]=k.split('_').map(Number);if(y<Q.y0||y>=Q.y1||ground(x,y)==='water')continue;g.fillStyle=BODEN[bodenmap[k].b][4];g.fillRect(x*z-.3,y*z-.3,z+.6,z+.6)}
- for(const k in tiles){const t=tiles[k],[x,y]=k.split('_').map(Number);if(y<Q.y0||y>=Q.y1)continue;const f=t.k==='path'?WART[wegArt(t)].c[1]:KFARB[t.k];if(t.k==='path'||t.k==='field'||t.k==='steg'){g.fillStyle=f;g.beginPath();g.roundRect(x*z-.5,y*z-.5,z+1,z+1,t.k==='field'?2:4);g.fill()}
+ for(const k in tiles){const t=tiles[k],[x,y]=k.split('_').map(Number);if(y<Q.y0||y>=Q.y1)continue;const f=t.k==='path'?WART[wegArt(t)].c[1]:t.k==='field'&&blTeil(t.s)?blTeil(t.s).F[1]:KFARB[t.k];if(t.k==='path'||t.k==='field'||t.k==='steg'){g.fillStyle=f;g.beginPath();g.roundRect(x*z-.5,y*z-.5,z+1,z+1,t.k==='field'?2:4);g.fill()}
   else if(t.k==='fence'){const m=zaunMaske(x,y);g.strokeStyle=ZART[zaunArt(t)][1];g.lineWidth=3.4;g.beginPath();const X=(x+.5)*z,Y=(y+.5)*z;for(const[b,u,v]of[[1,.5,0],[2,-.5,0],[4,0,-.5],[8,0,.5]])if(m&b){g.moveTo(X,Y);g.lineTo(X+u*z,Y+v*z)}g.stroke()}
   else if(f){g.fillStyle=f;g.beginPath();g.arc((x+.5)*z,(y+.5)*z,z*.3,0,7);g.fill()}
   else if(istDeko(t.k)){const i=dekoIt(t.d),v=t.k==='dekov',W=(v?i?.d:i?.w)||1,D=(v?i?.w:i?.d)||1;if(STADT[t.d]&&NKATS[i.kat]){g.fillStyle={baum:'#3f9f4c',busch:'#57b34f',blume:'#ff9fbd',fels:'#97a2b0'}[i.kat];g.beginPath();g.arc((x+W/2)*z,(y+D/2)*z,z*(i.kat==='baum'?.46:.28)*Math.max(W,D),0,7);g.fill();continue}g.fillStyle=STADT[t.d]?i.farben?.[t.f|0]||{licht:'#ffe27a',platz:'#d8d2c4'}[i.kat]||'#8a94a0':i?STILW[i.sw][3]:'#3fa95a';g.beginPath();g.roundRect(x*z+2,y*z+2,W*z-4,D*z-4,4);g.fill();g.strokeStyle='#ffffffaa';g.lineWidth=1.5;g.stroke()}}
@@ -106,7 +106,7 @@ XITEMS.push({id:'planertisch',n:'Planungstisch',w:2,d:1,e:'',pts:0,set:'fest',op
 
 // Anzeige des gewählten Werkzeugs
 const bodenSrc=()=>{if(!bodenWahl)return'';bodenBild(bodenWahl);return bPics[bodenWahl]||(bPics[bodenWahl]=(()=>{const c=document.createElement('canvas');c.width=c.height=112;const g=c.getContext('2d');g.fillStyle='#86ca49';g.fillRect(0,0,112,112);g.drawImage(bKachel(bodenWahl),0,0,112,112);return c.toDataURL()})())};
-const toolName=t=>t.k==='boden'?bodenWahl?BODEN[bodenWahl][0]:'Boden entfernen':t.k==='fence'?ZART[zaunA][0]:t.k==='path'?WART[wegA].n:t.k==='deko'?dekoName(dekoWahl)+(STADT[dekoWahl]?'':' ('+dekoDa(dekoWahl)+')'):t.n;
+const toolName=t=>t.k==='boden'?bodenWahl?BODEN[bodenWahl][0]:'Boden entfernen':t.k==='fence'?ZART[zaunA][0]:t.k==='path'?WART[wegA].n:t.k==='field'?'Beet: '+sorte(saatW).n:t.k==='deko'?dekoName(dekoWahl)+(STADT[dekoWahl]?'':' ('+dekoDa(dekoWahl)+')'):t.n;
 const dekoInfo=()=>STADT[dekoWahl]?[STADT[dekoWahl].p+' ',pearl(),' · R dreht'+(STADT[dekoWahl].farben?', F Farbe':'')]:dekoIt(dekoWahl)?'Taste R dreht':'';
 // Bereich im Baumenü, aus dem ein Werkzeug stammt
 const tabVon=t=>t.k==='boden'?'boden':t.k==='deko'?STADT[dekoWahl]?NKATS[STADT[dekoWahl].kat]?'natur':'stadt':'garten':Object.keys(BGROUP).find(q=>BGROUP[q].includes(t.k))||'wege';

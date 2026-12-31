@@ -75,9 +75,9 @@ let drawn='';
 function drawPanel(){
  if(!panel)return;const top=$('panelB').scrollTop,p=+mode;
  $('panelT').textContent=TITLE[panel];document.querySelector('.fenster').classList.toggle('breit',panel==='karte'||panel==='rat'&&(tab==='karte'||WTAB.includes(tab)&&umzug.ansicht==='karte'));$('panelM').replaceChildren(money(coins()));
- const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel'],['stil','🎨 Stilwelten']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer'],['x','Tiefsee'],['b','Meeresboden'],['leute','Bewohner']],kat:[...Object.entries(SETS),['extra','Extras'],['stil','🎨 Stilwelten']],inv:INVTABS,bauen:BAUTABS,hotel:[['kasse','Empfang'],['zimmer','Zimmer']],rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete'],...(grossFrei()?[['bewohner','🏡 Bewohner Basisinseln'],['bewohner2','🏝️ Bewohner Große Insel']]:[['bewohner','Bewohner']]),...(meineWelt()?[['ziel','Das große Ziel']]:[]),['plan','📐 Stadtplaner']],mode:CTABS,gard:[['stil','Aussehen'],...CTABS],...LTABS}[panel]||[];
+ const tabs={shop:[['sell','Verkaufen'],['buy','Angeln und Material'],['moebel','Möbel'],['stil','🎨 Stilwelten']],lex:[['alle','Alle'],['r','Fluss'],['t','Teich'],['m','Meer'],['x','Tiefsee'],['b','Meeresboden'],['garten','🌻 Garten'],['leute','Bewohner']],kat:[...Object.entries(SETS),['extra','Extras'],['stil','🎨 Stilwelten']],inv:INVTABS,bauen:BAUTABS,hotel:[['kasse','Empfang'],['zimmer','Zimmer']],rat:[['stufe','Inselstufe'],['karte','Karte und Gebiete'],...(grossFrei()?[['bewohner','🏡 Bewohner Basisinseln'],['bewohner2','🏝️ Bewohner Große Insel']]:[['bewohner','Bewohner']]),...(meineWelt()?[['ziel','Das große Ziel']]:[]),['plan','📐 Stadtplaner']],mode:CTABS,gard:[['stil','Aussehen'],...CTABS],...LTABS}[panel]||[];
  $('panelN').replaceChildren(...tabs.map(([k,n])=>el('button',{className:k===tab?'p1':'',onclick(){tab=k;lexAuf=null;drawPanel();$('panelB').scrollTop=0}},n)));
- $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView,stil:p=>stilView(p,'shop')}[tab]||sellView,home:homeView,kat:tab==='stil'?p=>stilView(p,'shop'):katView,craft:craftView,rat:WTAB.includes(tab)?wohnView:tab==='plan'?planView:ratView,karte:karteView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:tab==='leute'?albumView:lexView,job:jobView,hotel:hotelView,gast:gastView,truhe:truheView,fab:fabView,tier:tierView,bag:bagView,day:dayView,...LVIEW}[panel](p));
+ $('panelB').replaceChildren(...{shop:{buy:buyView,moebel:furnView,stil:p=>stilView(p,'shop')}[tab]||sellView,home:homeView,kat:tab==='stil'?p=>stilView(p,'shop'):katView,craft:craftView,rat:WTAB.includes(tab)?wohnView:tab==='plan'?planView:ratView,karte:karteView,inv:invView,bauen:bauMenu,pause:pauseView,mode:clothView,gard:clothView,lex:tab==='leute'?albumView:tab==='garten'?gartenLex:lexView,job:jobView,hotel:hotelView,gast:gastView,truhe:truheView,fab:fabView,tier:tierView,bag:bagView,day:dayView,...LVIEW}[panel](p));
  $('panelB').scrollTop=top;drawn=snap()}
 // neu zeichnen, wenn der andere etwas verändert hat
 const snap=()=>JSON.stringify([stats,today(),panel==='home'?[rooms[myRoom()],tiles[myRoom()]]:panel==='truhe'?kInhalt():panel==='post'?rooms[POST]?.v:panel==='hotel'||panel==='gast'?[rooms,nachtNr()]:panel==='rat'?dabei().map(id=>id+jobVon(id)).concat(freieHaeuser(),nachtNr()):panel==='karte'||panel==='rat'&&tab==='karte'?[tilesV,karteW]:panel==='fab'?Math.floor(Date.now()/4000):LVIEW[panel]?[lokalBlock(),nachtNr(),!!spieltGerade()]:0]);
@@ -98,7 +98,7 @@ const row=(icon,name,sub,...right)=>el('div',{className:'ware'},el('span',{class
 // Hinweis beim Verkaufen: diese Art hängt noch nicht im Museum
 const fehltM=k=>k.slice(0,2)==='f:'&&!ausg(k.slice(2))?el('span',{className:'fehltm'},' (fehlt im Museum)'):'';
 function sellView(p){
- const h=hot(),out=[personalKopf('shop'),shopKopf()],items=[...GOODS.map(([k,n,c])=>({k,n,c,i:RES[k]})),...FISH.map(f=>({k:'f:'+f.id,n:f.n,c:f.p,i:have('f:'+f.id)>0?pic(f):''}))];
+ const h=hot(),out=[personalKopf('shop'),shopKopf()],items=[...GOODS.map(([k,n,c])=>({k,n,c,i:have(k)>0?warenBild(k):''})),...FISH.map(f=>({k:'f:'+f.id,n:f.n,c:f.p,i:have('f:'+f.id)>0?pic(f):''}))];
  const hs=items.filter(q=>h.includes(q.k)).map(q=>q.n);
  out.push(el('p',{className:'info'},'Heute besonders gefragt (doppelter Preis): ',el('b',{},hs.join(' und '))));
  let any=0,fishSum=0;
@@ -113,13 +113,13 @@ function buyView(p){
  out.push(el('h3',{},'Deine Angelrute'));
  RODS.slice(1,4).forEach((r,j)=>out.push(rutenReihe(p,r,fn=>el('button',{className:'p1',onclick:()=>buy(p,r.p,fn)},r.p+' ',pearl()),j+1>l&&abLaden(j+1))));out.push(el('p',{className:'info'},'Weitere Ruten und Köder gibt es im Anglershop auf der großen Insel.'));
  out.push(el('h3',{},'Zum Tauchen'),row('🤿','Taucheranzug','Nur für dich: im Meer untertauchen und Meerestiere finden',hatAnzug(p)?el('span',{className:'ok'},'✓ gekauft'):ANZUG.ab>l?abLaden(ANZUG.ab):el('button',{className:'p1',onclick:()=>buy(p,ANZUG.p,s=>{s.got.anzug=1;say('Taucheranzug gekauft! Spring mit F ins Meer und tauche mit E.',4000)})},ANZUG.p+' ',pearl())));
- out.push(el('h3',{},'Werkzeug'),sammlerReihe(p));
+ out.push(el('h3',{},'Werkzeug'),kannenReihe(p),sammlerReihe(p));
  out.push(el('h3',{},'Baumaterial (je 10 Stück)'));
  for(const[k,n,c,a]of[['wood','Holz',50,1],['stone','Stein',70,2],['berry','Obst',90,3]])out.push(row(RES[k],n,'Vorrat: '+Math.max(0,have(k)),a>l?abLaden(a):el('button',{className:'p1',onclick:()=>buy(p,c,s=>{s.got['x'+k]=(s.got['x'+k]||0)+10;say('+10 '+n,1500)})},c+' ',pearl())));
  return out}
 // ---------- Tagesaufgaben ----------
-const TEAM=[['fish',5,n=>`Fangt zusammen ${n} Fische`],['wood',18,n=>`Sammelt zusammen ${n} Holz`],['stone',8,n=>`Sammelt zusammen ${n} Steine`],['berry',8,n=>`Pflückt zusammen ${n} Obst`],['veg',8,n=>`Erntet zusammen ${n} Möhren`],['sell',120,n=>`Verdient ${n} Perlen im Supermarkt`],['build',4,n=>`Baut zusammen ${n} Dinge`]];
-const BOTH=[['fish',2,n=>`Jeder von euch fängt ${n} Fische`],['wood',6,n=>`Jeder von euch sammelt ${n} Holz`],['berry',3,n=>`Jeder von euch pflückt ${n} Obst`],['veg',4,n=>`Jeder von euch erntet ${n} Möhren`],['build',2,n=>`Jeder von euch baut ${n} Dinge`]];
+const TEAM=[['fish',5,n=>`Fangt zusammen ${n} Fische`],['wood',18,n=>`Sammelt zusammen ${n} Holz`],['stone',8,n=>`Sammelt zusammen ${n} Steine`],['berry',8,n=>`Pflückt zusammen ${n} Obst`],['veg',8,n=>`Erntet zusammen ${n} Gemüse oder Blumen`],['sell',120,n=>`Verdient ${n} Perlen im Supermarkt`],['build',4,n=>`Baut zusammen ${n} Dinge`]];
+const BOTH=[['fish',2,n=>`Jeder von euch fängt ${n} Fische`],['wood',6,n=>`Jeder von euch sammelt ${n} Holz`],['berry',3,n=>`Jeder von euch pflückt ${n} Obst`],['veg',4,n=>`Jeder von euch erntet ${n} Gemüse oder Blumen`],['build',2,n=>`Jeder von euch baut ${n} Dinge`]];
 // Schwerer und besser bezahlt mit jeder Stufe. Es zählt immer, was ihr insgesamt erreicht habt, nicht die Insel, auf der ihr steht.
 const aufStufe=()=>lvl()+lvl2()-1,aufLohn=(n,s=aufStufe())=>Math.round(n*(1+1.1*(s-1)+.25*(s-1)**2)/10)*10,aufZahl=([k,n,t],s=aufStufe())=>[k,Math.round(n*(1+(k==='build'?.25:k==='sell'?1.2:.5)*(s-1))),t];
 function tasks(d=today()){const a=dice(d+'a',TEAM.length);let b=dice(d+'b',TEAM.length-1);if(b>=a)b++;const c=dice(d+'c',BOTH.length);

@@ -2,18 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=55';
-import {modell5} from './modelle5.js?v=55';
-import {modell6} from './modelle6.js?v=55';
-import {modell7,gebaeude7} from './modelle7.js?v=55';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=55';
-import {macheSpiele} from './spiele3d.js?v=55';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=55';
-import {modell9} from './modelle9.js?v=55';
-import {wegSteine} from './modelle10.js?v=55';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=55';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=55';
-import {baukasten} from './modelle3.js?v=55';
+import {kleidung} from './kleider.js?v=56';
+import {modell5} from './modelle5.js?v=56';
+import {modell6} from './modelle6.js?v=56';
+import {modell7,gebaeude7} from './modelle7.js?v=56';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=56';
+import {macheSpiele} from './spiele3d.js?v=56';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=56';
+import {modell9} from './modelle9.js?v=56';
+import {wegSteine} from './modelle10.js?v=56';
+import {modell11} from './modelle11.js?v=56';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=56';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=56';
+import {baukasten} from './modelle3.js?v=56';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -283,7 +284,7 @@ G.stump_rock=build([[-.15,.1,.1],[.13,-.06,.08]].map(([x,z,r])=>({g:ball(8),c:'#
 G.stump_bush=leafDome({y:.03,R:.2,sq:.7,n:7,rows:[[.5,1.6],[0,1]],dark:'#1c7d36',light:'#6cd860'});
 // ---------- Gebautes: dick, rund, wenige Teile ----------
 // Musterstück je Wegart für Vorschau und Baumenü
-for(const k of WLISTE){const st=wegSteine(THREE,WART,{art:(x,y)=>x===4&&y===4?k:'',s:(x,z)=>.5+(.5-Math.max(Math.abs(x-4.5),Math.abs(z-4.5)))*1.2,y:()=>.03},[[4,4]]).translate(-4.5,0,-4.5),bo=build([{g:box(1,.06,1,.05),c:WART[k].a?WART[k].b:'#7fc04a',at:[0,0,0]}]).toNonIndexed(),s2=st.toNonIndexed(),g=new THREE.BufferGeometry();for(const a of['position','normal','color']){const u=bo.attributes[a].array,v=s2.attributes[a].array,z=new Float32Array(u.length+v.length);z.set(u);z.set(v,u.length);g.setAttribute(a,new THREE.BufferAttribute(z,3))}G['path~'+k]=g}
+for(const k of WLISTE){const st=wegSteine(THREE,WART,{art:(x,y)=>x===4&&y===4?k:'',s:(x,z)=>.5+(.5-Math.max(Math.abs(x-4.5),Math.abs(z-4.5)))*1.2,y:()=>.03},[[4,4]]).translate(-4.5,0,-4.5),bo=build([{g:box(1,.06,1,.05),c:WART[k].a?WART[k].b:'#7fc04a',at:[0,0,0]}]),s2=st.toNonIndexed(),g=new THREE.BufferGeometry();for(const a of['position','normal','color']){const u=bo.attributes[a].array,v=s2.attributes[a].array,z=new Float32Array(u.length+v.length);z.set(u);z.set(v,u.length);g.setAttribute(a,new THREE.BufferAttribute(z,3))}G['path~'+k]=g}
 G.path=G['path~natur'];
 {const w='#e3b06a',w2='#c98f4c',ps=[];for(const x of[-.33,0,.33])ps.push({g:new THREE.CapsuleGeometry(.085,.44,5,14),c:w,at:[x,.28,0],s:[1,1,.75]});
  for(const y of[.2,.42])ps.push({g:box(1.02,.1,.07,.03),c:w2,at:[0,y,-.045]});G.fence=build(ps);
@@ -306,6 +307,8 @@ function fieldGeo(s){const ps=[{g:box(.96,.14,.96,.06),c:'#8a5430',at:[0,.02,0]}
   for(const a of[.5,2.6,4.7])ps.push({g:kugel(7,6),c:'#55c04a',at:[x+Math.cos(a)*h*.4,.13+h*.75,z+Math.sin(a)*h*.4],s:[.035+s*.011,h,.035+s*.011],rot:[Math.sin(a)*.55,0,-Math.cos(a)*.55]});
   if(s===3)ps.push({g:kugel(10,7),c:'#ff8b2b',at:[x,.15,z],s:[.1,.1,.1]})}return build(ps)}
 for(let i=0;i<4;i++)G['field'+i]=fieldGeo(i);
+const kit11={THREE,box,cyl,kugel},BDATEN={farbe:i=>BFARBE[i][1],hell:c=>{const q=new THREE.Color(c).lerp(new THREE.Color('#fff'),.35);return'#'+q.getHexString()}};
+const beetG=g=>G[g]=G[g]||build(modell11(g,kit11,BDATEN).p);
 const ROOFS=['#e8574a','#3a86d8','#f2a02e','#9a6bd0','#35ab84'];
 const hausBau=(roof,wall='#fff3da',tuer='#a96a3a')=>{ // Häuschen auf 2x2 Feldern, Mitte im Ursprung
  const ps=[{g:box(1.68,.2,1.44,.09),c:'#b9b3ab',at:[0,.08,0]},{g:box(1.54,1.1,1.3,.14),c:wall,at:[0,.64,0]}];
@@ -416,7 +419,7 @@ const schlankG=new WeakMap();
 function schlank(g){let r=schlankG.get(g);if(r)return r;if(g.index){schlankG.set(g,g);return g}const P=g.attributes.position.array,N=g.attributes.normal.array,K=g.attributes.color.array,M=new Map(),p=[],n=[],c=[],I=[],q=(v,f)=>Math.round(v*f);
  for(let i=0;i<P.length;i+=3){const k=q(P[i],2e4)+','+q(P[i+1],2e4)+','+q(P[i+2],2e4)+','+q(N[i],60)+','+q(N[i+1],60)+','+q(N[i+2],60)+','+q(K[i],250)+','+q(K[i+1],250)+','+q(K[i+2],250);let j=M.get(k);if(j===undefined){j=p.length/3;M.set(k,j);p.push(P[i],P[i+1],P[i+2]);n.push(N[i],N[i+1],N[i+2]);c.push(K[i],K[i+1],K[i+2])}I.push(j)}
  r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.Float32BufferAttribute(p,3));r.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));r.setAttribute('color',new THREE.Float32BufferAttribute(c,3));r.setIndex(I);schlankG.set(g,r);return r}
-const buende=new Map(),bK=new THREE.Sphere(),bP=new THREE.Vector3();
+const buende=new Map(),bK=new THREE.Sphere(),bP=new THREE.Vector3(),bSm=new THREE.Matrix4();
 // Liegt der Punkt (mit Umkreis r) im Bild? Rechnet die Krümmung der Insel mit ein
 let siT=1,siA=1;function imBild(x,y,z,r){bP.set(x,y,z).applyMatrix4(camera.matrixWorldInverse);const w=-bP.z,d=Math.max(0,w-bend.uFocus.value),v=bP.y-bend.uBend.value*d*d;return w>-r&&w<scene.fog.far+r&&Math.abs(bP.x)<w*siT*siA+r*1.12&&Math.abs(v)<w*siT+r*1.12}let bundNeu=true,bundBlick=null;
 function bund(g,m){const k=g.uuid+m.id;let b=buende.get(k);if(!b)buende.set(k,b={g:schlank(g),m,sicht:[],nur:[],im:null,voll:0});return b}
@@ -426,7 +429,8 @@ function bundNetz(b){const n=b.sicht.length+b.nur.length;if(!n){if(b.im)b.im.vis
 function buendeln(){const c=camera,s=sun.target.position,a=bundBlick;if(!bundNeu&&a&&Math.abs(a.x-c.position.x)+Math.abs(a.y-c.position.y)+Math.abs(a.z-c.position.z)<.45&&Math.abs(a.q.dot(c.quaternion))>.99996&&Math.abs(a.f-c.fov)<.5&&a.v===c.aspect&&a.s===s.x+'|'+s.z)return;
  bundBlick={x:c.position.x,y:c.position.y,z:c.position.z,q:c.quaternion.clone(),f:c.fov,v:c.aspect,s:s.x+'|'+s.z};
  if(bundNeu){for(const o of objs.values()){const m=o.m,u=m.userData,ruht=u.pop>=1&&!fade.has(o)&&!o.frei&&!u.rauch;if(ruht){m.updateMatrixWorld(true);if(m.parent)scene.remove(m)}else if(!m.parent)scene.add(m);o.ruht=ruht}bundNeu=false}
- for(const b of buende.values())b.sicht.length=b.nur.length=0;siT=Math.tan(c.fov*Math.PI/360);siA=c.aspect;for(const q of landStueck){if(!q.an)continue;let da=false;for(let z=q.y0;z<=q.y1+.1&&!da;z+=(q.y1-q.y0)/4)for(let x=q.x0;x<=q.x1+.1&&!da;x+=(q.x1-q.x0)/4)da=imBild(x,-.2,z,2.6);q.m.visible=da}sun.updateMatrixWorld();sun.target.updateMatrixWorld();sun.shadow.updateMatrices(sun);const sF=sun.shadow.getFrustum();
+ for(const b of buende.values())b.sicht.length=b.nur.length=0;siT=Math.tan(c.fov*Math.PI/360);siA=c.aspect;for(const q of landStueck){if(!q.an)continue;let da=false;for(let z=q.y0;z<=q.y1+.1&&!da;z+=(q.y1-q.y0)/4)for(let x=q.x0;x<=q.x1+.1&&!da;x+=(q.x1-q.x0)/4)da=imBild(x,-.2,z,2.6);q.m.visible=da}sun.updateMatrixWorld();sun.target.updateMatrixWorld();bSm.copy(sun.shadow.matrix);sun.shadow.updateMatrices(sun);sun.shadow.matrix.copy(bSm);const sF=sun.shadow.getFrustum(); // die Schattenmatrix bleibt, bis die Schatten wirklich neu gezeichnet sind
+
  for(const o of objs.values()){if(!o.ruht)continue;const m=o.m,p=m.position;if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();bK.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld);bK.radius+=.45;const da=imBild(bK.center.x,bK.center.y,bK.center.z,bK.radius);if(!da&&!sF.intersectsSphere(bK))continue;const k=da?'sicht':'nur';bund(m.geometry,m.material)[k].push(m);for(const l of m.children)if(l.isMesh&&da)bund(l.geometry,l.material).sicht.push(l)}
  for(const b of buende.values())bundNetz(b);
  // Gräser und Blumen: nur die im Bild
@@ -440,7 +444,7 @@ function look(o,x,y){const k=o.k;
  if(k==='boutique')return'houseMode';if(k==='fabrik')return'houseFab';if(k==='hotel')return'houseHotel';
  if(k==='tree')return fruity(x,y)?'fruit':rnd(x+5,y+61)<.3?'tree2':'tree';
  if(k==='stump')return'stump_'+o.was;
- if(k==='field')return'field'+Math.min(3,Math.floor(Math.max(0,Date.now()-o.t)/GROW*3));
+ if(k==='field')return beetForm(o,x,y);
  if(k==='shop')return'houseShop';
  if(k==='house'){const f=dachNr(x,y),m=o.m|0,w=o.w|0,u=o.u|0;return m||w||u?'housex:'+[m,f,w,u].join('-'):'house'+f}
  return k==='part'||k==='path'?'':k}
@@ -467,7 +471,7 @@ function sync(){
   if((have?have.g:'')===g)continue;changed=true;
   if(have){objs.delete(key);const grow=/^(field|zaun)/.test(have.g)&&g.slice(0,4)===have.g.slice(0,4);
    if(first||grow)scene.remove(have.m);else{have.m.material=mat;scene.add(have.m);leaving.push({m:have.m,t:0,fall:/^(tree|fruit)/.test(have.g),dir:R()<.5?-1:1})}}
-  const mb=g.startsWith('mb:')&&g.split(':');if(g.startsWith('housex:'))hausG(g.slice(7));else if(g.startsWith('zaun_'))zaunG(g);if(!g||!mb&&!G[g])continue;
+  const mb=g.startsWith('mb:')&&g.split(':');if(g.startsWith('housex:'))hausG(g.slice(7));else if(g.startsWith('zaun_'))zaunG(g);else if(g.startsWith('field_'))beetG(g);if(!g||!mb&&!G[g])continue;
   const m=mb?furnMesh(mb[1]):mesh(G[g]),r=rnd(x+3,y+8),c=o.k==='museumg'?2:BIG.includes(o.k)||o.k==='dekob'?1:.5,cz=o.k==='museumg'?2:o.k==='dekob'?.5:o.k==='dekov'?1:c;
   m.position.set(x+c,0,y+cz);m.position.y=g.startsWith('steg')?0:heightAt(x+c,y+cz);if(mb)m.rotation.y=mb[2]*Math.PI/2;
   if(!mb&&/tree|fruit|bush|rock/.test(g)){m.rotation.y=(r-.5)*(g==='fruit'?.5:g==='treeP'?1.6:5);const s=.92+r*.2;m.userData.s=s}
@@ -727,8 +731,8 @@ Object.assign(lamp.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:30}
 const kit={THREE,box,cyl,ball,G};
 G.roterAhorn=()=>treeOf('#a3271f','#ff7a4a');const FERTIG={b_laub:()=>G.tree,b_gold:()=>G.tree2,b_kirsch:()=>G.treeK,b_orange:()=>G.fruit,b_palme:()=>G.treeP,b_ahorn:G.roterAhorn};delete G.roterAhorn;
 const FG={};function furn(id){if(FG[id])return FG[id];if(id.startsWith('haus~'))return FG[id]={g:hausG(id.slice(5)),l:null};if(id==='zaun_holz')return FG[id]={g:G.zaun3,l:null};
- const[d,f]=id.split('~'),I=STADT[d];if(FERTIG[d])return FG[id]={g:FERTIG[d](),l:null};if(I||id.startsWith('zaun_')){const m=modell6(I?d:id,I?.farben?.[f|0]||'',kit),g=build(m.p);return FG[id]={g:m.fertig.length?join(g,...m.fertig):g,l:m.g.length?build(m.g):null}}
- const m=museumMoebel(id,kit)||modell9(id,kit)||modell7(id,kit)||modell5(id,kit)||modell4(id,kit)||modell2(id,kit)||modell(id,kit);return FG[id]={g:build(m.p),l:m.g.length?build(m.g):null}}
+ const[d,f]=id.split('~'),I=STADT[d];if(d==='sprenger')return FG[id]={g:build(modell11(d,kit11,BDATEN).p),l:null};if(FERTIG[d])return FG[id]={g:FERTIG[d](),l:null};if(I||id.startsWith('zaun_')){const m=modell6(I?d:id,I?.farben?.[f|0]||'',kit),g=build(m.p);return FG[id]={g:m.fertig.length?join(g,...m.fertig):g,l:m.g.length?build(m.g):null}}
+ const m=museumMoebel(id,kit)||modell11(id,kit11,BDATEN)||modell9(id,kit)||modell7(id,kit)||modell5(id,kit)||modell4(id,kit)||modell2(id,kit)||modell(id,kit);return FG[id]={g:build(m.p),l:m.g.length?build(m.g):null}}
 function furnMesh(id,m=mat){const f=furn(id),o=mesh(f.g,m);if(f.l){const l=new THREE.Mesh(f.l,m===mat?glowMat:m);o.add(l)}return o}
 function pattern(o,floor){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=o.a;x.fillRect(0,0,256,256);x.fillStyle=x.strokeStyle=o.b;
  const dot=(a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()};
@@ -875,6 +879,12 @@ const STG={w:rissG};for(const t of['k','s','f','m'])STG[t]=build(stelle8(t,kit4)
 function drawGraben(home,t){if(home||inselJetzt!==1){for(const m of RI)m.visible=false;return}if(t-riT<.4&&t>=riT)return;riT=t;const l=grabOrte();for(let i=0;i<Math.max(l.length,RI.length);i++){const m=RI[i]=RI[i]||(()=>{const m=mesh(rissG);m.castShadow=false;scene.add(m);return m})(),q=l[i];m.visible=!!q;if(q){m.geometry=STG[q.t];m.scale.setScalar(q.t==='k'?1.4:q.t==='m'?1.35:1);m.position.set(q.x+.5,q.t==='m'?Math.max(heightAt(q.x+.5,q.y+.5),WATER-.75):heightAt(q.x+.5,q.y+.5),q.y+.5)}}}
 // versteckte Briefe und Päckchen: schweben leicht und glitzern
 const POG={},POM=[],POF={n:0,m:new THREE.InstancedMesh(new THREE.OctahedronGeometry(1),curved(new THREE.MeshBasicMaterial({color:'#fff2a0'})),60),o:new THREE.Matrix4(),v:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Vector3()};POF.m.frustumCulled=false;
+// Wassertropfen beim Gießen und rund um Rasensprenger
+const TRO=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,5),curved(new THREE.MeshBasicMaterial({color:'#8fdcff',transparent:true,opacity:.85})),420);TRO.frustumCulled=false;TRO.count=0;scene.add(TRO);
+function drawGarten(home){let n=0;const T1=performance.now()/1000,setz=(x,y,z,s)=>{if(n<420)TRO.setMatrixAt(n++,POF.o.compose(POF.v.set(x,y,z),POF.q,POF.w.setScalar(s)))};
+ if(!home){for(const q of tropfen){const u=(T1-q.t)/.7;if(u<0||u>1)continue;const h=heightAt(q.x,q.z);for(let i=0;i<7;i++){const a=i*2.4,r=i*.055;setz(q.x+Math.cos(a)*r,h+1.1-u*u*1.0-(i%3)*.12,q.z+Math.sin(a)*r,.03*(1-u*.4))}}
+  for(const[x,y]of sprenger().l){if(weltY(y)!==inselJetzt||Math.abs(x-cam.x)>14||Math.abs(y-cam.z)>16)continue;const h=heightAt(x+.5,y+.5);for(let i=0;i<30;i++){const u=(T1*.75+i*.137)%1,a=T1*1.6+(i%3)*2.094-u*.9+(i*.05),r=.24+u*(1.4+(i%4)*.3);setz(x+.5+Math.cos(a)*r,h+.45+u*1.5-u*u*1.95,y+.5+Math.sin(a)*r,.026)}}}
+ TRO.count=n;TRO.visible=n>0;if(n)TRO.instanceMatrix.needsUpdate=true}
 function drawPost(home,t){POF.n=0;const l=versteckt().filter(b=>b.o[0]===(home||'')).slice(0,12);for(let i=0;i<Math.max(l.length,POM.length);i++){const m=POM[i]=POM[i]||mesh(rissG),b=l[i];m.visible=!!b;if(!b)continue;const k=b.k?'paket':'brief',Z=home?inner:scene;if(m.parent!==Z)Z.add(m);m.geometry=POG[k]=POG[k]||build(modell9(k,kit4).p);const x=b.o[1],z=b.o[2];m.position.set(x,(home?0:heightAt(x,z))+.12+Math.sin(t*2.2+i)*.05,z);m.rotation.set(k==='brief'?.5:0,t*.6+i,0);m.scale.setScalar(1.15);
   for(let q=0;q<5&&POF.n<60;q++){const a=t*1.3+q*1.257,h=(t*.35+q*.2)%1,u=.05*Math.sin(h*Math.PI);POF.m.setMatrixAt(POF.n++,POF.o.compose(POF.v.set(x+Math.cos(a)*.38,m.position.y+h*.75,z+Math.sin(a)*.38),POF.q,POF.w.setScalar(u)))}}
  const f=POF.m;f.count=POF.n;f.visible=POF.n>0;if(f.visible){const Z=home?inner:scene;if(f.parent!==Z)Z.add(f);f.instanceMatrix.needsUpdate=true}}
@@ -925,11 +935,12 @@ let bpB=null;const bodenPics={};
 function buildPreview(c){const bo=c&&!fishing[+mode]&&TOOLS[c.tool].k==='boden'&&bodenWahl&&aim;if(bpB)bpB.visible=!!bo;
  if(bo){if(!bpB){bpB=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),curved(new THREE.MeshBasicMaterial({transparent:true,opacity:.9,depthWrite:false})));bpB.renderOrder=3;scene.add(bpB)}if(bpB.userData.b!==bodenWahl){bpB.userData.b=bodenWahl;let t=bodenPics[bodenWahl];if(!t){t=bodenPics[bodenWahl]=new THREE.CanvasTexture(bKachel(bodenWahl));t.colorSpace=THREE.SRGBColorSpace}bpB.material.map=t;bpB.material.needsUpdate=true}bpB.rotation.y=-bodenR*Math.PI/2;bpB.position.set(aim.x+.5,Math.max(heightAt(aim.x+.5,aim.y+.5),WATER)+.03,aim.y+.5)}
  if(c&&!fishing[+mode]&&TOOLS[c.tool].k==='deko'&&dekoIt(dekoWahl)){const d=stadtId(dekoWahl),id='mb:'+d;if(id!==bpK){if(bp)scene.remove(bp);bpK=id;bp=furnMesh(d,preMat);bp.castShadow=false;bp.renderOrder=2;scene.add(bp)}const s=spots(c,'deko'),v=dekoArt(dekoWahl)==='dekov',x=s[0][0]+(s.length>1&&!v?1:.5),z=s[0][1]+(s.length>2||v?1:.5);bp.rotation.y=dekoR*Math.PI/2;bp.position.set(x,Math.max(heightAt(x,z),WATER)+.02,z);return}
- let k=c&&!fishing[+mode]?BM[TOOLS[c.tool].k==='deko'?'d_'+dekoWahl:TOOLS[c.tool].k]:'';if(k==='fence'){const m=aim?zaunMaske(aim.x,aim.y,zaunR,zaunA):3;k=zaunA==='holz'?'zaun'+m:'zaun_'+zaunA+'~'+m;if(zaunA!=='holz')zaunG(k)}if(k==='path')k='path~'+wegA;if(k!==bpK){if(bp)scene.remove(bp);bp=null;bpK=k||'';if(k){bp=new THREE.Mesh(G[k],preMat);bp.renderOrder=2;scene.add(bp)}}
+ let k=c&&!fishing[+mode]?BM[TOOLS[c.tool].k==='deko'?'d_'+dekoWahl:TOOLS[c.tool].k]:'';if(k==='fence'){const m=aim?zaunMaske(aim.x,aim.y,zaunR,zaunA):3;k=zaunA==='holz'?'zaun'+m:'zaun_'+zaunA+'~'+m;if(zaunA!=='holz')zaunG(k)}if(k==='path')k='path~'+wegA;if(k==='field0'){k='field_'+saatW+'~3';beetG(k)}if(k!==bpK){if(bp)scene.remove(bp);bp=null;bpK=k||'';if(k){bp=new THREE.Mesh(G[k],preMat);bp.renderOrder=2;scene.add(bp)}}
  if(bp){const s=spots(c,TOOLS[c.tool].k),h=s.length>4?2:s.length>1?1:.5,x=s[0][0]+h,z=s[0][1]+(s.length>4?2:h);bp.position.set(x,bpK==='steg0'?0:Math.max(heightAt(x,z),WATER)+.02,z)}}
-const bauPics={};window.bauBild=k=>{if(k==='fence')return window.moebelBild('zaun_'+zaunA);if(k==='path')k='path~'+wegA;if(!BM[k])return'';if(bauPics[k])return bauPics[k];
+const bauPics={};window.bauBild=k=>{if(k==='fence')return window.moebelBild('zaun_'+zaunA);if(k==='path')k='path~'+wegA;if(k==='field')k='field_'+saatW+'~3';if(k.startsWith('field_')||k.startsWith('bluete_')){beetG(k);BM[k]=k}if(!BM[k])return'';if(bauPics[k])return bauPics[k];
  try{window.moebelBild('pflanze');const o=new THREE.Mesh(G[BM[k]],new THREE.MeshLambertMaterial({vertexColors:true}));ts2.add(o);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(V(0,0,0)),D=b.getSize(V(0,0,0)).length()/2/Math.sin(12*Math.PI/180)*.92;
   tc.position.set(c.x+D*.4,c.y+D*.42,c.z+D*.82);tc.lookAt(c);tr.render(ts2,tc);bauPics[k]=tr.domElement.toDataURL();ts2.remove(o);o.material.dispose();return bauPics[k]}catch(e){return''}};
+window.beetBild=k=>window.bauBild(k);window.beetBild.fertig=k=>bauPics[k];
 // Vorschaubilder für Katalog und Leiste, einmalig mit einem kleinen zweiten Zeichner
 const pics={};let tr=null,ts2,tc;
 const figPics=new Map();
@@ -964,7 +975,7 @@ function planBild(p,dt,t){const Q=REG[inselJetzt],v=(9+zoom*22)*dt;for(const[u,d
  if(T0){const[w,d]=gr(planK(T0)),ok=planPasst(T0,aim.x,aim.y);zeig(aim.x,aim.y,w,d,ok?'#6fdc5a':'#ff5a4a');if(T0.o){const m=T0.o.m;m.position.set(aim.x+w/2,.35+Math.sin(t*4)*.05,aim.y+d/2);if(T0.t.k!=='fence'&&istDeko(T0.t.k)&&dekoIt(T0.t.d))m.rotation.y=T0.r*Math.PI/2;if(T0.t.k==='fence')m.rotation.y=T0.r===2?Math.PI/2:0;shadowDirty=true}return}
  if(!chars[p].tool){const q=planBasis(aim.x,aim.y);if(q)zeig(q.x,q.y,...gr(q.t.k),'#ffe27a');return}
  if(plan.von){const x=Math.min(plan.von.x,aim.x),y=Math.min(plan.von.y,aim.y);return zeig(x,y,Math.abs(plan.von.x-aim.x)+1,Math.abs(plan.von.y-aim.y)+1,k==='remove'?'#ff6a55':'#6fdc5a')}
- if(k==='remove'){const o=thing(aim.x,aim.y)||bodenmap[aim.x+'_'+aim.y],b=o?.k==='part'?{x:o.x,y:o.y}:aim,q=tiles[b.x+'_'+b.y]?.k;if(o)zeig(b.x,b.y,...gr(q),'#ff6a55')}else{const s=spots(chars[p],k),ok=k==='fence'&&tiles[aim.x+'_'+aim.y]?.k==='fence'||k==='path'&&tiles[aim.x+'_'+aim.y]?.k==='path'||fitsHere(k,s);zeig(s[0][0],s[0][1],s[s.length-1][0]-s[0][0]+1,s[s.length-1][1]-s[0][1]+1,ok?'#6fdc5a':'#ff5a4a')}
+ if(k==='remove'){const o=thing(aim.x,aim.y)||bodenmap[aim.x+'_'+aim.y],b=o?.k==='part'?{x:o.x,y:o.y}:aim,q=tiles[b.x+'_'+b.y]?.k;if(o)zeig(b.x,b.y,...gr(q),'#ff6a55')}else{const s=spots(chars[p],k),ok=k==='fence'&&tiles[aim.x+'_'+aim.y]?.k==='fence'||(k==='path'||k==='field')&&tiles[aim.x+'_'+aim.y]?.k===k||fitsHere(k,s);zeig(s[0][0],s[0][1],s[s.length-1][0]-s[0][0]+1,s[s.length-1][1]-s[0][1]+1,ok?'#6fdc5a':'#ff5a4a')}
  if(drag&&drag!==aim.x+'_'+aim.y){drag=aim.x+'_'+aim.y;if((DRAG.includes(k)&&fitsHere(k,[[aim.x,aim.y]]))||k==='remove'&&thing(aim.x,aim.y)){planAct(p,aim.x,aim.y);syncT=-1e9}}}
 let zoom=.45,zoomTo=.45;const cam={x:18,z:14.5,p:.3,d:6.4,y:.62},fade=new Set();
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoomTo=Math.min(1,Math.max(0,zoomTo+Math.sign(e.deltaY)*.1))},{passive:false});
@@ -1042,7 +1053,7 @@ function frame(ts){
   if(held[p]&&Date.now()>held[p].until)delete held[p]}
  const home=myRoom();if(home!==frame.home){frame.home=home;shadowDirty=true;syncT=-1e9;frame.snap=true;for(const q in figs)figs[q].g.visible=figs[q].line.visible=figs[q].bob.visible=false}
  if(ts-syncT>200){syncT=ts;home?roomSync(home):sync()}
- if(home){drawDeco(home);drawFab(home,t)}drawKaffee(home,t);drawAusstellung(home,t);drawGraben(home,t);drawPost(home,t);
+ if(home){drawDeco(home);drawFab(home,t)}drawKaffee(home,t);drawAusstellung(home,t);drawGraben(home,t);drawPost(home,t);drawGarten(home);
  tierStep(dt,draussen);drawTiere(t,dt,home,p);
  // Figuren
  bang.style.display='none';

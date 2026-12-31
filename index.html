@@ -153,44 +153,45 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="s-home" hidden><p id="hello"></p><div class="mleiste"><button id="lookB"><i>👕</i>Figur</button><button id="inviteB"><i>🔗</i>Einladen</button><button class="spielen" id="playB" disabled>▶ Spielen</button><button id="helpB"><i>❓</i>Steuerung</button><button id="outB"><i>🚪</i>Abmelden</button></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./fische.js?v=55"></script>
-<script src="./spiel.js?v=55"></script>
-<script src="./angeln.js?v=55"></script>
-<script src="./haus.js?v=55"></script>
-<script src="./insel.js?v=55"></script>
-<script src="./welt.js?v=55"></script>
-<script src="./werk.js?v=55"></script>
-<script src="./beruf.js?v=55"></script>
-<script src="./fest.js?v=55"></script>
-<script src="./leben.js?v=55"></script>
-<script src="./truhe.js?v=55"></script>
-<script src="./menu.js?v=55"></script>
-<script src="./bewohner.js?v=55"></script>
-<script src="./tiere.js?v=55"></script>
-<script src="./hotel.js?v=55"></script>
-<script src="./nachbarn.js?v=55"></script>
-<script src="./laeden.js?v=55"></script>
-<script src="./gemaelde.js?v=55"></script>
-<script src="./kunst.js?v=55"></script>
-<script src="./forscher.js?v=55"></script>
-<script src="./erfolge.js?v=55"></script>
-<script src="./stile.js?v=55"></script>
-<script src="./karte.js?v=55"></script>
-<script src="./sichern.js?v=55"></script>
-<script src="./spiele.js?v=55"></script>
-<script src="./kaffee.js?v=55"></script>
-<script src="./boden.js?v=55"></script>
-<script src="./stadt.js?v=55"></script>
-<script src="./wege.js?v=55"></script>
-<script src="./post.js?v=55"></script>
+<script src="./fische.js?v=56"></script>
+<script src="./spiel.js?v=56"></script>
+<script src="./angeln.js?v=56"></script>
+<script src="./haus.js?v=56"></script>
+<script src="./insel.js?v=56"></script>
+<script src="./welt.js?v=56"></script>
+<script src="./werk.js?v=56"></script>
+<script src="./beruf.js?v=56"></script>
+<script src="./fest.js?v=56"></script>
+<script src="./leben.js?v=56"></script>
+<script src="./truhe.js?v=56"></script>
+<script src="./menu.js?v=56"></script>
+<script src="./bewohner.js?v=56"></script>
+<script src="./tiere.js?v=56"></script>
+<script src="./hotel.js?v=56"></script>
+<script src="./nachbarn.js?v=56"></script>
+<script src="./laeden.js?v=56"></script>
+<script src="./gemaelde.js?v=56"></script>
+<script src="./kunst.js?v=56"></script>
+<script src="./forscher.js?v=56"></script>
+<script src="./erfolge.js?v=56"></script>
+<script src="./stile.js?v=56"></script>
+<script src="./karte.js?v=56"></script>
+<script src="./sichern.js?v=56"></script>
+<script src="./spiele.js?v=56"></script>
+<script src="./kaffee.js?v=56"></script>
+<script src="./boden.js?v=56"></script>
+<script src="./stadt.js?v=56"></script>
+<script src="./wege.js?v=56"></script>
+<script src="./post.js?v=56"></script>
+<script src="./garten.js?v=56"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
-const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
+const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};gartenInit();
 const TOOLS=[
  {k:'hand',n:'Hand',i:'✋',c:{}},
  {k:'path',n:'Weg',i:'🟫',get c(){return wegKost(wegA)}},
  {k:'fence',n:'Zaun',i:'🚧',get c(){return ZART[zaunA][2]}},
- {k:'field',n:'Feld',i:'🌱',c:{berry:1}},
+ {k:'field',n:'Beet',i:'🌱',get c(){return saatKost()}},
  {k:'flower',n:'Blumen',i:'🌷',c:{berry:2}},
  {k:'bench',n:'Bank',i:'🪑',c:{wood:4}},
  {k:'lamp',n:'Laterne',i:'🏮',c:{wood:2,stone:3}},
@@ -273,7 +274,7 @@ const pending=new Map(),busy=new Set();
 let ep=1;
 // hält die Spielerdaten klein: Gekauftes und Verbrauchtes gegeneinander aufrechnen, der Bestand bleibt gleich
 const FLX=new RegExp('^fl:('+Object.keys(TIERE).join('|')+')[1-5]$');
-function kompakt(s){for(const k in s.got)if(FLX.test(k))delete s.got[k];for(const k in s.spent){if(!/^(f|fo|d|b|m):/.test(k))continue;const w=k[0]==='m'&&SBIT[k.slice(2)];if(w)merkeStil(s,k.slice(2));const n=Math.min((s.got[k]||0)-(k[0]==='m'&&!w?1:0),s.spent[k]);if(n>0){s.got[k]-=n;s.spent[k]-=n;if(!s.spent[k])delete s.spent[k];if(!s.got[k])delete s.got[k]}}}
+function kompakt(s){for(const k in s.got)if(FLX.test(k))delete s.got[k];for(const k in s.spent){if(!/^((f|fo|d|b|m):|g_|bl_)/.test(k))continue;const w=k[0]==='m'&&SBIT[k.slice(2)];if(w)merkeStil(s,k.slice(2));const n=Math.min((s.got[k]||0)-(k[0]==='m'&&!w?1:0),s.spent[k]);if(n>0){s.got[k]-=n;s.spent[k]-=n;if(!s.spent[k])delete s.spent[k];if(!s.got[k])delete s.got[k]}}}
 function save(path,data){if(data&&path.startsWith('players/')){const s=stats[+path.slice(-1)];kompakt(s);data=clone(s)}if(horcht)geaendert.add(path);pending.set(path,data&&{...(path.startsWith('players/')?packe(data):data),e:ep});flush(path)}
 const epOf=d=>Number.isInteger(d?.e)&&d.e>0&&d.e<1e6?d.e:0;
 const kern=l=>l&&{h:l.h,c:l.c,s:l.s,o:[1,2].includes(l.o)?l.o:0};
@@ -352,7 +353,7 @@ function act(p){
   if(o&&o.k==='tree'){give(p,'wood',3);if(fruity(x,y))give(p,'berry',1,true);setTile(x,y,{k:'cut',t:now})}
   else if(o&&o.k==='rock'){give(p,'stone',2);setTile(x,y,{k:'cut',t:now})}
   else if(o&&o.k==='bush'){give(p,'berry',2);setTile(x,y,{k:'cut',t:now})}
-  else if(o&&o.k==='field'){if(now-o.t>GROW){give(p,'veg',2);setTile(x,y,{k:'field',t:now})}else say('Wächst noch '+Math.ceil((GROW-(now-o.t))/1000)+' s')}
+  else if(o&&o.k==='field')beetAct(p,x,y,o)
   else if(!o||o.k==='stump'){
    // auch vom Uferrand aus: Wasser ein kleines Stück weiter vorn zählt
    for(const r of[.85,1.4,1.8]){const wx=c.x/T+c.dx*r,wy=c.y/T+c.dy*r;
@@ -377,7 +378,7 @@ function act(p){
  if(tool.coin)return shape(p,tool.k,x,y);
  if(tool.k==='steg'){if(ground(x,y)!=='water'||o||bridgeSite(x+.5,y+.5)||x<1||x>W-2||y<regVon(y).y0+1||y>regVon(y).y1-2)return say('Ein Steg gehört aufs Wasser.');
   if(have('wood')<4)return say('Es fehlt: 4 '+RES.wood);bump(p,'build',1);pay(p,tool.c);return setTile(x,y,{k:'steg',t:now})}
- if(tool.k==='fence'&&o?.k==='fence')return zaunKlick(p,x,y);if(tool.k==='path'&&o?.k==='path')return wegKlick(p,x,y);
+ if(tool.k==='fence'&&o?.k==='fence')return zaunKlick(p,x,y);if(tool.k==='path'&&o?.k==='path')return wegKlick(p,x,y);if(tool.k==='field'&&o?.k==='field')return saatKlick(p,x,y);
  const need=spots(c,tool.k);
  for(const[a,b]of need){const q=thing(a,b),gr=ground(a,b);
   if(gr==='water'||(q&&q.k!=='stump')||bridgeSite(a+.5,b+.5))return say(gr!=='water'&&!q?'Dieser Platz bleibt für eine Brücke frei.':tool.k==='museumg'?'Dafür braucht ihr 4×4 freie Felder.':BIG.includes(tool.k)?'Dafür braucht ihr 2×2 freie Felder.':'Hier ist kein Platz.');
@@ -387,7 +388,7 @@ function act(p){
  const wl=weltY(y);if(tool.ab2&&(!wl||lvl2()<tool.ab2))return say(wl?'Das geht hier ab der Stufe „'+LEVELS2[tool.ab2-1].n+'“.':'Das gibt es nur auf der großen Insel.',2500);
  if(tool.ab&&lvl()<tool.ab)return say('Das geht ab der Stufe „'+LEVELS[tool.ab-1].n+'“.',2500);
  if(EINMAL.includes(tool.k)&&ix().k[wl][tool.k])return say('Das steht schon auf eurer Insel.');
- bump(p,'build',1);pay(p,tool.c);setTile(need[0][0],need[0][1],{k:tool.k,t:now,...(tool.k==='fence'&&zaunR?{r:zaunR}:{}),...(tool.k==='fence'&&zaunA!=='holz'?{a:zaunA}:{}),...(tool.k==='path'&&wegA!=='natur'?{a:wegA}:{})})}
+ bump(p,'build',1);pay(p,tool.c);setTile(need[0][0],need[0][1],{...(tool.k==='field'?neuBeet(saatW):{k:tool.k,t:now}),...(tool.k==='fence'&&zaunR?{r:zaunR}:{}),...(tool.k==='fence'&&zaunA!=='holz'?{a:zaunA}:{}),...(tool.k==='path'&&wegA!=='natur'?{a:wegA}:{})})}
 
 // Bedienung
 const keys={};
@@ -489,7 +490,7 @@ function connect(){
 $('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('karte')};setupMenu();
 bar();hud();
 </script>
-<script src="./pad.js?v=55"></script>
+<script src="./pad.js?v=56"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=55"></script>
+<script type="module" src="./world.js?v=56"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

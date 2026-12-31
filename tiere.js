@@ -63,9 +63,9 @@ function mehrFr(p,id,n){const s=stats[p],a=herzen(id);alleFab(()=>{s.got['fr:'+i
 function plaudern(p,id){const I=TIERE[id],s=stats[p];if(!count(p,'q'+id)){bump(p,'q'+id,1);mehrFr(p,id,3+(freundDa(id)?2:0));
   const f=HOBBY[I.hobby].gabe,k=f[1];s.got[k]=(s.got[k]||0)+f[2];savePlayer(p);tierSatz={a:'Vom Angeln übrig. Für dich: ',k:'Frisch aus meiner Küche: ',g:'Aus meinem Garten, nur für dich: ',m:'Ich habe Straßenmusik gemacht. Dein Anteil: '}[I.hobby]+f[0]+'!'}
  else tierSatz=satzVon(id);drawPanel()}
-function schenken(p,id,k){const I=TIERE[id];if(count(p,'g'+id)||have(k)<1)return;const lieb=I.lieb.some(q=>q===k||(q==='f:'&&k.startsWith('f:'))),mag=I.mag.includes(k);
+function schenken(p,id,k){const I=TIERE[id];if(count(p,'g'+id)||have(k)<1)return;const lieb=I.lieb.some(q=>q===k||(q==='f:'&&k.startsWith('f:')||q==='veg'&&k.startsWith('g_'))),mag=I.mag.includes(k)||k.startsWith('bl_')||k.startsWith('g_')&&I.mag.includes('veg');
  stats[p].spent[k]=(stats[p].spent[k]||0)+1;bump(p,'g'+id,1);mehrFr(p,id,lieb?7:mag?4:2);savePlayer(p);tierSatz=lieb?I.lieblich:mag?'Oh, das mag ich. Danke dir!':'Hm, interessant. Danke, ich hebe es auf.';drawPanel()}
-function tierView(p){const id=tab,I=TIERE[id];if(!I)return[];const h=herzen(id),n=HERZ[h],src=window.tierBild?.(id),da=[...GOODS.map(([k,t])=>[k,t,RES[k]]),...FISH.filter(f=>have('f:'+f.id)>0).map(f=>['f:'+f.id,f.n,pic(f)])].filter(q=>have(q[0])>0);
+function tierView(p){const id=tab,I=TIERE[id];if(!I)return[];const h=herzen(id),n=HERZ[h],src=window.tierBild?.(id),da=[...GOODS.map(([k,t])=>[k,t,have(k)>0?warenBild(k):'']),...FISH.filter(f=>have('f:'+f.id)>0).map(f=>['f:'+f.id,f.n,pic(f)])].filter(q=>have(q[0])>0);
  return[el('div',{className:'garderobe'},src?el('img',{className:'spiegel',src,alt:I.n}):'',el('div',{className:'schrank'},
   el('p',{className:'info'},el('b',{},I.n),' · '+I.art),steckbrief(id),el('div',{className:'sprech'},tierSatz),einladungBox(p,id),
   el('div',{className:'sterne'},'♥'.repeat(h)+'♡'.repeat(5-h)),el('small',{},n?'Noch '+(n-fr(id))+' Punkte bis zum nächsten Herz':'Beste Freunde!'),
