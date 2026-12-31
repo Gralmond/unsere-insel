@@ -18,7 +18,8 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 .abend .logo path{stroke:#a8485c}.abend #menuZeit{text-shadow:0 1px 5px #7a3048,0 0 14px #7a3048aa}.nacht .logo path{stroke:#1c2450}#menuDa{position:absolute;left:20px;top:20px;background:#1c2450b8;color:#fff;border-radius:24px;padding:9px 18px;font-weight:700;font-size:16px}#menuDa::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:#4fc24a;box-shadow:0 0 0 4px #4fc24a44;margin-right:12px}
 #s-home{position:absolute;left:0;right:0;bottom:2.4vh}#start #hello{color:#fff;text-shadow:0 1px 5px #0b2a4a,0 0 12px #0b2a4a;margin:0 0 10px}.mleiste{display:flex;justify-content:center;align-items:flex-start;gap:clamp(4px,1.4vw,26px);flex-wrap:wrap}#start .mleiste button{margin:0;padding:0;border:0;background:none;color:#fff;width:92px;font-weight:700;font-size:15px;text-shadow:0 1px 4px #0b2a4a,0 0 8px #0b2a4a}#start .mleiste i{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 6px;border-radius:50%;background:#1c2450b8;border:3px solid #ffffff55;font-size:28px;font-style:normal;text-shadow:none;transition:transform .15s,background .15s}#start .mleiste button:hover i,#start .mleiste button:focus-visible i{transform:translateY(-4px) scale(1.06);background:#2c3a7ae0}#start .mleiste button.an i{border-color:#ffd76a}
 #start .mleiste .spielen{width:auto;background:#ffd76a;color:#4a3014;border:3px solid #fff3c4;border-radius:44px;font-size:clamp(24px,3.4vh,38px);padding:15px 52px;margin-top:-2px;text-shadow:none;box-shadow:0 0 34px #ffd76a88;transition:transform .15s}#start .mleiste .spielen:hover:enabled{transform:scale(1.04)}#start .mleiste .spielen:disabled{opacity:.65}
-#menuKarte{position:absolute;right:5vw;top:54%;transform:translateY(-50%);width:min(440px,92vw);max-height:62vh;overflow:auto;background:#fff8e6f5;border-radius:26px;padding:18px 22px;box-shadow:0 14px 40px #0b2a4a66;zoom:var(--zf)}#menuKarte.leer3{display:none}.tag:empty,.menu .tag{display:none!important}@media(max-width:859px){#menuKarte{right:auto;left:50%;transform:translate(-50%,-50%)}}@media(max-height:620px){#start .mleiste i{width:50px;height:50px;font-size:22px}}
+#menuKarte{position:absolute;right:5vw;top:54%;transform:translateY(-50%);width:min(440px,92vw);max-height:62vh;overflow:auto;background:#fff8e6f5;border-radius:26px;padding:18px 22px;box-shadow:0 14px 40px #0b2a4a66;zoom:var(--zf)}#menuKarte.leer3{display:none}#padzeiger{position:fixed;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;border:4px solid #fff;background:#ffb52ecc;box-shadow:0 0 0 2px #4a301488,0 3px 10px #0006;z-index:2147483000;pointer-events:none;box-sizing:border-box}#padzeiger[hidden],#padleiste[hidden]{display:none}body.pad,body.pad *{cursor:none!important}.padziel{outline:4px solid #ffb52e!important;outline-offset:2px}
+#padzeiger.still{opacity:0}@media(max-height:520px){#padleiste{zoom:.72}#padleiste:is([data-ort=panel],[data-ort=plan],[data-ort=dialog],[data-ort=start]){display:none!important}}.breitbild #padleiste{left:calc(14px + var(--rand)*.6)}#padleiste{position:fixed;left:14px;bottom:84px;z-index:60;display:flex;flex-direction:column;gap:5px;background:#2b2018c9;color:#fff;border-radius:18px;padding:6px 14px;font-size:14px;font-weight:700;pointer-events:none}#padleiste kbd{display:inline-block;min-width:24px;font-weight:800!important;text-align:center;background:#fff;color:#4a3014;border-radius:12px;padding:1px 7px;margin-right:6px;font:inherit;border:0;box-shadow:none}.tag:empty,.menu .tag{display:none!important}@media(max-width:859px){#menuKarte{right:auto;left:50%;transform:translate(-50%,-50%)}}@media(max-height:620px){#start .mleiste i{width:50px;height:50px;font-size:22px}}
 .menu #menu,.menu #bar,.menu #goal,.menu #res{display:none}
 #start button{margin:5px;padding:10px 16px;background:#cdeeb8}
 .row{display:flex;gap:14px;justify-content:center;margin:8px}input,select{font:inherit;background:#fff;color:inherit;border:2px solid var(--ink);border-radius:10px;padding:4px 8px}input[type=color]{width:52px;height:34px;padding:2px;vertical-align:middle}
@@ -150,32 +151,32 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="s-home" hidden><p id="hello"></p><div class="mleiste"><button id="lookB"><i>👕</i>Figur</button><button id="inviteB"><i>🔗</i>Einladen</button><button class="spielen" id="playB" disabled>▶ Spielen</button><button id="helpB"><i>❓</i>Steuerung</button><button id="outB"><i>🚪</i>Abmelden</button></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./fische.js?v=47"></script>
-<script src="./spiel.js?v=47"></script>
-<script src="./angeln.js?v=47"></script>
-<script src="./haus.js?v=47"></script>
-<script src="./insel.js?v=47"></script>
-<script src="./welt.js?v=47"></script>
-<script src="./werk.js?v=47"></script>
-<script src="./beruf.js?v=47"></script>
-<script src="./leben.js?v=47"></script>
-<script src="./truhe.js?v=47"></script>
-<script src="./menu.js?v=47"></script>
-<script src="./bewohner.js?v=47"></script>
-<script src="./tiere.js?v=47"></script>
-<script src="./hotel.js?v=47"></script>
-<script src="./nachbarn.js?v=47"></script>
-<script src="./laeden.js?v=47"></script>
-<script src="./gemaelde.js?v=47"></script>
-<script src="./kunst.js?v=47"></script>
-<script src="./erfolge.js?v=47"></script>
-<script src="./stile.js?v=47"></script>
-<script src="./karte.js?v=47"></script>
-<script src="./sichern.js?v=47"></script>
-<script src="./spiele.js?v=47"></script>
-<script src="./kaffee.js?v=47"></script>
-<script src="./boden.js?v=47"></script>
-<script src="./stadt.js?v=47"></script>
+<script src="./fische.js?v=48"></script>
+<script src="./spiel.js?v=48"></script>
+<script src="./angeln.js?v=48"></script>
+<script src="./haus.js?v=48"></script>
+<script src="./insel.js?v=48"></script>
+<script src="./welt.js?v=48"></script>
+<script src="./werk.js?v=48"></script>
+<script src="./beruf.js?v=48"></script>
+<script src="./leben.js?v=48"></script>
+<script src="./truhe.js?v=48"></script>
+<script src="./menu.js?v=48"></script>
+<script src="./bewohner.js?v=48"></script>
+<script src="./tiere.js?v=48"></script>
+<script src="./hotel.js?v=48"></script>
+<script src="./nachbarn.js?v=48"></script>
+<script src="./laeden.js?v=48"></script>
+<script src="./gemaelde.js?v=48"></script>
+<script src="./kunst.js?v=48"></script>
+<script src="./erfolge.js?v=48"></script>
+<script src="./stile.js?v=48"></script>
+<script src="./karte.js?v=48"></script>
+<script src="./sichern.js?v=48"></script>
+<script src="./spiele.js?v=48"></script>
+<script src="./kaffee.js?v=48"></script>
+<script src="./boden.js?v=48"></script>
+<script src="./stadt.js?v=48"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};
@@ -477,9 +478,10 @@ function connect(){
    s.rm=/^\d{1,3}_\d{1,2}$/.test(s.rm)?s.rm:null;const jump=(chars[s.slot].room||null)!==s.rm;remote[s.slot]={...s,seen:Date.now()};chars[s.slot].room=s.rm;chars[s.slot].sit=Number.isFinite(s.st)?Math.min(2,s.st):0;chars[s.slot].swim=s.sw>0?1:0;chars[s.slot].tauch=s.sw>1?1:0;if(jump){chars[s.slot].x=s.x;chars[s.slot].y=s.y}chars[s.slot].name=String(s.name).slice(0,14);if(/^#[0-9a-f]{6}$/i.test(s.col))chars[s.slot].col=s.col;setLook(s.slot,s.look)})
   .subscribe(st=>{online=st==='SUBSCRIBED';if(online)load()});
 }
-$('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('karte')};$('s-help').append(keysHelp());setupMenu();
+$('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('karte')};setupMenu();
 bar();hud();
 </script>
+<script src="./pad.js?v=48"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=47"></script>
+<script type="module" src="./world.js?v=48"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

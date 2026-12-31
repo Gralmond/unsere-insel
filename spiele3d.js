@@ -145,7 +145,7 @@ export function macheSpiele(kit){const{THREE,box,cyl,ball,build,mesh,mat,charMat
     if(u>T3&&Fi){Fi.g.removeFromParent();Fi=null;i++;if(i<L.length)start();else setTimeout(()=>{if(akt&&!sp.fertig)frei.gelaufen()},500)}}}}
 
  // ---------- Rahmen ----------
- const ereignis=a=>e=>{if(!akt)return;if(a==='down'){flaeche.setPointerCapture?.(e.pointerId)}akt.zeiger(a,[e.clientX,e.clientY])};flaeche.addEventListener('pointerdown',ereignis('down'));flaeche.addEventListener('pointermove',ereignis('move'));flaeche.addEventListener('pointerup',ereignis('up'));flaeche.addEventListener('pointercancel',ereignis('up'));
+ const ereignis=a=>e=>{if(!akt)return;if(a==='down'){try{flaeche.setPointerCapture?.(e.pointerId)}catch(q){}}akt.zeiger(a,[e.clientX,e.clientY])};flaeche.addEventListener('pointerdown',ereignis('down'));flaeche.addEventListener('pointermove',ereignis('move'));flaeche.addEventListener('pointerup',ereignis('up'));flaeche.addEventListener('pointercancel',ereignis('up'));
  const aufraeumen=()=>{if(!S)return;S.traverse(o=>{if(o.geometry&&o.geometry!==FG&&!frei.bleibt(o.geometry))o.geometry.dispose();if(o.material?.map&&o.material.isMeshBasicMaterial&&!frei.bleibt(o.geometry)){o.material.map.dispose();o.material.dispose()}});S=null;glitzer.length=0};
  return{an:()=>!!akt,akt:()=>akt,start(sp){aufraeumen();W=innerWidth;H=innerHeight;sp.send=frei.send;sp.motto=sp.k==='schau'?'„'+frei.motto()+'“':'';if(sp.k==='schau')sp.jury3=frei.jury();flaeche.style.display='block';akt={minigolf:golf,bowling,schau:laufsteg}[sp.k](sp)},
   stop(){akt=null;flaeche.style.display='none';aufraeumen()},taste(){akt?.taste?.()},
