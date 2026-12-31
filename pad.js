@@ -14,6 +14,7 @@ function padZeig(x,y,still){PZ.classList.toggle('still',!!still);pad.x=Math.max(
 function padAus(){if(!padAn)return;for(const c in pad.halt)padHalt(c,false);if(pad.druck)padLos();padWeg();padAn=false;document.body.classList.remove('pad');PL.hidden=true;if(mode)bar();pad.kontext=''}
 addEventListener('pointermove',e=>{if(e.isTrusted&&(Math.abs(e.movementX)+Math.abs(e.movementY)>3||e.pointerType==='touch'))padAus()},true);
 addEventListener('pointerdown',e=>{if(e.isTrusted)padAus()},true);
+addEventListener('blur',()=>pad.blur=true);addEventListener('focus',()=>pad.blur=false);
 const padDialog=()=>document.querySelector('dialog[open]'),padSicht=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none';
 // voll: der linke Stick führt den Zeiger; nav: das Steuerkreuz springt von Knopf zu Knopf
 const padOrt=()=>padDialog()?'dialog':!mode?'start':SP&&window.mini3d?.an()?SP.fertig?'ende':'spiel':panel?'panel':chatAuf?'chat':plan?'plan':deco?'deco':emoMenu?'emo':KF?'kaffee':padSicht($('einlad'))?'einlad':'welt';
@@ -65,9 +66,13 @@ function padLeiste(o){const c=chars[+mode],l=o==='welt'&&fishing[+mode]?[[0,'Bei
  const s=l.map(([i,t])=>(i==='4+5'?padK(4)+' '+padK(5):typeof i==='number'?padK(i):i)+'|'+t).join('~');if(s===pad.leiste&&!PL.hidden)return;pad.leiste=s;PL.hidden=false;PL.replaceChildren(...s.split('~').map(q=>{const[k,t]=q.split('|');return el('span',{},el('kbd',{},k),t)}))}
 // Beschriftungen in der unteren Leiste: Controller statt Tastatur
 function padBeschrift(){const M=plan||deco?{X:3,R:2,Z:8,F:6}:{I:3,B:2,R:2,X:'',F:6,T:'✚▼',C:'✚▶',H:'✚◀'};for(const e of $('bar').querySelectorAll('small')){if(e.dataset.pad)continue;e.dataset.pad=1;const t=e.textContent,m=/^Taste ([A-Z])/.exec(t),v=m?M[m[1]]:t==='Esc'?1:null;if(v!=null&&!e.children.length)e.textContent=t.replace(/^(Taste [A-Z]|Esc)/,typeof v==='number'?padK(v):v)}}
+// Manche Browser unter Linux (Steam Deck) liefern Controller ungeordnet: auf die übliche Belegung umrechnen
+function padNorm(g){if(g.mapping==='standard'||g.axes.length<6)return g;const B=i=>g.buttons[i]||{pressed:false,value:0},A=i=>g.axes[i]||0,K=v=>({pressed:v>.4,value:Math.max(0,v)}),T1=i=>K(Math.abs(A(i))<.001?0:(A(i)+1)/2);
+ const kreuz=g.axes.length>=8?[K(-A(7)),K(A(7)),K(-A(6)),K(A(6))]:[B(11),B(12),B(13),B(14)];
+ return{id:g.id,index:g.index,connected:g.connected,mapping:'standard',vibrationActuator:g.vibrationActuator,axes:[A(0),A(1),A(3),A(4)],buttons:[B(0),B(1),B(2),B(3),B(4),B(5),T1(2),T1(5),B(6),B(7),B(9),B(10),...kreuz,B(8)]}}
 function padBild(ts){requestAnimationFrame(padBild);const dt=Math.min(.05,(ts-pad.t)/1000);pad.t=ts;
- if(!document.hasFocus())return padAus();
- let g=null;for(const q of navigator.getGamepads?.()||[]){if(!q?.connected)continue;const reg=q.buttons.some(b=>b.pressed)||q.mapping==='standard'&&q.axes.slice(0,4).some(a=>Math.abs(a)>.5);if(reg||q.index===pad.nr&&!g)g=q;if(reg)break}
+ if(document.hidden||pad.blur&&!document.hasFocus())return padAus();
+ let g=null;for(const q0 of navigator.getGamepads?.()||[]){if(!q0?.connected)continue;const q=padNorm(q0);const reg=q.buttons.some(b=>b.pressed)||q.mapping==='standard'&&q.axes.slice(0,4).some(a=>Math.abs(a)>.5);if(reg||q.index===pad.nr&&!g)g=q;if(reg)break}
  if(!g){if(pad.nr>=0){pad.nr=-1;padAus();if(mode)say('🎮 Controller getrennt',2000)}return}
  const reg=g.buttons.some(b=>b.pressed)||g.axes.slice(0,4).some(a=>Math.abs(a)>.5);
  if(!padAn){if(!reg){pad.vor=[];return}padAn=true;padTyp=/054c|playstation|dualshock|dualsense|sony/i.test(g.id)?'p':/057e|nintendo|joy-con|pro controller/i.test(g.id)?'n':'x';document.body.classList.add('pad');if(pad.nr!==g.index&&mode)say('🎮 Controller verbunden! Alle Knöpfe stehen im Pausenmenü.',3500);pad.nr=g.index;pad.vor=g.buttons.map(b=>b.pressed);pad.geweckt=1}
