@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=72';
-import {modell5} from './modelle5.js?v=72';
-import {modell6} from './modelle6.js?v=72';
-import {modell7,gebaeude7} from './modelle7.js?v=72';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=72';
-import {macheSpiele} from './spiele3d.js?v=72';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=72';
-import {modell9} from './modelle9.js?v=72';
-import {wegSteine} from './modelle10.js?v=72';
-import {modell11} from './modelle11.js?v=72';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=72';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=72';
-import {baukasten} from './modelle3.js?v=72';
+import {kleidung} from './kleider.js?v=73';
+import {modell5} from './modelle5.js?v=73';
+import {modell6} from './modelle6.js?v=73';
+import {modell7,gebaeude7} from './modelle7.js?v=73';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=73';
+import {macheSpiele} from './spiele3d.js?v=73';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=73';
+import {modell9} from './modelle9.js?v=73';
+import {wegSteine} from './modelle10.js?v=73';
+import {modell11} from './modelle11.js?v=73';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=73';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=73';
+import {baukasten} from './modelle3.js?v=73';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -261,7 +261,9 @@ const stamm=(key,prims,h=.065,c='#a66a3a')=>({g:clay(key,prims,h,.1),c,shade:(x,
 const fuesse=(n,r,l)=>[...Array(n)].map((_,i)=>{const a=i/n*Math.PI*2;return{a:[Math.cos(a)*r*.4,.2,Math.sin(a)*r*.4],b:[Math.cos(a)*l,.02,Math.sin(a)*l],r1:r*.62,r2:r*.42}});
 // Punkt der Form g, der von der Mitte c aus am ehesten in Richtung d liegt (für Blätter und Früchte)
 const punkt=(g,c,d)=>{const p=g.attributes.position.array,L=Math.hypot(...d);let m=-9,o=0;for(let i=0;i<p.length;i+=3){const x=p[i]-c[0],y=p[i+1]-c[1],z=p[i+2]-c[2],q=(x*d[0]+y*d[1]+z*d[2])/Math.hypot(x,y,z)/L;if(q>m){m=q;o=i}}return[p[o],p[o+1],p[o+2]]};
-const laubG=(()=>{const g=new THREE.SphereGeometry(1,8,5),p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i);if(z>0)p.setX(i,p.getX(i)*(1-z*z*.45))}g.computeVertexNormals();return g})();
+// Blatt als flache Kuppel: oben gewölbt, unten flach geschlossen (sonst franst der Schatten aus), 30 statt 64 Dreiecke
+const laubG=(()=>{const n=8,P=[0,1,0],N=[0,1,0],I=[];[[.72,.7],[1,-.25]].forEach(([r,y],k)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2,z=Math.cos(a)*r,x=Math.sin(a)*r*(z>0?1-z*z*.45:1),h=Math.max(y,.12),l=Math.hypot(x,h,z),q=1+k*n+i,w=1+k*n+(i+1)%n;P.push(x,y,z);N.push(x/l,h/l,z/l);k?I.push(q-n,q,w,q-n,w,w-n):I.push(0,q,w)}});for(let i=1;i<n-1;i++)I.push(n+1,n+2+i,n+1+i);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setIndex(I);return g})();
 // Krone k (grob gezeichnet, g ist dieselbe Form fein zum Anlegen) mit n Blättern der Größe s, von der Mitte c aus verteilt bis zur Tiefe tief
 function laub(k,g,c,n,s,tief,dark,light,blatt=laubG){const a=C(dark),b=C(light),ps=[],X=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
  for(let i=0;i<n;i++){const y=1-(i+.5)/n*tief,r=Math.sqrt(1-y*y),w=i*2.39996,x=Math.cos(w)*r,z=Math.sin(w)*r,f=a.clone().lerp(b,Math.min(1,.3+.5*(.5+.5*y)+((i*7)%5)*.07));
@@ -278,7 +280,7 @@ function wedel({a,f,w,th,k=0,x=0,z=0,n=8,m=8,form=t=>Math.pow(Math.sin(Math.PI*M
   for(let j=0;j<m;j++){const q=j/m*Math.PI*2,s=Math.cos(q)*b,d=Math.sin(q)*b*th-Math.abs(Math.cos(q))*b*k,O=o+no*d;P.push(x+ca*O-sa*s,y+ny*d,z+sa*O+ca*s)}}
  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const q=i*m+j,r=i*m+(j+1)%m;I.push(q,r,q+m,r,r+m,q+m)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g}
-const treeBase=build([stamm('stamm',[{a:[0,.1,0],b:[0,1.05,0],r1:.2,r2:.155},...fuesse(5,.2,.32)])]),[kroneK,kroneG]=[.12,.07].map(h=>clay('krone'+h,[{c:[0,1.42,0],r:[.8,.56,.8]},{c:[0,1.78,0],r:[.58,.52,.58]}],h,.25));
+const treeBase=build([stamm('stamm',[{a:[0,.1,0],b:[0,1.05,0],r1:.2,r2:.155},...fuesse(5,.2,.32)],.095)]),[kroneK,kroneG]=[.19,.07].map(h=>clay('krone'+h,[{c:[0,1.42,0],r:[.8,.56,.8]},{c:[0,1.78,0],r:[.58,.52,.58]}],h,.25));
 const treeOf=(dark,light)=>join(treeBase,laub(kroneK,kroneG,[0,1.5,0],104,[.16,.05,.205],1.68,dark,light));
 G.treeK=treeOf('#c9567f','#ffbdd6');G.tree=treeOf('#14702f','#58cf52');G.tree2=treeOf('#a8761a','#f3cd48');
 { // Palme: gebogener Stamm, breite Blätter, Kokosnüsse
@@ -286,12 +288,12 @@ G.treeK=treeOf('#c9567f','#ffbdd6');G.tree=treeOf('#14702f','#58cf52');G.tree2=t
  for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.9,l=i%2?.98:.88;ps.push({g:wedel({a,x,w:.2,th:.16,k:.45,f:t=>[l*t*(1-.12*t),hy+.22*Math.sin(t*2.2)-.72*t*t]}),c:i%2?'#58c653':'#45b048',shade:(u,y)=>.82+.2*Math.max(0,Math.min(1,(y-hy+.5)/.7))})}
  ps.push({g:kugel(12,8),c:'#4fbb4e',at:[x,hy+.005,0],s:[.13,.075,.13]}); // Herz, wo die Blätter zusammenlaufen
  for(const a of[.5,2.5,4.5])ps.push({g:kugel(10,7),c:'#8a5a34',at:[x+Math.cos(a)*.13,hy-.1,Math.sin(a)*.13],s:.1});G.treeP=build(ps)}
-const orange=(x,y,z,s=.15)=>[{g:kugel(12,8),c:'#ff8b1f',at:[x,y,z],s:[s,s*.94,s]},{g:kugel(6,4),c:'#2f8f3a',at:[x+.03,y+s*.96,z],s:[.075,.02,.045],rot:[0,.5,.3]}];
+const orange=(x,y,z,s=.15)=>[{g:kugel(9,6),c:'#ff8b1f',at:[x,y,z],s:[s,s*.94,s]},{g:kugel(6,4),c:'#2f8f3a',at:[x+.03,y+s*.96,z],s:[.075,.02,.045],rot:[0,.5,.3]}];
 // n Früchte gleichmäßig rundherum, abwechselnd in den Höhen h: so sieht man von jeder Seite welche
 const rundum=(n,h)=>[...Array(n)].map((_,i)=>{const a=i/n*Math.PI*2+.25*Math.sin(i*2.3);return[Math.cos(a),h[i%h.length],Math.sin(a)]});
 const fruechte=(k,c,s,l)=>build(l.flatMap(d=>{const[x,y,z]=punkt(k,c,d);return orange(x,y-.02,z,s)}));
 G.fruit=join(G.tree,fruechte(kroneG,[0,1.5,0],.15,rundum(8,[-.28,.3,-.1,.5])));
-{const[g,k]=[.08,.045].map(h=>clay('busch'+h,[{c:[0,.22,0],r:[.42,.37,.42]}],h));G.bush=join(laub(g,k,[0,.22,0],46,[.1,.03,.13],1.2,'#14702f','#58cf52'),fruechte(k,[0,.22,0],.088,rundum(7,[.25,.75,.4])))}
+{const[g,k]=[.115,.045].map(h=>clay('busch'+h,[{c:[0,.22,0],r:[.42,.37,.42]}],h));G.bush=join(laub(g,k,[0,.22,0],46,[.1,.03,.13],1.2,'#14702f','#58cf52'),fruechte(k,[0,.22,0],.088,rundum(7,[.25,.75,.4])))}
 // große, einfache Blüten
 const bloom=(x,y,z,s,c,mid='#ffd23f',tilt=.35,q=6)=>{const ps=[],e=new THREE.Euler(tilt,0,0);
  for(let k=0;k<5;k++){const a=k*1.2566+.3,p=V(Math.cos(a)*s*.62,0,Math.sin(a)*s*.62).applyEuler(e);ps.push({g:ball(q),c,at:[x+p.x,y+p.y,z+p.z],s:[s*.48,s*.2,s*.42],rot:[tilt,0,0]})}
@@ -777,7 +779,7 @@ const lamp=new THREE.DirectionalLight('#ffeccb',1.9);lamp.castShadow=true;lamp.s
 Object.assign(lamp.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:30});inner.add(lamp,lamp.target);
 const kit={THREE,box,cyl,ball,G};
 // ---------- Zierbäume: dieselben Blätter und Stämme wie die Bäume der Insel ----------
-const laubZ=(()=>{const g=new THREE.SphereGeometry(1,8,4),p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i);if(z>0)p.setX(i,p.getX(i)*(1-z*z*.45))}g.computeVertexNormals();return g})();
+const laubZ=laubG;
 const drehQ=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)),eulQ=q=>{const e=new THREE.Euler().setFromQuaternion(q);return[e.x,e.y,e.z]};
 // Blattwolke: eiförmige Krone aus Blättern
 const laubK=(x,y,z,r,sq,d,l,o={})=>{const c=[x,y,z],R=[r,r*sq,r],b=o.b||.13,n=o.n||Math.round(72*(r/b)**2*(.5+.5*sq)*.052*(o.dicht||1)),k='w'+[x,y,z,r,sq].join('_');const[g,f]=[r*.24,r*.12].map(h=>clay(k+h,[{c,r:R}],h));
