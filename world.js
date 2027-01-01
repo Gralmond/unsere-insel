@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=62';
-import {modell5} from './modelle5.js?v=62';
-import {modell6} from './modelle6.js?v=62';
-import {modell7,gebaeude7} from './modelle7.js?v=62';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=62';
-import {macheSpiele} from './spiele3d.js?v=62';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=62';
-import {modell9} from './modelle9.js?v=62';
-import {wegSteine} from './modelle10.js?v=62';
-import {modell11} from './modelle11.js?v=62';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=62';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=62';
-import {baukasten} from './modelle3.js?v=62';
+import {kleidung} from './kleider.js?v=63';
+import {modell5} from './modelle5.js?v=63';
+import {modell6} from './modelle6.js?v=63';
+import {modell7,gebaeude7} from './modelle7.js?v=63';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=63';
+import {macheSpiele} from './spiele3d.js?v=63';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=63';
+import {modell9} from './modelle9.js?v=63';
+import {wegSteine} from './modelle10.js?v=63';
+import {modell11} from './modelle11.js?v=63';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=63';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=63';
+import {baukasten} from './modelle3.js?v=63';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -71,6 +71,14 @@ const bLen=b=>b.q?b.y1-b.y0:b.x1-b.x0,bArc=(b,u)=>.1+Math.min(.62,.045*bLen(b))*
 const bridgeY=(b,x,z)=>bArc(b,b.q?(z-b.y0)/(b.y1-b.y0):(x-b.x0)/(b.x1-b.x0));
 const isSteg=(x,y)=>tiles[x+'_'+y]?.k==='steg';
 const floorAt=(x,z)=>{const b=bridgeAt(x,z);return b?bridgeY(b,x,z):groundY(x,z)},groundY=(x,z)=>isSteg(Math.floor(x),Math.floor(z))?.075:Math.max(heightAt(x,z),WATER-.1);
+// Auftritte: vor Stegen und Brücken steigt die Figur über eine kleine Rampe hinauf, statt erst einzusinken und dann zu springen.
+const RAMPE=.8,AUFTRITT=.5,stegFuss=(x,z)=>Math.min(0,Math.max(WATER,heightAt(x,z)));
+function standAt(x,z){const g=floorAt(x,z),tx=Math.floor(x),tz=Math.floor(z);if(bridgeAt(x,z)||isSteg(tx,tz))return g;let y=g;
+ for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if((i||j)&&isSteg(tx+i,tz+j)){const a=i<0?x-tx:i?tx+1-x:0,b=j<0?z-tz:j?tz+1-z:0,d=Math.hypot(a,b);if(d<RAMPE){const k=i&&j?RAMPE/Math.max(d,.01):0,fx=i&&j?x+(i*a)-i*a*k:i?tx+(i<0?RAMPE:1-RAMPE):tx+.5,fz=i&&j?z+(j*b)-j*b*k:j?tz+(j<0?RAMPE:1-RAMPE):tz+.5;y=Math.max(y,.075+(stegFuss(fx,fz)-.075)*d/RAMPE)}}
+ for(const b of BRIDGES){const u=b.q?z:x,v=b.q?x:z,[a0,a1,c0,c1]=b.q?[b.y0,b.y1,b.x0,b.x1]:[b.x0,b.x1,b.y0,b.y1];if(v<c0||v>c1||!anB(b))continue;const d=u<=a0?a0-u:u-a1;if(d>=0&&d<AUFTRITT&&!(b.boot&&(b.boot<0?u<=a0:u>=a1)))y=Math.max(y,.1*(1-d/AUFTRITT))}
+ return y}
+// gleitet zur neuen Höhe; nach einem Sprung an einen anderen Ort sofort
+function weich(f,x,z,dt,S,schwimmt){const y=schwimmt?floorAt(x,z):standAt(x,z),w=f.hoehe;if(!w||w.S!==S||Math.hypot(x-w.x,z-w.z)>1.2)f.hoehe={y,x,z,S};else{w.y+=(y-w.y)*(1-Math.exp(-dt*20));w.x=x;w.z=z}return f.hoehe.y}
 
 const tex=(data,w,h)=>{const t=new THREE.DataTexture(data,w,h,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return t};
 const fd=new Uint8Array(GW*GH*4);
@@ -376,6 +384,7 @@ const P4=Math.PI/4,disk=(x,y,z,r,d,c)=>({g:cyl(r,r,d,26),c,at:[x,y,z],rot:[Math.
 for(const b of BRIDGES){const ps=[],L=bLen(b),B=b.q?b.x1-b.x0:b.y1-b.y0,n=Math.round(L/.42),y=x=>bArc(b,x/L+.5),tilt=x=>Math.atan2(y(x+.1)-y(x-.1),.2),R0=B/2-.02,col=['#e0a660','#d4964f','#eab573'];
  for(let i=0;i<n;i++){const x=(i+.5)*L/n-L/2;ps.push({g:box(L/n-.03,.13,B+.06,.05),c:col[i*7%3],at:[x,y(x)-.06,0],rot:[0,0,tilt(x)]});
   for(const s of[-1,1])ps.push({g:box(L/n+.05,.2,.16,.05),c:'#a86b38',at:[x,y(x)-.2,s*(R0-.05)],rot:[0,0,tilt(x)]},{g:box(L/n+.06,.11,.13,.05),c:'#c98847',at:[x,y(x)+.5,s*R0],rot:[0,0,tilt(x)]},{g:box(L/n+.05,.07,.07,.03),c:'#b97c42',at:[x,y(x)+.27,s*R0],rot:[0,0,tilt(x)]})}
+ for(const s of[-1,1])if(s!==b.boot){const w=-s*Math.atan2(.1,AUFTRITT);for(const q of[.25,.75])ps.push({g:box(AUFTRITT/2-.02,.1,B-.16,.04),c:q<.5?'#d4964f':'#e0a660',at:[s*(L/2+AUFTRITT*q),.1*(1-q)-.05,0],rot:[0,0,w]})}
  const k=Math.max(3,Math.round(L/1.7));for(let i=0;i<=k;i++){const x=-L/2+.12+i*(L-.24)/k,e=!i||i===k;for(const s of[-1,1]){ps.push({g:new THREE.CapsuleGeometry(e?.12:.09,e?.8:.55,5,14),c:'#b9773e',at:[x,y(x)+(e?.3:.22),s*R0]});
    if(e)ps.push({g:ball(12),c:'#f3dca0',at:[x,y(x)+.84,s*R0],s:.13});else if(i%2)ps.push({g:cyl(.1,.12,1.9,12),c:'#8d5a30',at:[x,y(x)-1.05,s*(R0-.1)]})}}
  b.g=build(ps)}
@@ -460,6 +469,15 @@ function wegBau(q,Q){const st=[tilesV,bodenV,landCheck.v,q].join();if(st===wegSt
   const k=cx+'_'+cy;da.add(k);sig+=landCheck.v;const alt=wegM.get(k);if(alt?.sig===sig)continue;if(alt){scene.remove(alt.m);alt.m.geometry.dispose()}const m=mesh(wegSteine(THREE,WART,{art:an,s,y:heightAt},f),charMat);m.castShadow=false;m.geometry.computeBoundingSphere();m.geometry.boundingSphere.radius+=6;scene.add(m);wegM.set(k,{m,sig});neu=true}
  for(const[k,o]of wegM)if(!da.has(k)){scene.remove(o.m);o.m.geometry.dispose();wegM.delete(k);neu=true}
  return neu}
+// ---------- Rampen vom Ufer auf die Stege: nur wo der Steg geradeaus an Land führt und der Strand davor absinkt ----------
+let rampen=null,rampenStand='',rampenSig='';
+function rampenBau(q,Q){const st=[tilesV,landCheck.v,q].join();if(st===rampenStand)return false;rampenStand=st;const l=[];
+ for(const h in tiles){if(tiles[h].k!=='steg')continue;const[x,y]=h.split('_').map(Number);if(y<Q.y0||y>=Q.y1)continue;const D=[[1,0],[-1,0],[0,1],[0,-1]],an=D.filter(([i,j])=>ground(x+i,y+j)!=='water');
+  for(const[i,j]of an){const o=thing(x+i,y+j);if(!isSteg(x-i,y-j)&&an.length>1||o&&!['path','stump','flower','field'].includes(o.k)||onBridge(x+i+.5,y+j+.5))continue;
+   const X=x+.5+i*.5,Z=y+.5+j*.5;if(heightAt(X+i*.06,Z+j*.06)>-.05)continue;l.push([X,Z,i,j,stegFuss(X+i*RAMPE,Z+j*RAMPE)])}}
+ const sig=JSON.stringify(l);if(sig===rampenSig)return false;rampenSig=sig;if(rampen){scene.remove(rampen);rampen.geometry.dispose();rampen=null}
+ if(l.length){const ps=[];for(const[X,Z,i,j,e]of l){const w=Math.atan2(.075-e,RAMPE),n=3,b=Math.hypot(RAMPE,.075-e)/n;for(let k=0;k<n;k++){const u=(k+.5)/n,y=.075+(e-.075)*u-.05;ps.push({g:i?box(b-.015,.1,.94,.035):box(.94,.1,b-.015,.035),c:k%2?'#d49a58':'#e3ad69',at:[X+i*RAMPE*u,y,Z+j*RAMPE*u],rot:i?[0,0,-i*w]:[j*w,0,0]})}}
+  rampen=mesh(build(ps));rampen.frustumCulled=false;scene.add(rampen)}return true}
 const p0=()=>+mode||0;
 let first=true,shadowDirty=true,shadowTick=0;
 function sync(){
@@ -480,7 +498,7 @@ function sync(){
   const fresh=!first&&!(have&&/^(field|zaun)/.test(have.g));m.userData.pop=fresh?0:1;m.scale.setScalar(fresh?.01:m.userData.s||1);
   if(mb&&STADT[o.d]&&NKATS[STADT[o.d].kat]&&STADT[o.d].w*STADT[o.d].d<2&&!STADT[o.d].sit)m.rotation.y+=(r-.5)*.9;
   scene.add(m);objs.set(key,{g,m,x,y,ly:mb&&LICHTY[o.d]})}
- if(wegBau(q,Q))changed=true;
+ if(wegBau(q,Q))changed=true;if(rampenBau(q,Q))changed=true;
  if(bodenStand!==bodenV+'|'+q+landCheck.v){bodenStand=bodenV+'|'+q+landCheck.v;let n=0;for(const k in bodenmap){n=1;break}if(n)bodenAn();bodenDaten(bodenData,W,Q);eckDaten(wegData,bodenData,W,Q);wegTex.needsUpdate=true;bodenTex.needsUpdate=true;changed=true}
  if(changed){placeTufts();shadowDirty=bundNeu=true}
  first=false}
@@ -642,8 +660,8 @@ function emoPose(p,c,f,w){const E=emo[p];if(!E)return;const u=window.testEmo??(D
  case'kitzeln':if(a){L.x=-1.25+s(u*24)*.14;R.x=-1.25-s(u*24)*.14;L.z=-.1;R.z=.1}else{B.z=s(u*17)*.16;H.z=-s(u*17)*.14;H.x=-.15;L.x=R.x=-.4;L.z=.1;R.z=-.1;hop(A(s(u*12))*.05)}break}}
 function animate(p,t,dt){
  const c=chars[p],f=figure(p),x=c.x/T,z=c.y/T,S=c.room?inner:scene;
- if(f.g.parent!==S)S.add(f.g,f.line,f.bob);
- f.g.visible=true;f.g.position.set(x,c.room?(c.sit>1?c.sit-1:c.sit?c.sit-.17:0):floorAt(x,z)+(c.sit&&!c.swim?c.sit-.17:0),z);
+ if(f.g.parent!==S){S.add(f.g,f.line,f.bob);f.hoehe=null}
+ f.g.visible=true;f.g.position.set(x,c.room?(c.sit>1?c.sit-1:c.sit?c.sit-.17:0):weich(f,x,z,dt,S,c.swim)+(c.sit&&!c.swim?c.sit-.17:0),z);
  let dy=Math.atan2(c.dx,c.dy)-f.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));f.yaw+=dy*Math.min(1,dt*14);f.g.rotation.y=f.yaw;
  const w=c.walk>0,s=w?Math.sin(c.walk):0,lieg=c.sit>1;f.g.rotation.x=0;f.g.rotation.z=0;f.head.rotation.x=0;f.body.rotation.z=0;f.armL.rotation.z=-.4;f.armR.rotation.z=.4;f.blob.visible=!lieg&&!c.swim;
  f.legL.rotation.x=s*.95;f.legR.rotation.x=-s*.95;f.armL.rotation.x=-s*.9;f.armR.rotation.x=s*.9;
@@ -825,7 +843,7 @@ function poseTier(f,t,walk,sit,dt,gruss=0){f.sit+=(sit-f.sit)*Math.min(1,dt*6);f
  f.sw.rotation.y=f.hund?Math.sin(t*(w?13:9))*.5:Math.sin(t*1.7)*.35;f.sw.rotation.x=f.hund?0:Math.sin(t*1.1)*.08}
 function drawTiere(t,dt,home,p){const wer=!p?[]:home?drinnen(home):draussenTiere().filter(id=>weltY(tier[id].z)===inselJetzt&&(plan||Math.abs(tier[id].x-cam.x)<24&&tier[id].z>cam.z-34&&tier[id].z<cam.z+12)).map(id=>({id,q:tier[id]})),da=wer.map(w=>w.id),S=home?inner:scene;for(const id in TI)if(!da.includes(id)&&TI[id].g.visible){TI[id].g.visible=false;TI[id].tag.style.display=TI[id].bl.style.display='none'}
  for(const w of wer){const id=w.id,q=w.q||w,f=TI[id]=TI[id]||(q=>{q.tag=document.createElement('div');q.tag.className='tag';q.tag.textContent=wesen(id).n;q.bl=document.createElement('div');q.bl.className='blase';document.body.append(q.tag,q.bl);return q})(makeTier(id));if(f.g.parent!==S)S.add(f.g);f.g.visible=true;
-  f.g.position.set(q.x,home?q.sit&&q.hoch?(q.hoch-.03)*f.sit:0:floorAt(q.x,q.z),q.z);f.blob.position.y=.025-f.g.position.y*(home&&q.hoch?1:0);let d=Math.atan2(q.dx,q.dz)-f.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));f.yaw+=d*Math.min(1,dt*8);f.g.rotation.y=f.yaw;const R=tierRuf[id],ruft=R&&R.bis>Date.now();poseTier(f,t+(f.hund?0:3)+f.th*9,q.walk||0,q.sit,dt,q.lieg?0:q.halt>Date.now()||ruft||(panel==='tier'||panel==='gast')&&tab===id?1:0);propTier(f,home&&!q.buehne&&!q.kaffee||q.walk||q.halt>Date.now()?0:q.kaffee?9:q.akt|0,t+f.th*5);if(q.tanz||q.buehne){const a=t*5.2+f.th*21;f.g.position.y=Math.abs(Math.sin(a))*(q.tanz?.13:.03)+(q.buehne?.2:0);if(q.tanz){f.g.rotation.y=f.yaw+Math.sin(a*.5)*.7;f.ar.forEach((o,i)=>{o.rotation.z=(i?1:-1)*(1.7+Math.sin(a+i*2)*.7)})}}f.blob.visible=!q.lieg;f.g.rotation.x=q.lieg?-Math.PI/2:0;if(q.lieg){f.g.position.y=.66;f.g.rotation.y=f.yaw=Math.atan2(q.dx,q.dz)}
+  f.g.position.set(q.x,home?q.sit&&q.hoch?(q.hoch-.03)*f.sit:0:weich(f,q.x,q.z,dt,scene),q.z);f.blob.position.y=.025-f.g.position.y*(home&&q.hoch?1:0);let d=Math.atan2(q.dx,q.dz)-f.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));f.yaw+=d*Math.min(1,dt*8);f.g.rotation.y=f.yaw;const R=tierRuf[id],ruft=R&&R.bis>Date.now();poseTier(f,t+(f.hund?0:3)+f.th*9,q.walk||0,q.sit,dt,q.lieg?0:q.halt>Date.now()||ruft||(panel==='tier'||panel==='gast')&&tab===id?1:0);propTier(f,home&&!q.buehne&&!q.kaffee||q.walk||q.halt>Date.now()?0:q.kaffee?9:q.akt|0,t+f.th*5);if(q.tanz||q.buehne){const a=t*5.2+f.th*21;f.g.position.y=Math.abs(Math.sin(a))*(q.tanz?.13:.03)+(q.buehne?.2:0);if(q.tanz){f.g.rotation.y=f.yaw+Math.sin(a*.5)*.7;f.ar.forEach((o,i)=>{o.rotation.z=(i?1:-1)*(1.7+Math.sin(a+i*2)*.7)})}}f.blob.visible=!q.lieg;f.g.rotation.x=q.lieg?-Math.PI/2:0;if(q.lieg){f.g.position.y=.66;f.g.rotation.y=f.yaw=Math.atan2(q.dx,q.dz)}
   const oben=q.lieg?V(q.x-q.dx*.8,1.15,q.z-q.dz*.8):V(q.x,f.g.position.y+(q.sit?-.18:0)+f.th,q.z),tut=!home&&!q.walk&&q.akt&&((t*.09+f.th*7.3)%1)<.4?TUTE[q.akt]:!home&&TIERE[id]&&laedtEin(id)?'☕':q.lieg&&(t*.25%1)<.7?'💤':'';if(home||Math.hypot(q.x-chars[p].x/T,q.z-chars[p].y/T)<4.5)putTag(f.tag,oben);else f.tag.style.display='none';
   if(ruft&&home||tut&&(home||Math.hypot(q.x-chars[p].x/T,q.z-chars[p].y/T)<9)){f.bl.textContent=ruft&&home?R.t:tut;f.bl.className='blase'+(ruft&&home?'':' emoji');f.bl.style.display='block';const[x,y]=toScreen(oben);f.bl.style.transform=`translate(${x}px,${y-32}px) translate(-50%,-100%)`}else f.bl.style.display='none'}}
 const tiPics={};window.tierBild=id=>{if(tiPics[id])return tiPics[id];try{window.moebelBild('pflanze');const f=makeTier(id);for(let i=0;i<9;i++)poseTier(f,.14,0,0,1,1);f.kopf.rotation.z=.08;f.g.rotation.y=.35;tr.setSize(260,300);ts2.add(f.g);const c=new THREE.PerspectiveCamera(20,260/300,.1,30);{const g=Math.max(1,f.th/1.34);c.position.set(0,.85*g,4.3*g);c.lookAt(0,.6*g,0)}tr.render(ts2,c);const u=tr.domElement.toDataURL();ts2.remove(f.g);tr.setSize(144,144);return tiPics[id]=u}catch(e){return''}};window.tierBild.fertig=id=>tiPics[id];
