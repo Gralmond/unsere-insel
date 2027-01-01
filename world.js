@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=74';
-import {modell5} from './modelle5.js?v=74';
-import {modell6} from './modelle6.js?v=74';
-import {modell7,gebaeude7} from './modelle7.js?v=74';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=74';
-import {macheSpiele} from './spiele3d.js?v=74';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=74';
-import {modell9} from './modelle9.js?v=74';
-import {wegSteine} from './modelle10.js?v=74';
-import {modell11} from './modelle11.js?v=74';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=74';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=74';
-import {baukasten} from './modelle3.js?v=74';
+import {kleidung} from './kleider.js?v=75';
+import {modell5} from './modelle5.js?v=75';
+import {modell6} from './modelle6.js?v=75';
+import {modell7,gebaeude7} from './modelle7.js?v=75';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=75';
+import {macheSpiele} from './spiele3d.js?v=75';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=75';
+import {modell9} from './modelle9.js?v=75';
+import {wegSteine} from './modelle10.js?v=75';
+import {modell11} from './modelle11.js?v=75';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=75';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=75';
+import {baukasten} from './modelle3.js?v=75';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -169,22 +169,28 @@ const noiseTex=(()=>{const S=256,Q=32,g=[...Array(Q*Q)].map(R),d=new Uint8Array(
  for(let j=0;j<S;j++)for(let i=0;i<S;i++){const u=i*Q/S,v=j*Q/S,a=u|0,b=v|0,f=smooth(0,1,u-a),h=smooth(0,1,v-b),q=(x,y)=>g[(y%Q)*Q+x%Q];
   d[(j*S+i)*4]=((q(a,b)*(1-f)+q(a+1,b)*f)*(1-h)+(q(a,b+1)*(1-f)+q(a+1,b+1)*f)*h)*255}
  const t=tex(d,S,S);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t})();
+// Lichtnetz fürs Wasser: kachelbar, dunkel auf den Linien zwischen den Zellen
+const netzTex=(()=>{const S=256,Q=8;let z=11;const zf=()=>(z=z*16807%2147483647)/2147483647,P=[...Array(Q*Q)].map(()=>[.15+.7*zf(),.15+.7*zf()]),d=new Uint8Array(S*S*4);
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const u=i*Q/S,v=j*Q/S,a=u|0,b=v|0;let m=9,o=9;for(let y=-1;y<2;y++)for(let x=-1;x<2;x++){const q=P[((b+y+Q)%Q)*Q+(a+x+Q)%Q],e=Math.hypot(a+x+q[0]-u,b+y+q[1]-v);if(e<m){o=m;m=e}else if(e<o)o=e}d[(j*S+i)*4]=Math.min(1,o-m)*255}
+ const t=tex(d,S,S);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t})();
 const time={value:0},haze={value:24},uLicht={value:new THREE.Vector3(1,1,1)},uHaze={value:C('#bfe6f5')},uKlar={value:0},uTag={value:1},uBreit={value:36};
 {const geo=new THREE.PlaneGeometry(210,250,64,96);geo.rotateX(-Math.PI/2);geo.translate(W/2,WATER,H/2);
- const m=new THREE.ShaderMaterial({transparent:true,uniforms:{...bend,tNoise:{value:noiseTex},tField:{value:fieldTex},uTime:time,uSize:{value:new THREE.Vector2(W,H)},uHaze,uFar:haze,uLicht,uKlar,uBreit,uReg2},
+ const m=new THREE.ShaderMaterial({transparent:true,uniforms:{...bend,tNoise:{value:noiseTex},tNetz:{value:netzTex},tField:{value:fieldTex},uTime:time,uSize:{value:new THREE.Vector2(W,H)},uHaze,uFar:haze,uLicht,uKlar,uBreit,uReg2},
  vertexShader:`uniform float uFocus,uBend;varying vec3 vW;varying float vD;void main(){vW=position;vec4 mvPosition=modelViewMatrix*vec4(position,1.);vD=-mvPosition.z;
   float bd=max(0.,-mvPosition.z-uFocus);mvPosition.y-=uBend*bd*bd;gl_Position=projectionMatrix*mvPosition;}`,
  fragmentShader:`uniform sampler2D tField;uniform float uTime;uniform vec2 uSize;uniform vec3 uHaze,uLicht;uniform vec2 uReg2;uniform float uFar,uKlar,uBreit;varying vec3 vW;varying float vD;
-  uniform sampler2D tNoise;float n(vec2 p){return texture2D(tNoise,p/32.).r;}
+  uniform sampler2D tNoise,tNetz;float n(vec2 p){return texture2D(tNoise,p/32.).r;}
   void main(){vec2 p=vW.xz;vec4 f=texture2D(tField,p/uSize);
    bool inside=p.x>0.&&p.y>uReg2.x&&p.x<uSize.x&&p.y<uReg2.y;if(!inside)f=vec4(0.,1.,0.,1.);
    if(f.r>.62)discard;float sea=smoothstep(.3,.75,f.g);
    float wv=n(p*1.1+vec2(uTime*.18,uTime*.32))+.5*n(p*2.7-vec2(uTime*.25,uTime*.1));
-   vec3 river=mix(vec3(.03,.27,.62),vec3(.10,.50,.80),smoothstep(.02,.5,f.r)+(wv-.75)*.16);
-   vec3 ocean=mix(vec3(.015,.30,.74),vec3(.17,.74,.86),smoothstep(0.,.38,f.r)+(wv-.75)*.12);
-   vec3 c=mix(river,ocean,sea);
-   // helle Glanzlichter
-   float g=n(vec2(p.x*2.,p.y*7.)+vec2(uTime*.35,uTime*.6));c+=smoothstep(.86,.93,g)*vec3(.20,.26,.24);
+   // zum Ufer hin in drei klaren Stufen heller
+   float q=f.r+(wv-.75)*.1,tf=.32*smoothstep(.06,.075,q)+.34*smoothstep(.2,.215,q)+.34*smoothstep(.33,.345,q);
+   vec3 river=mix(vec3(.03,.33,.62),vec3(.13,.62,.76),tf),ocean=mix(vec3(.02,.36,.72),vec3(.22,.78,.82),tf);
+   vec3 c=mix(river,ocean,sea)+(wv-.75)*.03;
+   // zartes Lichtnetz, das langsam wabert
+   vec2 z=vec2(n(p*1.3+uTime*.2),n(p*1.3+9.-uTime*.17))-.5;
+   c+=(1.-smoothstep(.02,.17,texture2D(tNetz,(p*.7+z*.9+vec2(uTime*.05,uTime*.03))/8.).r))*vec3(.05,.10,.10)*(.35+.65*smoothstep(0.,.3,f.r));
    // Schaumkante, am Meer mit sanften Wellen
    float e=f.r+(wv-.75)*.07;float edge=mix(.45,.40+.05*sin(uTime*.9+p.x*.25),sea);
    float foam=smoothstep(edge-.05,edge,e)*mix(.45,.75,sea)+sea*smoothstep(.02,0.,abs(e-(.10+.2*fract(uTime*.08))))*.35*(1.-fract(uTime*.08));
