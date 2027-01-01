@@ -1,7 +1,8 @@
 """Prüfen, testen, Version erhöhen, hochladen und warten, bis alles online ist. Ein Befehl für alles:
   python3 werkzeug/veroeffentlichen.py "was sich geändert hat" [--tiere a,b] [--pad] [--test eigener_test.py] [--nur-pruefen]
-Dauert etwa 3 bis 8 Minuten, darum im Hintergrund starten oder mit langem Zeitlimit. Bricht beim ersten Fehler ab, dann ist nichts hochgeladen."""
-import subprocess as sp,sys,re,os,time,json
+--nur-pruefen testet schon vor dem Ok, ohne hochzuladen. Ist danach keine Datei mehr geändert worden, überspringt das Hochladen diese Tests.
+Dauert etwa 2 bis 5 Minuten, nach --nur-pruefen etwa eine. Im Hintergrund starten oder mit langem Zeitlimit. Bricht beim ersten Fehler ab, dann ist nichts hochgeladen."""
+import subprocess as sp,sys,re,os,time,json,hashlib
 W=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.chdir(W);a=sys.argv[1:]
 def opt(n):
     if n in a:i=a.index(n);v=a[i+1];del a[i:i+2];return v
@@ -12,6 +13,15 @@ def lauf(*c,still=False):
     if o and not still:print('   '+o[-1500:].replace('\n','\n   '),flush=True)
     return r.returncode,o
 def halt(t):print('ABGEBROCHEN:',t);sys.exit(1)
+MERK='/tmp/insel-geprueft.json'
+def stand(): # Fingerabdruck aller Dateien außer der Anleitung: gleicher Stand, gleiches Testergebnis
+    h=hashlib.sha256()
+    for f in sorted(set(sp.run(['git','ls-files','-z','-co','--exclude-standard'],capture_output=True,text=True).stdout.split('\0'))):
+        if f and not f.endswith('.md') and os.path.isfile(f):h.update(f.encode()+b'\0'+hashlib.sha256(open(f,'rb').read()).digest())
+    return h.hexdigest()
+def gemerkt():
+    try:return json.load(open(MERK))
+    except (OSError,ValueError):return {}
 tiere=opt('--tiere');eigen=opt('--test');pad=flag('--pad');nur=flag('--nur-pruefen')
 if not a and not nur:halt('Bitte kurz beschreiben, was sich geändert hat.')
 if lauf('git','branch','--show-current',still=True)[1]!='main':halt('nicht auf main')
@@ -26,9 +36,13 @@ for f in dat:
 spiel=[f for f in dat if not f.startswith('werkzeug/') and not f.endswith('.md') and f!='.gitignore']
 tests=([['grundtest.py']] if spiel or nur else [])+([['tiertest.py',tiere]] if tiere else [])+([['padtest.py']] if pad else [])+([[eigen]] if eigen else [])
 for t in tests:
+    name=' '.join(t);vor=stand()
+    if not nur and gemerkt().get(name)==vor:print('2 Test',name,'ist für genau diesen Stand schon bestanden');continue
     print('2 Test',*t,flush=True)
     if lauf(sys.executable,'werkzeug/test/'+t[0],*t[1:])[0]:halt('Test '+t[0]+' ist durchgefallen')
-if nur:sys.exit()
+    if stand()==vor:json.dump({**gemerkt(),name:vor},open(MERK,'w'))
+    else:halt('Während des Tests wurde etwas geändert. Bitte noch einmal prüfen.')
+if nur:print('GEPRÜFT: alles in Ordnung, nichts hochgeladen.');sys.exit()
 if not dat:halt('Es gibt nichts Neues.')
 i=open('index.html',encoding='utf8').read();alt=int(re.search(r'spiel\.js\?v=(\d+)',i)[1]);neu=alt
 if spiel:

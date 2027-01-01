@@ -39,17 +39,17 @@ Reines JavaScript ohne Bauschritt, dazu Three.js in `lib/`. Jede Datei sagt in d
 ## Ändern und veröffentlichen
 1. Ändern. Zwischendurch prüfen: `node werkzeug/wo.cjs --pruefen` (Schreibfehler und doppelte Namen, zwei Sekunden).
 2. `python3 werkzeug/test/schnelltest.py` (15 Sekunden) startet das Spiel und öffnet die Fenster, die zu den geänderten Dateien gehören. Ersetzt den Grundtest nicht.
-3. Bild machen mit `vorschau.py` (siehe unten), ansehen, schicken und auf das Ok warten. Einen eigenen Test nur schreiben, wenn ein Ablauf geprüft werden muss.
-4. Nach dem Ok: `python3 werkzeug/veroeffentlichen.py "was sich geändert hat"` erledigt den Rest: prüfen, Grundtest, Versionsnummer, Commit, Hochladen, warten. Dazu `--tiere forelle,hai` bei Wassertieren, `--pad` bei Menüs oder Steuerung, `--test mein_test.py` für eigene Tests in `werkzeug/test/`. Dauert 3 bis 8 Minuten, also mit langem Zeitlimit oder im Hintergrund starten.
+3. Bild machen mit `vorschau.py` (siehe unten), ansehen, schicken und auf das Ok warten. **Direkt nach dem Schicken, ohne auf das Ok zu warten,** `python3 werkzeug/veroeffentlichen.py --nur-pruefen` laufen lassen (mit denselben Zusätzen wie später beim Hochladen). Es lädt nichts hoch. Danach nichts mehr ändern, sonst wird neu getestet. Einen eigenen Test nur schreiben, wenn ein Ablauf geprüft werden muss.
+4. Nach dem Ok: `python3 werkzeug/veroeffentlichen.py "was sich geändert hat"` erledigt den Rest: prüfen, Grundtest, Versionsnummer, Commit, Hochladen, warten. Dazu `--tiere forelle,hai` bei Wassertieren, `--pad` bei Menüs oder Steuerung, `--test mein_test.py` für eigene Tests in `werkzeug/test/`. Schon bestandene Tests überspringt es, solange sich nichts geändert hat. Dauert 1 bis 5 Minuten, also mit langem Zeitlimit oder im Hintergrund starten.
 5. Bei Fehlern wird nichts hochgeladen. Neue Adressen (`?v=NN`) nie vorher aufrufen, sonst merkt sich der Zwischenspeicher zehn Minuten den alten Stand.
 
 ## Vorschau
 `python3 werkzeug/vorschau.py "aussen:hotel nacht" "innen:cafe" "fenster:lex" "stadt schnee weit" --vergleich`
-Eine Szene ist ein Ort (`insel`, `stadt`, `42,70`, `aussen:`/`innen:` Gebäude oder Bewohner, `fenster:NAME/REITER`, `menue`) plus Zeit, Wetter, Jahreszeit, `nah`/`weit`. `--vergleich` stellt den veröffentlichten Stand links daneben, `--js "code"` stellt Sonderfälle her. Alle Möglichkeiten: ohne Angaben starten. Etwa 10 Sekunden je Szene, Ergebnis in `/tmp/insel-test/blatt_vorschau.jpg`, dem Nutzer bei Bedarf die großen Einzelbilder `v01.png` schicken.
+Eine Szene ist ein Ort (`insel`, `stadt`, `42,70`, `aussen:`/`innen:` Gebäude oder Bewohner, `fenster:NAME/REITER`, `menue`) plus Zeit, Wetter, Jahreszeit, `nah`/`weit`. `--vergleich` stellt den veröffentlichten Stand links daneben, `--js "code"` stellt Sonderfälle her. Alle Möglichkeiten: ohne Angaben starten. Meist reichen ein oder zwei Szenen. Etwa 6 Sekunden je Szene, Ergebnis in `/tmp/insel-test/blatt_vorschau.jpg`, dem Nutzer bei Bedarf die großen Einzelbilder `v01.png` schicken.
 
 ## Testen
 Tests liegen in `werkzeug/test/` (Python mit Playwright), prüfen selbst und enden mit `ERGEBNIS: …`. Bilder landen in `/tmp/insel-test`. Nur das kleine Sammelbild `blatt_*.jpg` ansehen, Einzelbilder nur bei Verdacht.
-- `grundtest.py`: zwei Spieler, laufen, alle Fenster, Packen der Spielstände.
+- `grundtest.py`: zwei Spieler, laufen, alle Fenster, Packen der Spielstände, Neuladen (eine Minute).
 - `tiertest.py forelle,hai`: Bilder aller Wassertiere, Fang, Lexikon, Museumssäle.
 - `padtest.py`: Controller und Steam Deck.
 - Eigene Tests mit `from insel_test import *`, `spielen(...)`, `pruefe(was, ok)`, `bild(seite, name)`, `los(f, 2)`. Zeit und Wetter festhalten: `window.testZeit`, `testUhr`, `testDatum`, `testWetter`.

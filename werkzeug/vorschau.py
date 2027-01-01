@@ -48,7 +48,7 @@ if verg and not alt:
     vor=sp.Popen([sys.executable,os.path.abspath(__file__),*a,*(['--js',js] if js else [])],env={**os.environ,'SPIEL':tmp.name,'VORHER':'1'},stdout=sp.PIPE,text=True)
 import insel_test as I
 def f(g):
-    e=g.evaluate;I.spielen(g,1,'Anna',True);e("window.startOrt=[chars[1].x/T,chars[1].y/T]");stand=0
+    e=g.evaluate;e("$('col').value='#5b8def'");I.spielen(g,1,'Anna',True);e("window.startOrt=[chars[1].x/T,chars[1].y/T]");stand=0
     for n,z in enumerate(szenen,1):
         name=f'v{n:02d}'+('_vorher' if alt else '')
         if z['ort']=='menue':
@@ -60,7 +60,7 @@ def f(g):
             if q:I.pruefe(q,False);continue
             g.mouse.move(640,400)
             for _ in range(abs(z['zoom']-stand)):g.mouse.wheel(0,100 if z['zoom']>stand else -100);g.wait_for_timeout(30)
-            stand=z['zoom'];g.wait_for_timeout(2500 if z['ort'].startswith('fenster') else 7000)
+            stand=z['zoom'];g.wait_for_timeout(2500 if z['ort'].startswith('fenster') else 3500)
         I.bild(g,name)
     if alt:I._bilder.clear()
     elif verg:
