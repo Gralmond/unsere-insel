@@ -18,6 +18,7 @@ def lauf(ids):
         im.save(f'{z}/{i}.webp',quality=84,method=6)
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_page();g.goto('file://'+ORT+'/neu.html');ids=g.evaluate("Object.keys(ART).concat(Object.keys(TIERF))")
+ids=[i for i in ids if os.path.exists(f'{z}/{i}.webp') or len(sys.argv)>1]
 if len(sys.argv)>1:ids=sys.argv[1].split(',')
 ids=[i for i in ids if not i.startswith('fm_')][::-1]
 if __name__=='__main__':
