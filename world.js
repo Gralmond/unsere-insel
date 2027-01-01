@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=65';
-import {modell5} from './modelle5.js?v=65';
-import {modell6} from './modelle6.js?v=65';
-import {modell7,gebaeude7} from './modelle7.js?v=65';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=65';
-import {macheSpiele} from './spiele3d.js?v=65';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=65';
-import {modell9} from './modelle9.js?v=65';
-import {wegSteine} from './modelle10.js?v=65';
-import {modell11} from './modelle11.js?v=65';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=65';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=65';
-import {baukasten} from './modelle3.js?v=65';
+import {kleidung} from './kleider.js?v=66';
+import {modell5} from './modelle5.js?v=66';
+import {modell6} from './modelle6.js?v=66';
+import {modell7,gebaeude7} from './modelle7.js?v=66';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=66';
+import {macheSpiele} from './spiele3d.js?v=66';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=66';
+import {modell9} from './modelle9.js?v=66';
+import {wegSteine} from './modelle10.js?v=66';
+import {modell11} from './modelle11.js?v=66';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=66';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=66';
+import {baukasten} from './modelle3.js?v=66';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -533,12 +533,12 @@ const haarC=new Map();function haarUnterHut(t,h,G0,ps){const key=t+h;if(haarC.ha
   if(m<d+.012){const k=Math.max(.05,m-.014)/d;q.setXYZ(i,x*k/.885,(y*k+.14-.012)/1.03,(z*k-.03)/.97)}}
  q.needsUpdate=true;haarC.set(key,g);return g}
 function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
- const g=new THREE.Group(),L=c.look,skin=L.s,hair=L.c,fit=L.o||0,neo='#2f3a46',ctx={f:c.col,t:tone,haut:L.s,haar:L.c},O=KL.ober[fit]?.(ctx),HO=fit===5?null:KL.hose[L.l]?.(ctx),SU=KL.schuh[L.u]?.(ctx),kleid=fit===1||fit===4||!!O?.schnitt&&O.schnitt!=='jacke',shirt=fit===5?neo:c.col,cream='#fff4dd',denim='#4a78b8',
+ const g=new THREE.Group(),L=c.look,skin=L.s,hair=L.c,fit=L.o||0,neo='#2f3a46',ctx={f:c.col,t:tone,haut:L.s,haar:L.c},O=KL.ober[fit]?.(ctx),HO0=fit===5?null:KL.hose[L.l]?.(ctx),HF=HO0&&(HO0.c||HO0.rock?.[0].c),HO=HO0&&L.lc?{...HO0,c:HO0.c&&faerben([{c:HO0.c}],L.lc,0,HF)[0].c,b:faerben([{c:HO0.b}],L.lc,0,HF)[0].c,l:typeof HO0.l==='function'?s=>faerben(HO0.l(s),L.lc,0,HF):faerben(HO0.l,L.lc,0,HF),p:faerben(HO0.p,L.lc,0,HF),rock:faerben(HO0.rock,L.lc,0,HF)}:HO0,SU0=KL.schuh[L.u]?.(ctx),SU=SU0&&faerben(SU0,L.uc,L.s),kleid=fit===1||fit===4||!!O?.schnitt&&O.schnitt!=='jacke',shirt=fit===5?neo:c.col,cream='#fff4dd',denim=!HO0&&L.lc||'#4a78b8',
   part=(ps,p=g,at,m0=charMat)=>{const m=mesh(build(ps),m0);if(at)m.position.set(...at);p.add(m);return m};
  // Beine: kurze Stummel mit runden Schuhen
- const beinF=HO?HO.c||skin:O?.bein||(fit===1||O?.schnitt&&O.schnitt!=='mantel'&&O.schnitt!=='jacke'?skin:fit===2?denim:fit===5?neo:'#54688c');
+ const beinF=HO?HO.c||skin:O?.bein||(fit===1||O?.schnitt&&O.schnitt!=='mantel'&&O.schnitt!=='jacke'?skin:fit===2?denim:fit===5?neo:L.lc||'#54688c');
  const leg=x=>part([...(HO?.kurz?[{g:cyl(.062,.062,.15,16),c:skin,at:[0,-.045,0]},{g:cyl(.071,.073,.075,16),c:HO.c,at:[0,-.006,0]}]:[{g:cyl(.066,.066,.15,16),c:beinF,at:[0,-.045,0]}]),...(typeof HO?.l==='function'?HO.l(Math.sign(x)):HO?.l||[]),
-  ...(SU||[{g:KL.flach(clay('schuh',[{c:[0,-.128,.045],r:[.077,.06,.098]},{a:[0,-.13,-.012],b:[0,-.105,-.008],r1:.076,r2:.07}],.024,.035)),c:'#8a4f2e'},{g:cyl(1,1,1,22),c:'#5e3420',at:[0,-.185,.024],s:[.079,.026,.125]}])],g,[x,.2,0]);
+  ...(SU||[{g:KL.flach(clay('schuh',[{c:[0,-.128,.045],r:[.077,.06,.098]},{a:[0,-.13,-.012],b:[0,-.105,-.008],r1:.076,r2:.07}],.024,.035)),c:L.uc||'#8a4f2e'},{g:cyl(1,1,1,22),c:L.uc?tone(L.uc,.55):'#5e3420',at:[0,-.185,.024],s:[.079,.026,.125]}])],g,[x,.2,0]);
  const legL=leg(-.08),legR=leg(.08);
  const body=new THREE.Group();body.position.y=.205;g.add(body);
  // Kleidung: glatte Glockenformen mit einem einzigen Zierstreifen
@@ -583,7 +583,7 @@ function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
   blatt:()=>[{g:cap(1,.5),c:'#4f9d4a',at:[0,.115,-.03],rot:[-.1,0,0],s:[.355,.36,.37]},{g:ball(18),c:'#3c7f3a',at:[0,.18,.3],s:[.24,.025,.16]},{g:cyl(.014,.018,.13,8),c:'#6fbf4a',at:[0,.51,-.07]},...[-1,1].map(q=>({g:ball(12),c:'#8fdc5a',at:[q*.095,.6,-.07],rot:[0,0,q*.5],s:[.105,.025,.055]})),{g:ball(10),c:'#ff8b2b',at:[.17,.27,.25],s:[.045,.045,.03]}],
   braum:()=>[{g:ball(20),c:'#7a5230',at:[0,.27,-.02],rot:[-.05,0,0],s:[.375,.125,.38]},{g:cyl(.315,.32,.08,30),c:'#5c3b20',at:[0,.185,-.03]},{g:ball(18),c:'#5c3b20',at:[0,.17,.29],s:[.23,.025,.16]},{g:ball(9),c:'#ffc93d',at:[0,.385,-.02],s:.035},...[0,1,2,3].flatMap(i=>[-1,1].map(q=>({g:ball(7),c:'#ffc93d',at:[.13+q*.02,.225+i*.035,.315-i*.012],rot:[0,0,q*.6],s:[.015,.026,.014]})))],
   krone:()=>[{g:cyl(.215,.195,.1,26),c:'#ffcf3f',at:[0,.375,-.03]},...[0,1,2,3,4,5].flatMap(i=>{const a=i*PI/3+PI/2,x=Math.cos(a)*.2,z=Math.sin(a)*.2-.03;return[{g:new THREE.ConeGeometry(.055,.15,10),c:'#ffcf3f',at:[x,.47,z]},{g:ball(7),c:i%2?'#ef4f6b':'#5cb8ef',at:[x,.555,z],s:.026}]})]};
- const HUT0=hat[L.t]?hat[L.t]():KL.hut[L.t]?.(ctx),HUT=HUT0&&!['blume','schleife','hase','krone'].includes(L.t)&&(deckt||hat[L.t]||/stirn|kranz|koralle/.test(L.t))?HUT0:null;
+ const HUTO=hat[L.t]?hat[L.t]():KL.hut[L.t]?.(ctx),HUT0=HUTO&&faerben(HUTO,L.tc,L.s),HUT=HUT0&&!['blume','schleife','hase','krone'].includes(L.t)&&(deckt||hat[L.t]||/stirn|kranz|koralle/.test(L.t))?HUT0:null;
  const hp=[{g:HUT?haarUnterHut(L.t,hh,HAIR(hh),HUT):HAIR(hh),c:hair,shade:(x,y)=>.86+Math.max(-.12,Math.min(.2,y*.45))}];
  if(L.h===2)for(const s of[-1,1])hp.push({g:ball(10),c:cream,at:[s*.325,-.02,-.07],s:.052},{g:clay('zopf'+s,[{c:[s*.39,-.1,-.07],r:[.085,.105,.085]},{a:[s*.4,-.15,-.07],b:[s*.44,-.3,-.05],r1:.08,r2:.022}],.022,.05),c:hair});
  if(hh===3)hp.push({g:new THREE.TorusGeometry(.095,.028,10,24),c:cream,at:[0,.285,-.085],rot:[Math.PI/2-.2,0,0]});
@@ -607,13 +607,17 @@ function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
  g.traverse(o=>o.castShadow=false);
  const blob=new THREE.Mesh(blobGeo,blobMat);blob.position.set(0,.025,0);blob.renderOrder=2;g.add(blob);
  const tag=document.createElement('div');tag.className='tag';document.body.append(tag);
- g.rotation.order='YXZ';return{blob,g,legL,legR,armL,armR,body,head,eyes,axe,rod,tag,yaw:0,swing:1,acts:0,blink:2}}
+ g.rotation.order='YXZ';return{farben:{t:HUTO?.[0].c,l:HF||(fit===2?denim:beinF===skin?'#54688c':beinF),u:SU0?SU0[0].c:'#8a4f2e'},blob,g,legL,legR,armL,armR,body,head,eyes,axe,rod,tag,yaw:0,swing:1,acts:0,blink:2}}
 const blobGeo=new THREE.PlaneGeometry(.86,.72).rotateX(-Math.PI/2),blobMat=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,6,32,32,32);
  r.addColorStop(0,'rgba(0,0,0,.3)');r.addColorStop(.6,'rgba(0,0,0,.14)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
  return curved(new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}))})();
 // Oben am Ärmel zeigt die Oberfläche in dieselbe Richtung wie der Körper darunter: So verschwindet die Kante im Licht, ohne dass die Schulter schmaler wird.
 function naht(g,s){const p=g.attributes.position,n=g.attributes.normal,c=Math.cos(.4),w=Math.sin(.4)*s;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),X=x*c-y*w+s*.126,Y=x*w+y*c+.328,k=smooth(-.13,.03,y)*smooth(.215,.135,X*s);if(k<=0)continue;
   const u=Math.max(0,(Y-.3)/.106),nx=X/.16*(1-u*.35),ny=u*1.15,nz=z/.88/.16,l=Math.hypot(nx,ny,nz)||1,a=(nx*c+ny*w)/l,b=(-nx*w+ny*c)/l,d=nz/l,N=[n.getX(i)*(1-k)+a*k,n.getY(i)*(1-k)+b*k,n.getZ(i)*(1-k)+d*k],m=Math.hypot(...N)||1;n.setXYZ(i,N[0]/m,N[1]/m,N[2]/m)}}
+// Färbt die Hauptfarbe eines Kleidungsstücks um. Verwandte Töne (Schatten, Saum) wandern mit, Weiß, Gold und Haut bleiben.
+const hslVon=c=>{const h={};C(c).getHSL(h,THREE.SRGBColorSpace);return h};
+function faerben(ps,neu,haut,basis){if(!neu||!ps?.length)return ps;const B=hslVon(basis||ps[0].c),N=hslVon(neu);return ps.map(p=>{if(!p.c||p.c===haut)return p;const q=hslVon(p.c),dh=Math.abs((q.h-B.h+1.5)%1-.5),verwandt=p.c===(basis||ps[0].c)||(B.s<.14?q.s<.14&&Math.abs(q.l-B.l)<.25:dh<.075&&q.s>.14&&Math.abs(q.l-B.l)<.38);
+ return verwandt?{...p,c:'#'+new THREE.Color().setHSL(N.h,Math.min(1,N.s*Math.max(.5,Math.min(1.25,B.s?q.s/B.s:1))),Math.max(.04,Math.min(.97,N.l+(q.l-B.l)*.9)),THREE.SRGBColorSpace).getHexString()}:p})}
 const figs={};document.body.classList.add('menu');
 const lineMat=curved(new THREE.LineBasicMaterial({color:'#ffffff'}));
 const bang=document.createElement('div');bang.className='tag bang';bang.textContent='!';bang.style.display='none';document.body.append(bang);
@@ -984,7 +988,7 @@ window.moebelBild=id=>{if(pics[id])return pics[id];
   const b=new THREE.Box3().setFromObject(o),c=b.getCenter(V(0,0,0)),r=b.getSize(V(0,0,0)).length()/2,fl=itemOf(id)?.e==='r',D=r/Math.sin(12*Math.PI/180)*(itemOf(id)?.92:1.02);
   tc.position.set(c.x+D*(fl?0:.42),c.y+D*(fl?.75:.42),c.z+D*(fl?.66:.8));tc.lookAt(c);tr.render(ts2,tc);pics[id]=tr.domElement.toDataURL();ts2.remove(o);pm.dispose();bm.dispose();return pics[id]}catch(e){return''}};
 
-window.moebelBild.fertig=id=>pics[id];window.figurBild.fertig=(look,col,focus='')=>figPics.get(JSON.stringify([look,col,focus]));
+window.figurProbe=(look,col)=>{const u=window.figurBild(look,col);figPics.delete(JSON.stringify([look,col,'']));return u};const kFarb=new Map();window.kleidFarbe=(l,col)=>{const o={...l,tc:null,lc:null,uc:null},k=JSON.stringify([o,col]);if(!kFarb.has(k)){if(kFarb.size>60)kFarb.clear();const f=makeChar({look:o,col,name:''}),F=f.farben;f.tag.remove();f.g.traverse(m=>{if(m.geometry&&m.geometry!==blobGeo)m.geometry.dispose()});for(const s in F)if(F[s])F[s]='#'+C(F[s]).getHexString();kFarb.set(k,F)}return kFarb.get(k)};window.moebelBild.fertig=id=>pics[id];window.figurBild.fertig=(look,col,focus='')=>figPics.get(JSON.stringify([look,col,focus]));
 // ---------- Kamera und Hauptschleife ----------
 let panX=0,panZ=0;
 // ---------- Stadtplaner: Blick von oben, Teile anheben und versetzen ----------

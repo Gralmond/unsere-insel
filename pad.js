@@ -23,7 +23,7 @@ function padZiele(o){const w=o==='dialog'?padDialog():o==='start'?$('start'):o==
  return[...w.querySelectorAll('button,input,select,a[href],[role=button]')].filter(e=>!e.disabled&&(e.checkVisibility?e.checkVisibility():e.offsetParent)).map(e=>{const r=e.getBoundingClientRect();return{e,x:r.left+r.width/2,y:r.top+r.height/2,r}}).filter(q=>q.r.width>2)}
 function padAuf(q){q.e.scrollIntoView?.({block:'nearest',inline:'nearest'});const r=q.e.getBoundingClientRect();padZeig(r.left+r.width/2,r.top+r.height/2,true)}
 function padSprung(o,dx,dy){const l=padZiele(o);if(!l.length)return;if(!pad.da)return padErst(o);const t=padUnter()?.closest?.('button,input,select,a[href],[role=button]');
- if(t?.type==='range'&&dx){t.value=+t.value+dx*(+t.step||1);t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));return}
+ if(t?.type==='range'&&dx){t.value=+t.value+dx*(+t.dataset.schritt||+t.step||1);t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));return}
  if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))document.activeElement.blur();
  let b=null,bw=1e9;const R=t?t.getBoundingClientRect():{left:pad.x,right:pad.x,top:pad.y,bottom:pad.y};
  for(const q of l){if(q.e===t)continue;const vor=dx?(q.x-pad.x)*dx:(q.y-pad.y)*dy;if(vor<4)continue;const q1=dx?Math.max(0,q.r.top-R.bottom,R.top-q.r.bottom):Math.max(0,q.r.left-R.right,R.left-q.r.right),mitte=dx?Math.abs(q.y-pad.y):Math.abs(q.x-pad.x),w=vor+q1*3+mitte*.35;if(w<bw){bw=w;b=q}}

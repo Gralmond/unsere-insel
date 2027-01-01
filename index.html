@@ -51,7 +51,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 .reihe{display:flex;gap:8px;flex-wrap:wrap}.wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.sterne{color:#e0a11e;font-size:20px}
 .muster{display:block;height:44px;border-radius:9px;background:var(--a);border:1px solid #0002}.muster.streifen{background:repeating-linear-gradient(90deg,var(--a) 0 9px,var(--b) 9px 18px)}.muster.punkte,.muster.kreise,.muster.sterne,.muster.blatt{background:radial-gradient(circle,var(--b) 28%,transparent 31%) 0 0/16px 16px var(--a)}.muster.dielen{background:repeating-linear-gradient(0deg,var(--a) 0 10px,var(--b) 10px 12px)}.muster.fliesen{background:repeating-linear-gradient(0deg,var(--b) 0 1.5px,transparent 1.5px 14px),repeating-linear-gradient(90deg,var(--b) 0 1.5px,transparent 1.5px 14px),var(--a)}.muster.schach{background:repeating-conic-gradient(var(--a) 0 25%,var(--b) 0 50%) 0 0/20px 20px}
 .karteninsel{width:100%;height:auto;border-radius:18px;display:block;margin-bottom:10px}.zeile{display:flex;justify-content:space-between;padding:6px 12px;border-bottom:1px solid #eadfc2}
-.garderobe{display:flex;gap:18px;align-items:flex-start}.spiegel{width:210px;flex:none;border-radius:22px;background:linear-gradient(#cfeefb,#b9e38f);position:sticky;top:0}.schrank{flex:1;min-width:0}.kleider{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}.kleider .mb{width:100px;height:100px}.farben label{display:flex;align-items:center;gap:6px;margin-right:12px}.schrank input[type=color]{width:52px;height:34px;padding:2px}
+.garderobe{display:flex;gap:18px;align-items:flex-start}.spiegel{width:210px;flex:none;border-radius:22px;background:linear-gradient(#cfeefb,#b9e38f);position:sticky;top:0}.schrank{flex:1;min-width:0}.kleider{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}.kleider .mb{width:100px;height:100px}.farbkasten{background:#fff;border-radius:16px;padding:10px 14px;margin:10px 0;display:grid;gap:8px}.farbkasten .reihe{min-height:38px;align-items:center}.farbzeile{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center}.farbprobe{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #e8d9b8}.farbzug{appearance:none;-webkit-appearance:none;width:100%;padding:0;border:0;cursor:pointer;height:16px;border-radius:9px;background:var(--bahn);box-shadow:inset 0 0 0 1px #0002}.farbzug::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #5a3d28;box-shadow:0 2px 5px #0004}.farbzug::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #5a3d28}.farben{flex-wrap:wrap;row-gap:8px}.farben label{display:flex;align-items:center;gap:6px;margin-right:2px}.schrank input[type=color]{width:52px;height:34px;padding:2px}
 @media(max-width:700px){.garderobe{flex-direction:column}.spiegel{position:static;width:140px}}
 #start form{display:grid;gap:12px;max-width:320px;margin:0 auto}#start form label{text-align:left;display:grid;gap:4px}#start form input{width:100%;padding:9px 12px;border-color:#e0cf9f}
 .gross,#start .gross{display:block;width:100%;max-width:320px;margin:8px auto;padding:13px 18px;font-size:18px;background:#8fd488;border-color:#6cbb64}.gross:disabled{background:#e9e2cc;border-color:#d8cba4}#start .link{background:none;border:0;text-decoration:underline;font-size:14px;margin-top:12px}.fehler{color:#b3341f;min-height:1.3em}
@@ -153,38 +153,38 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="s-home" hidden><p id="hello"></p><div class="mleiste"><button id="lookB"><i>👕</i>Figur</button><button id="inviteB"><i>🔗</i>Einladen</button><button class="spielen" id="playB" disabled>▶ Spielen</button><button id="helpB"><i>❓</i>Steuerung</button><button id="outB"><i>🚪</i>Abmelden</button></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./fische.js?v=65"></script>
-<script src="./spiel.js?v=65"></script>
-<script src="./angeln.js?v=65"></script>
-<script src="./haus.js?v=65"></script>
-<script src="./insel.js?v=65"></script>
-<script src="./welt.js?v=65"></script>
-<script src="./werk.js?v=65"></script>
-<script src="./beruf.js?v=65"></script>
-<script src="./fest.js?v=65"></script>
-<script src="./leben.js?v=65"></script>
-<script src="./truhe.js?v=65"></script>
-<script src="./menu.js?v=65"></script>
-<script src="./bewohner.js?v=65"></script>
-<script src="./tiere.js?v=65"></script>
-<script src="./hotel.js?v=65"></script>
-<script src="./nachbarn.js?v=65"></script>
-<script src="./laeden.js?v=65"></script>
-<script src="./gemaelde.js?v=65"></script>
-<script src="./kunst.js?v=65"></script>
-<script src="./forscher.js?v=65"></script>
-<script src="./erfolge.js?v=65"></script>
-<script src="./stile.js?v=65"></script>
-<script src="./karte.js?v=65"></script>
-<script src="./sichern.js?v=65"></script>
-<script src="./spiele.js?v=65"></script>
-<script src="./kaffee.js?v=65"></script>
-<script src="./boden.js?v=65"></script>
-<script src="./stadt.js?v=65"></script>
-<script src="./wege.js?v=65"></script>
-<script src="./post.js?v=65"></script>
-<script src="./garten.js?v=65"></script>
-<script src="./foto.js?v=65"></script>
+<script src="./fische.js?v=66"></script>
+<script src="./spiel.js?v=66"></script>
+<script src="./angeln.js?v=66"></script>
+<script src="./haus.js?v=66"></script>
+<script src="./insel.js?v=66"></script>
+<script src="./welt.js?v=66"></script>
+<script src="./werk.js?v=66"></script>
+<script src="./beruf.js?v=66"></script>
+<script src="./fest.js?v=66"></script>
+<script src="./leben.js?v=66"></script>
+<script src="./truhe.js?v=66"></script>
+<script src="./menu.js?v=66"></script>
+<script src="./bewohner.js?v=66"></script>
+<script src="./tiere.js?v=66"></script>
+<script src="./hotel.js?v=66"></script>
+<script src="./nachbarn.js?v=66"></script>
+<script src="./laeden.js?v=66"></script>
+<script src="./gemaelde.js?v=66"></script>
+<script src="./kunst.js?v=66"></script>
+<script src="./forscher.js?v=66"></script>
+<script src="./erfolge.js?v=66"></script>
+<script src="./stile.js?v=66"></script>
+<script src="./karte.js?v=66"></script>
+<script src="./sichern.js?v=66"></script>
+<script src="./spiele.js?v=66"></script>
+<script src="./kaffee.js?v=66"></script>
+<script src="./boden.js?v=66"></script>
+<script src="./stadt.js?v=66"></script>
+<script src="./wege.js?v=66"></script>
+<script src="./post.js?v=66"></script>
+<script src="./garten.js?v=66"></script>
+<script src="./foto.js?v=66"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};gartenInit();
@@ -446,7 +446,7 @@ function hud(){
 // Die 3D-Welt steht in world.js
 $('col').value=['#ff8a5c','#5c93ee','#ffc33d','#4fbf8b','#e8628a','#9a7be0'][Math.floor(Math.random()*6)];
 let extra={}; // zuletzt getragene Accessoires
-try{const me=JSON.parse(localStorage.getItem('insel-ich'));if(me){$('name').value=me.name;$('col').value=me.col;if(me.look){$('hs').value=me.look.h;$('hc').value=me.look.c;$('sk').value=me.look.s;if(me.look.o>2&&cloth('o',me.look.o))$('of').append(new Option(cloth('o',me.look.o).n,me.look.o));$('of').value=me.look.o||0;extra={l:me.look.l,u:me.look.u,t:me.look.t,g:me.look.g,b:me.look.b}}}}catch(e){}
+try{const me=JSON.parse(localStorage.getItem('insel-ich'));if(me){$('name').value=me.name;$('col').value=me.col;if(me.look){$('hs').value=me.look.h;$('hc').value=me.look.c;$('sk').value=me.look.s;if(me.look.o>2&&cloth('o',me.look.o))$('of').append(new Option(cloth('o',me.look.o).n,me.look.o));$('of').value=me.look.o||0;extra={l:me.look.l,u:me.look.u,t:me.look.t,g:me.look.g,b:me.look.b,...eigenFarben(me.look)}}}}catch(e){}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>startGame(+b.dataset.m));
 function startGame(p){
  if(!ready)return say('Die Insel lädt noch …');
@@ -491,7 +491,7 @@ function connect(){
 $('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('karte')};setupMenu();
 bar();hud();
 </script>
-<script src="./pad.js?v=65"></script>
+<script src="./pad.js?v=66"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=65"></script>
+<script type="module" src="./world.js?v=66"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

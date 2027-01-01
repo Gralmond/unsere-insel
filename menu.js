@@ -43,7 +43,7 @@ const newCode=()=>[...crypto.getRandomValues(new Uint8Array(20))].map(v=>(v%36).
 function setIsland(c){island=c;history.replaceState(null,'','#'+c);try{localStorage.setItem('insel-code',c)}catch(e){}}
 // nach dem Laden des Spielstands: Eingaben mit der eigenen Figur füllen
 function fillLook(){if(!mySlot||mode||fillLook.done)return;fillLook.done=true;const s=stats[mySlot];
- if(s.name){$('name').value=s.name;if(s.col)$('col').value=s.col;const l=chars[mySlot].look;$('hs').value=l.h;$('hc').value=l.c;$('sk').value=l.s;if(l.o>2)$('of').append(new Option(cloth('o',l.o).n,l.o));$('of').value=l.o||0;extra={l:l.l,u:l.u,t:l.t,g:l.g,b:l.b};
+ if(s.name){$('name').value=s.name;if(s.col)$('col').value=s.col;const l=chars[mySlot].look;$('hs').value=l.h;$('hc').value=l.c;$('sk').value=l.s;if(l.o>2)$('of').append(new Option(cloth('o',l.o).n,l.o));$('of').value=l.o||0;extra={l:l.l,u:l.u,t:l.t,g:l.g,b:l.b,...eigenFarben(l)};
   note('hello','Willkommen zurück, '+s.name+'!')}
  else{$('name').value='';extra={};note('hello','Schön, dass du da bist! Gestalte zuerst deine Figur.');screen('home','look')}
  $('playB').disabled=false}
