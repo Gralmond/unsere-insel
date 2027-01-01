@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=60';
-import {modell5} from './modelle5.js?v=60';
-import {modell6} from './modelle6.js?v=60';
-import {modell7,gebaeude7} from './modelle7.js?v=60';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=60';
-import {macheSpiele} from './spiele3d.js?v=60';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=60';
-import {modell9} from './modelle9.js?v=60';
-import {wegSteine} from './modelle10.js?v=60';
-import {modell11} from './modelle11.js?v=60';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=60';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=60';
-import {baukasten} from './modelle3.js?v=60';
+import {kleidung} from './kleider.js?v=61';
+import {modell5} from './modelle5.js?v=61';
+import {modell6} from './modelle6.js?v=61';
+import {modell7,gebaeude7} from './modelle7.js?v=61';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=61';
+import {macheSpiele} from './spiele3d.js?v=61';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=61';
+import {modell9} from './modelle9.js?v=61';
+import {wegSteine} from './modelle10.js?v=61';
+import {modell11} from './modelle11.js?v=61';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=61';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=61';
+import {baukasten} from './modelle3.js?v=61';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -855,7 +855,7 @@ function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle'|
   else if(saal==='fisch'||saal[1]==='_'){const da=w=>FISH.filter(f=>f.w===w),z=q=>ausg(q.id),S1=saal[1]==='_'?saal[2]:'';
    if(saal==='fisch')for(const k in FTOR)plakette(FSAAL[k].n,FTOR[k]+1,3.0,.42,2.8,-.4);
    // Aquarien: Schwimmer ziehen ihre Bahnen, Krebse, Muscheln und Schnecken bleiben am Boden
-   const boden={r:'krebs signal wollhand bachfloh perlm feuersal riesensal groppe',x:'assel schlangst seefeder giesskan roehrenw segelfl yeti huepf riesenkr schuppenf fledermf dreibein',m:''},wasser=(b,h,d,x,y,zz,c,o)=>{ // ein Körper statt einzelner Scheiben: so färbt er alles darin gleich stark
+   const boden={r:'krebs signal wollhand bachfloh perlm feuersal riesensal groppe',x:'assel schlangst seefeder giesskan roehrenw segelfl yeti huepf riesenkr schuppenf dreibein',m:''},wasser=(b,h,d,x,y,zz,c,o)=>{ // ein Körper statt einzelner Scheiben: so färbt er alles darin gleich stark
      const m=new THREE.Mesh(new THREE.BoxGeometry(b,h,d),curved(new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false})));m.position.set(x,y+h/2,zz);m.renderOrder=6;g.add(m);
      const wl=[...Array(Math.round(b*d*.55))].map((_,i)=>{const u=dice('wl'+i+c,1000)/1000*b,v=dice('wv'+i+c,1000)/1000*d,l=.3+dice('wz'+i,10)*.05;return`<path d="M${u.toFixed(2)} ${v.toFixed(2)}q${l/4} -.07 ${l/2} 0t${l/2} 0" fill="none" stroke="#fff" stroke-width=".035" stroke-linecap="round" opacity="${.35+i%3*.15}"/>`}).join(''),
       q=new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:ladeTex('welle'+c,'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${b*64}" height="${d*64}" viewBox="0 0 ${b} ${d}"><rect width="${b}" height="${d}" fill="#dff6ff" opacity=".1"/><rect x=".04" y=".04" width="${b-.08}" height="${d-.08}" fill="none" stroke="#f2fcff" stroke-width=".06" opacity=".75"/>${wl}</svg>`),Math.round(b*64),Math.round(d*64)),transparent:true,depthWrite:false})));q.scale.set(b,d,1);q.rotation.x=-Math.PI/2;q.position.set(x,y+h+.006,zz);q.renderOrder=7;g.add(q)},groesse3=f=>Math.min(1.2,.36+Math.sqrt(f.max)*.036);

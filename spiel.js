@@ -3,7 +3,8 @@
 
 // ---------- Fische ----------
 // id, Name, Gewässer (r Fluss, t Teich, m Meer), Seltenheit 1-4, kleinste/größte Länge in cm, Preis, Zeit ('' immer, n nachts, d tagsüber), Zeichnung
-const FISH=[
+// FISHNR ist die vollständige Liste für die Nummern im Spielstand, FISH enthält nur Arten, die es im Spiel gibt
+const FISHNR=[
  ['stichling','Stichling','r',1,4,9,6,''],
  ['forelle','Bachforelle','r',1,20,55,12,''],
  ['barbe','Barbe','r',1,25,80,13,''],
@@ -50,7 +51,7 @@ const FISH=[
  ['perlboot','Perlboot','b',3,12,26,120,''],
  ['riesenmuschel','Riesenmuschel','b',4,60,130,280,''],
  ['goldstern','Goldener Seestern','b',4,12,30,320,'']
-].map(a=>({id:a[0],n:a[1],w:a[2],r:a[3],min:a[4],max:a[5],p:a[6],t:a[7]})).concat(NEUEFISCHE);
+].map(a=>({id:a[0],n:a[1],w:a[2],r:a[3],min:a[4],max:a[5],p:a[6],t:a[7]})).concat(NEUEFISCHE),FISH=FISHNR.filter(f=>!f.weg);
 const fishOf=id=>FISH.find(f=>f.id===id);
 const WATER_NAME={r:'Fluss',t:'Teich',m:'Meer',b:'Meeresboden'},RARE=['','Häufig','Ungewöhnlich','Selten','Legendär'];
 const waterAt=(x,y)=>landmap[x+'_'+y]==='w'?'t':!land(x,y)?'m':y>=48?'t':(x-27)**2/9+(y-10)**2/5<1?'t':'r';

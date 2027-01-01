@@ -194,10 +194,10 @@ function fischSeite(f){const r=recOf(f.id),I=FINFO[f.id]||{},p=+mode,L=FISH.filt
 // ---------- Köder und Ruten im Laden ----------
 const rutenReihe=(p,r,kauf,ab)=>{const i=RODS.indexOf(r);return row('🎣',r.n,r.d,hatRute(p,r)?el('span',{className:'ok'},'✓ gekauft'):ab||(i<4&&i>(stats[p].rod||0)+1?el('span',{className:'zu'},'erst '+RODS[i-1].n):kauf(s=>{if(i<4)s.rod=i;else s.got['rd:'+r.id]=1;s.ang=r.id;say(r.n+' gekauft! Sie ist schon in deiner Hand.',2500)})))};
 // Spielerdaten klein halten: ab einer gewissen Größe werden die Zählerlisten als Text gespeichert
-// Fische stehen dann je Art in einem kurzen Eintrag: Nummer, Bestand, Museum, Rekord. Neue Arten kommen in FISH immer ans Ende, damit die Nummern gleich bleiben
+// Fische stehen dann je Art in einem kurzen Eintrag: Nummer, Bestand, Museum, Rekord. Neue Arten kommen in FISHNR immer ans Ende, entfernte bekommen weg=1, damit die Nummern gleich bleiben
 const GEPACKT=['got','spent','rec'],z36=v=>Math.round(v).toString(36);
 function packe(d){if(JSON.stringify(d).length<7500)return d;const o={...d,got:{...d.got},spent:{...d.spent},rec:{...d.rec}},fx=[];
- FISH.forEach((f,i)=>{const a='f:'+f.id,m='mu:'+f.id,n=(o.got[a]||0)-(o.spent[a]||0),r=o.rec[f.id];if(!n&&!o.got[m]&&!r)return;fx.push([z36(i),n?z36(n):'',o.got[m]?1:'',...(r?r.map(z36):[])].join(','));delete o.got[a];delete o.spent[a];delete o.got[m];delete o.rec[f.id]});
+ FISHNR.forEach((f,i)=>{const a='f:'+f.id,m='mu:'+f.id,n=(o.got[a]||0)-(o.spent[a]||0),r=o.rec[f.id];if(!n&&!o.got[m]&&!r)return;fx.push([z36(i),n?z36(n):'',o.got[m]?1:'',...(r?r.map(z36):[])].join(','));delete o.got[a];delete o.spent[a];delete o.got[m];delete o.rec[f.id]});
  o.fx=fx.join(';');for(const k of GEPACKT)o[k]=Object.entries(o[k]).map(([a,b])=>a+'='+(Array.isArray(b)?b.join(','):b)).join(';');return o}
 function entpacke(d){if(!d||!GEPACKT.some(k=>typeof d[k]==='string'))return d;const o={...d};for(const k of GEPACKT)if(typeof o[k]==='string')o[k]=Object.fromEntries(o[k].split(';').filter(Boolean).map(q=>{const i=q.lastIndexOf('='),v=q.slice(i+1);return[q.slice(0,i),v.includes(',')?v.split(',').map(Number):Number(v)]}));
- if(typeof o.fx==='string')for(const q of o.fx.split(';')){const[i,n,m,...r]=q.split(','),f=FISH[parseInt(i,36)];if(!f)continue;const N=n?parseInt(n,36):0;if(N>0)o.got['f:'+f.id]=N;if(N<0)o.spent['f:'+f.id]=-N;if(m)o.got['mu:'+f.id]=1;if(r.length)o.rec[f.id]=r.map(v=>parseInt(v,36))}delete o.fx;return o}
+ if(typeof o.fx==='string')for(const q of o.fx.split(';')){const[i,n,m,...r]=q.split(','),f=FISHNR[parseInt(i,36)];if(!f)continue;const N=n?parseInt(n,36):0;if(N>0)o.got['f:'+f.id]=N;if(N<0)o.spent['f:'+f.id]=-N;if(m)o.got['mu:'+f.id]=1;if(r.length)o.rec[f.id]=r.map(v=>parseInt(v,36))}delete o.fx;return o}
