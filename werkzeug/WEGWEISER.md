@@ -18,7 +18,7 @@ RAND bton bfl korn stein linie asphalt marke reihen raster2 fisch natur2 bstern 
 anteil zahl gemMus fischBek stufeAb freunde ladenVoll steht2 spieleSum fangSum ERFOLGE erfAlle erfDa erfOk erfOffen erfHolen KOMP kompFertig kompDa kompHolen balken erfView heuteView hatSammler sammlerReihe sammeln lautZiel lautSetzen lautView
 
 **fest.js** Silvester auf der Insel: Countdown, Feuerwerk, Schnee, Wunderkerzen. Richtet sich nach der echten Uhr.
-festJetzt fest festRest schauAn raketeLos schauTakt eigeneRakete raketeNetz knallTon himmelAn restText festTakt festGabe
+festJetzt fest schneeAn schneeWahl festRest schauAn raketeLos schauTakt eigeneRakete raketeNetz knallTon himmelAn restText festTakt festGabe
 
 **fische.js** Wassertiere: Daten der neueren Arten, die sechs Stufen und der Rahmen um die Bilder. Die Bilder selbst liegen in fische/ID.webp.
 neu fischMass STUFEN sternS stufenTeile svgBild fischUrl fischNochmal fischRahmen fischVor

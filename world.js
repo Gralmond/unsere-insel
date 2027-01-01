@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=68';
-import {modell5} from './modelle5.js?v=68';
-import {modell6} from './modelle6.js?v=68';
-import {modell7,gebaeude7} from './modelle7.js?v=68';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=68';
-import {macheSpiele} from './spiele3d.js?v=68';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=68';
-import {modell9} from './modelle9.js?v=68';
-import {wegSteine} from './modelle10.js?v=68';
-import {modell11} from './modelle11.js?v=68';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=68';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=68';
-import {baukasten} from './modelle3.js?v=68';
+import {kleidung} from './kleider.js?v=69';
+import {modell5} from './modelle5.js?v=69';
+import {modell6} from './modelle6.js?v=69';
+import {modell7,gebaeude7} from './modelle7.js?v=69';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=69';
+import {macheSpiele} from './spiele3d.js?v=69';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=69';
+import {modell9} from './modelle9.js?v=69';
+import {wegSteine} from './modelle10.js?v=69';
+import {modell11} from './modelle11.js?v=69';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=69';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=69';
+import {baukasten} from './modelle3.js?v=69';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -742,7 +742,7 @@ const uReg={value:0},uMitte={value:V(0,0,0)},regen=(()=>{const n=1700,p=new Floa
  const o=new THREE.LineSegments(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:time,uReg,uMitte,uLicht},vertexShader:`attribute float e;uniform float uTime;uniform vec3 uMitte;void main(){vec3 b=vec3(26.,11.,24.),q=position+vec3(-uTime*2.2,-uTime*15.,0.)-uMitte;q=mod(q,b)-vec3(13.,1.5,15.)+uMitte;q+=e*vec3(.075,.52,0.);gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,
   fragmentShader:'uniform float uReg;uniform vec3 uLicht;void main(){gl_FragColor=vec4(vec3(.75,.87,1.)*(.35+.65*uLicht.x),.72*uReg);}'}));o.frustumCulled=false;o.renderOrder=6;o.visible=false;scene.add(o);return o})();
 const lm=new THREE.Matrix4(),lq=new THREE.Quaternion();
-function drawWetter(t,dt,home,p,wd){const n=nachtK(),rg=wetterK('regen'),nb=wetterK('nebel');uTag.value=home?1:0;uReg.value=rg;regen.visible=!home&&rg>.02;uSchnee.value=home?0:uSchneeB.value=fest().tag?1:0;drawFest(t,dt,home,p,wd);const su=sky.material.uniforms;
+function drawWetter(t,dt,home,p,wd){const n=nachtK(),rg=wetterK('regen'),nb=wetterK('nebel');uTag.value=home?1:0;uReg.value=rg;regen.visible=!home&&rg>.02&&!schneeAn();uSchnee.value=home?0:uSchneeB.value=schneeAn()?1:0;drawFest(t,dt,home,p,wd);const su=sky.material.uniforms;
  if(home)return;let L=mischL(LU.tag,LU.nacht,n);L=mischL(L,LU.rot,n*(1-n)*4*.85*(1-Math.max(rg,nb)*.8));const dunkel=1-n*.84;L=mischL(L,malL(LU.regen,dunkel),rg*.92);L=mischL(L,malL(LU.nebel,dunkel),nb*.92);
  su.cH.value.set(...L.H);su.cU.value.set(...L.U);su.cO.value.set(...L.O);su.cW.value.set(...L.W);su.uWo.value=L.w;su.uN.value=n*(1-Math.max(rg,nb));uHaze.value.setRGB(...L.D);scene.fog.color.setRGB(...L.D);uLicht.value.set(...L.L);uTag.value=L.r;
  hemi.intensity=L.h;hemi.color.setRGB(...L.hc);sun.intensity=L.s;sun.color.setRGB(...L.sc);haze.value=scene.fog.near=wd+17-nb*21;scene.fog.far=wd+53-nb*46-rg*12;
@@ -1049,7 +1049,7 @@ const flocken=(()=>{const n=900,a=[],e=[];for(let i=0;i<n;i++){a.push(dice('fla'
  const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:time,uMitte,uLicht,uS:{value:1}},vertexShader:`attribute float e;uniform float uTime,uS;uniform vec3 uMitte;void main(){vec3 b=vec3(26.,11.,24.),q=position+vec3(sin(uTime*.6+e*40.)*.7+uTime*.25,-uTime*(.7+e*.5),cos(uTime*.5+e*30.)*.5)-uMitte;q=mod(q,b)-vec3(13.,1.,15.)+uMitte;vec4 m=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*m;gl_PointSize=uS*(.045+e*.045)/-m.z;}`,
   fragmentShader:'uniform vec3 uLicht;void main(){float a=smoothstep(.5,.15,length(gl_PointCoord-.5));gl_FragColor=vec4(vec3(1.)*(.55+.45*uLicht.x),a*.85);}'}));m.frustumCulled=false;m.renderOrder=7;m.visible=false;scene.add(m);return m})();
 let blitz=0;const blitzF=new THREE.Color(),kr=V(0,0,0),ko=V(0,0,0),kh=V(0,0,0);
-function drawFest(t,dt,home,p,wd){const T0=window.testFw??performance.now()/1000,ps=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));flocken.visible=!home&&fest().tag&&!himmel;flocken.material.uniforms.uS.value=ps;blitz=Math.max(0,blitz-dt*2.2);
+function drawFest(t,dt,home,p,wd){const T0=window.testFw??performance.now()/1000,ps=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));flocken.visible=!home&&schneeAn()&&!himmel;flocken.material.uniforms.uS.value=ps;blitz=Math.max(0,blitz-dt*2.2);
  raketen=raketen.filter(r=>T0-r.t<4.2);const e=camera.matrixWorld.elements;kr.set(e[0],e[1],e[2]).normalize();ko.set(e[4],e[5],e[6]).normalize();
  FWK.forEach((m,i)=>{const r=raketen[i];m.visible=!!r&&!home;if(!r||home)return;const U=m.material.uniforms,u=T0-r.t;
   if(!r.P){if(r.x!=null){const y=heightAt(r.x,r.z);r.V=V(r.x,y+.2,r.z);r.P=V(r.x+(r.c%3-1)*.5,y+(himmel?5.2:3.6),r.z-(himmel?3.5:1.6));r.R=himmel?2.6:1.7}

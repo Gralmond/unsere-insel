@@ -3,6 +3,10 @@ const festJetzt=()=>new Date(Date.now()+(window.testDatum||0));
 let festM={t:-1e9};
 // tag: 31.12. oder 1.1. (Schnee) · nacht: ab 18 Uhr bis 2 Uhr ist auf der Insel durchgehend klare Nacht
 function fest(){const n=performance.now();if(n-festM.t<500)return festM;const d=festJetzt(),m=d.getMonth(),t=d.getDate(),h=d.getHours(),s=m===11&&t===31,j=m===0&&t===1,y=d.getFullYear()+(s?1:0),um=+new Date(y,0,1);return festM={t:n,tag:s||j,vor:s,neu:j,nacht:s&&h>=18||j&&h<2,jahr:y,um}}
+// Schnee: von selbst nur an Silvester und Neujahr, mit dem Schalter im Menü jederzeit ('an'/'aus', leer = von selbst). Gilt nur an diesem Gerät und ändert nur das Aussehen.
+let schneeW='';try{schneeW=localStorage.getItem('insel-schnee')||'';if(schneeW==='aus'&&!fest().tag)schneeW=''}catch(e){}
+const schneeAn=()=>schneeW?schneeW==='an':!!fest().tag;
+function schneeWahl(an){schneeW=an===!!fest().tag&&!an?'':an?'an':'aus';try{localStorage.setItem('insel-schnee',schneeW)}catch(e){}}
 const festRest=()=>fest().um-festJetzt(); // Millisekunden bis Mitternacht
 // Zeiten der großen Schau: jede halbe Stunde kurz, um Mitternacht eine Viertelstunde
 function schauAn(){const F=fest();if(!F.nacht)return 0;const r=-festRest();if(r>=0&&r<9e5)return r<9e4?3:2;const d=festJetzt(),s=(d.getMinutes()%30)*60+d.getSeconds();return s<90?1:0}
