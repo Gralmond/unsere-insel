@@ -7,6 +7,7 @@ Spieladresse: https://gralmond.github.io/unsere-insel/ · Jeder Push auf `main` 
 - Auf Deutsch antworten, kurz und ohne Fachbegriffe. Die Auftraggeber programmieren nicht; die Technik ist deine Sache.
 - Auch alle Texte im Spiel sind auf Deutsch, freundlich und mit leisem Humor.
 - Neue Ideen erst als Liste oder Bild vorschlagen, kleine klare Wünsche einfach umsetzen. Bei Geschmacksfragen zwei bis fünf gezeichnete Varianten zeigen.
+- **Erst Bild, dann Ok, dann hochladen.** Jede Änderung am Spiel zuerst nur hier umsetzen, ein Bild schicken (`vorschau.py`, am besten mit `--vergleich`) und auf das Ok warten. Was man nicht sieht (Töne, Abläufe), kurz beschreiben und genauso warten. Ein Ok gilt nur für das Gezeigte.
 - Nach einer Veröffentlichung immer sagen: Menü (Esc, am Deck ☰) → „🔄 Speichern und neu laden“.
 
 ## Niemals
@@ -37,9 +38,14 @@ Reines JavaScript ohne Bauschritt, dazu Three.js in `lib/`. Jede Datei sagt in d
 
 ## Ändern und veröffentlichen
 1. Ändern. Zwischendurch prüfen: `node werkzeug/wo.cjs --pruefen` (Schreibfehler und doppelte Namen, zwei Sekunden).
-2. Bei sichtbaren Änderungen einen kleinen eigenen Test schreiben und das Sammelbild ansehen.
-3. `python3 werkzeug/veroeffentlichen.py "was sich geändert hat"` erledigt den Rest: prüfen, Grundtest, Versionsnummer, Commit, Hochladen, warten. Dazu `--tiere forelle,hai` bei Wassertieren, `--pad` bei Menüs oder Steuerung, `--test mein_test.py` für eigene Tests in `werkzeug/test/`. Dauert 3 bis 8 Minuten, also mit langem Zeitlimit oder im Hintergrund starten.
-4. Bei Fehlern wird nichts hochgeladen. Neue Adressen (`?v=NN`) nie vorher aufrufen, sonst merkt sich der Zwischenspeicher zehn Minuten den alten Stand.
+2. `python3 werkzeug/test/schnelltest.py` (15 Sekunden) startet das Spiel und öffnet die Fenster, die zu den geänderten Dateien gehören. Ersetzt den Grundtest nicht.
+3. Bild machen mit `vorschau.py` (siehe unten), ansehen, schicken und auf das Ok warten. Einen eigenen Test nur schreiben, wenn ein Ablauf geprüft werden muss.
+4. Nach dem Ok: `python3 werkzeug/veroeffentlichen.py "was sich geändert hat"` erledigt den Rest: prüfen, Grundtest, Versionsnummer, Commit, Hochladen, warten. Dazu `--tiere forelle,hai` bei Wassertieren, `--pad` bei Menüs oder Steuerung, `--test mein_test.py` für eigene Tests in `werkzeug/test/`. Dauert 3 bis 8 Minuten, also mit langem Zeitlimit oder im Hintergrund starten.
+5. Bei Fehlern wird nichts hochgeladen. Neue Adressen (`?v=NN`) nie vorher aufrufen, sonst merkt sich der Zwischenspeicher zehn Minuten den alten Stand.
+
+## Vorschau
+`python3 werkzeug/vorschau.py "aussen:hotel nacht" "innen:cafe" "fenster:lex" "stadt schnee weit" --vergleich`
+Eine Szene ist ein Ort (`insel`, `stadt`, `42,70`, `aussen:`/`innen:` Gebäude oder Bewohner, `fenster:NAME/REITER`, `menue`) plus Zeit, Wetter, Jahreszeit, `nah`/`weit`. `--vergleich` stellt den veröffentlichten Stand links daneben, `--js "code"` stellt Sonderfälle her. Alle Möglichkeiten: ohne Angaben starten. Etwa 10 Sekunden je Szene, Ergebnis in `/tmp/insel-test/blatt_vorschau.jpg`, dem Nutzer bei Bedarf die großen Einzelbilder `v01.png` schicken.
 
 ## Testen
 Tests liegen in `werkzeug/test/` (Python mit Playwright), prüfen selbst und enden mit `ERGEBNIS: …`. Bilder landen in `/tmp/insel-test`. Nur das kleine Sammelbild `blatt_*.jpg` ansehen, Einzelbilder nur bei Verdacht.

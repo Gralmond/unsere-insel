@@ -5,7 +5,7 @@ Bilder landen in $BILDER (Vorgabe /tmp/insel-test), alle zusammen klein in blatt
 import os,sys,math
 from PIL import Image,ImageDraw,ImageStat
 from playwright.sync_api import sync_playwright
-HIER=os.path.dirname(os.path.abspath(__file__));SPIEL=os.path.normpath(HIER+'/../..')+'/'
+HIER=os.path.dirname(os.path.abspath(__file__));SPIEL=os.path.normpath(os.environ.get('SPIEL',HIER+'/../..'))+'/'
 BILDER=os.environ.get('BILDER','/tmp/insel-test')+'/';os.makedirs(BILDER,exist_ok=True)
 # Ersatz für Supabase: speichert nur im Testbrowser, zwei Fenster reden über BroadcastChannel miteinander
 FAKE=r"""window.supabase={createClient(){const K=()=>JSON.parse(localStorage.getItem('konten')||'{}'),me=()=>sessionStorage.getItem('ich');return{removeChannel:async()=>{},auth:{getSession:async()=>({data:{session:me()?{user:{email:me()}}:null}}),signInWithPassword:async({email,password})=>{if(password!=='geheim123')return{error:{message:'Invalid login credentials'}};sessionStorage.setItem('ich',email);return{}},signOut:async()=>sessionStorage.removeItem('ich'),updateUser:async()=>({})},rpc(f,a){if(f!=='load_island')return this.rpc1(f,a);const q={v:'',gt(c,v){q.v=v;return q},order(){q.o=1;return q},limit(){return q},then(ok,no){return new Promise(r=>setTimeout(()=>{let l=Object.entries(JSON.parse(localStorage.getItem('fake')||'{}')).map(([path,data])=>({path,data}));if(q.o)l.sort((x,y)=>x.path<y.path?-1:1);l=l.filter(x=>x.path>q.v).slice(0,1000);r({data:l})},20)).then(ok,no)}};return q},rpc1:async(f,a)=>{const k=K();if(f==='my_island')return{data:k[me()]?[k[me()]]:[]};if(f==='join_island'){if(Object.values(k).some(q=>q.island===a.p_island&&q.slot===a.p_slot))return{error:{message:'SCHON_VERGEBEN'}};k[me()]={island:a.p_island,slot:a.p_slot};localStorage.setItem('konten',JSON.stringify(k));return{}}if(f==='island_info'){const d=JSON.parse(localStorage.getItem('fake')||'{}');return{data:[1,2].map(s=>({slot:s,name:d['players/p'+s]?.name||null,taken:Object.values(k).some(q=>q.island===a.p_island&&q.slot===s)}))}}const db=JSON.parse(localStorage.getItem('fake')||'{}');
@@ -32,7 +32,7 @@ STADT=r"""()=>{const s=stats[1];Object.assign(s.got,{coin:900000,wood:20000,ston
  [[1,2,31,59],[2,0,33,59],[3,4,35,59],[4,3,37,59],[5,1,47,59],[1,3,49,59]].forEach(([m,f,x,y],i)=>setTile(x,y,{k:'house',m,f,w:i+1,u:i}));
  for(let x=30;x<36;x++)setTile(x,77,{k:'fence',a:['weiss','mauer','ziegel'][Math.floor((x-30)/2)]})}"""
 TYP={'html':'text/html','js':'text/javascript','webp':'image/webp','css':'text/css'}
-_bilder=[];_falsch=[]
+_bilder=[];_falsch=[];SPALTEN=[0]
 def pruefe(was,ok,mehr=''):
     if not ok:_falsch.append(was)
     if not ok or mehr:print('  ok ' if ok else '  FALSCH ',was,mehr,flush=True)
@@ -40,7 +40,7 @@ def pruefe(was,ok,mehr=''):
 def los(fn,n=1,groesse=(1280,800)):
     with sync_playwright() as p:
         b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-        ctx=b.new_context(viewport={'width':groesse[0],'height':groesse[1]});fehler=[];ctx.add_init_script("localStorage.getItem('insel-grafik')||localStorage.setItem('insel-grafik','2')")
+        ctx=b.new_context(viewport={'width':groesse[0],'height':groesse[1]});fehler=[];ctx.add_init_script("localStorage.getItem('insel-grafik')||localStorage.setItem('insel-grafik','"+os.environ.get('GRAFIK','2')+"')")
         def datei(r):
             f=r.request.url.split('insel.test/')[1].split('#')[0].split('?')[0] or 'index.html'
             if not os.path.exists(SPIEL+f):fehler.append('fehlt: '+f);return r.fulfill(status=404,body='')
@@ -59,7 +59,7 @@ def los(fn,n=1,groesse=(1280,800)):
     sys.exit(1 if l or _falsch else 0)
 def blatt():
     if not _bilder:return
-    n=len(_bilder);c=min(5,math.ceil(math.sqrt(n)));w=1500//max(c,2);g=Image.open(BILDER+_bilder[0]+'.png');h=w*g.height//g.width;im=Image.new('RGB',(w*c,(h+14)*math.ceil(n/c)),(30,34,50));d=ImageDraw.Draw(im)
+    n=len(_bilder);c=SPALTEN[0] or min(5,math.ceil(math.sqrt(n)));w=1500//max(c,2);g=Image.open(BILDER+_bilder[0]+'.png');h=w*g.height//g.width;im=Image.new('RGB',(w*c,(h+14)*math.ceil(n/c)),(30,34,50));d=ImageDraw.Draw(im)
     for k,q in enumerate(_bilder):im.paste(Image.open(BILDER+q+'.png').convert('RGB').resize((w,h),Image.LANCZOS),(k%c*w,k//c*(h+14)+14));d.text((k%c*w+4,k//c*(h+14)+1),q,fill=(255,255,255))
     z=BILDER+'blatt_'+os.path.basename(sys.argv[0]).replace('.py','')+'.jpg';im.save(z,quality=82);print('Sammelbild:',z)
 def bild(g,name):
