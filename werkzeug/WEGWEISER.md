@@ -110,6 +110,9 @@ padK padTaste padTipp padHalt padMaus padUnter padLeave padWeg padZeig padAus pa
 **post.js** Briefe und kleine Geschenke füreinander, auch wenn der andere gerade nicht spielt.
 PAPIER ANDENKEN andenken briefGueltig briefe anMich neuePost briefDatum geschenkText leerBrief SAETZE briefSenden briefOeffnen briefZurueck ortText briefBlatt postView versteckt postNah postTakt
 
+**schach.js** Schach in der Spielhalle: alle Regeln, der Tiergegner in drei Stärken, Brett und Züge zu zweit. Gehört zu BRETT aus spiele.js.
+SCHACH SFIGUR figur figurBildS schachStufen
+
 **sichern.js** Speichern von Hand, Abgleich mit dem Server und Aufräumen von Dingen, die übereinander gebaut wurden.
 offenN warte leerWarten gleich hierStand sichern sichernNeu sichernView wirr entwirren wirrHinweis
 
