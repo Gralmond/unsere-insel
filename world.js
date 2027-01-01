@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=69';
-import {modell5} from './modelle5.js?v=69';
-import {modell6} from './modelle6.js?v=69';
-import {modell7,gebaeude7} from './modelle7.js?v=69';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=69';
-import {macheSpiele} from './spiele3d.js?v=69';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=69';
-import {modell9} from './modelle9.js?v=69';
-import {wegSteine} from './modelle10.js?v=69';
-import {modell11} from './modelle11.js?v=69';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=69';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=69';
-import {baukasten} from './modelle3.js?v=69';
+import {kleidung} from './kleider.js?v=70';
+import {modell5} from './modelle5.js?v=70';
+import {modell6} from './modelle6.js?v=70';
+import {modell7,gebaeude7} from './modelle7.js?v=70';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=70';
+import {macheSpiele} from './spiele3d.js?v=70';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=70';
+import {modell9} from './modelle9.js?v=70';
+import {wegSteine} from './modelle10.js?v=70';
+import {modell11} from './modelle11.js?v=70';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=70';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=70';
+import {baukasten} from './modelle3.js?v=70';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -263,10 +263,10 @@ const fuesse=(n,r,l)=>[...Array(n)].map((_,i)=>{const a=i/n*Math.PI*2;return{a:[
 const punkt=(g,c,d)=>{const p=g.attributes.position.array,L=Math.hypot(...d);let m=-9,o=0;for(let i=0;i<p.length;i+=3){const x=p[i]-c[0],y=p[i+1]-c[1],z=p[i+2]-c[2],q=(x*d[0]+y*d[1]+z*d[2])/Math.hypot(x,y,z)/L;if(q>m){m=q;o=i}}return[p[o],p[o+1],p[o+2]]};
 const laubG=(()=>{const g=new THREE.SphereGeometry(1,8,5),p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i);if(z>0)p.setX(i,p.getX(i)*(1-z*z*.45))}g.computeVertexNormals();return g})();
 // Krone k (grob gezeichnet, g ist dieselbe Form fein zum Anlegen) mit n Blättern der Größe s, von der Mitte c aus verteilt bis zur Tiefe tief
-function laub(k,g,c,n,s,tief,dark,light){const a=C(dark),b=C(light),ps=[],X=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
+function laub(k,g,c,n,s,tief,dark,light,blatt=laubG){const a=C(dark),b=C(light),ps=[],X=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
  for(let i=0;i<n;i++){const y=1-(i+.5)/n*tief,r=Math.sqrt(1-y*y),w=i*2.39996,x=Math.cos(w)*r,z=Math.sin(w)*r,f=a.clone().lerp(b,Math.min(1,.3+.5*(.5+.5*y)+((i*7)%5)*.07));
   const e=new THREE.Euler().setFromQuaternion(X(0,Math.atan2(x,z),0).multiply(X(Math.acos(y)-.3,0,0)).multiply(X(0,((i*13)%7-3)*.12,0)));
-  ps.push({g:laubG,c:'#'+f.getHexString(),at:punkt(g,c,[x,y,z]),s,rot:[e.x,e.y,e.z]})}
+  ps.push({g:blatt,c:'#'+f.getHexString(),at:punkt(g,c,[x,y,z]),s,rot:[e.x,e.y,e.z]})}
  // die Krone darunter: unten dunkel, oben hell
  k=k.toNonIndexed();k.computeBoundingBox();const N=k.attributes.normal,P=k.attributes.position,u=k.boundingBox.min.y,o=k.boundingBox.max.y,F=[];
  for(let i=0;i<P.count;i++){const q=.5+.5*N.getY(i),f=a.clone().lerp(b,Math.min(1,.22+.34*(P.getY(i)-u)/(o-u)+.42*q*q));F.push(f.r,f.g,f.b)}
@@ -776,7 +776,37 @@ inner.add(new THREE.HemisphereLight('#fff6ea','#d8b894',2.1));
 const lamp=new THREE.DirectionalLight('#ffeccb',1.9);lamp.castShadow=true;lamp.shadow.mapSize.set(1536,1536);lamp.shadow.radius=4;lamp.shadow.normalBias=.02;lamp.shadow.bias=-.0004;
 Object.assign(lamp.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:30});inner.add(lamp,lamp.target);
 const kit={THREE,box,cyl,ball,G};
-G.roterAhorn=()=>treeOf('#a3271f','#ff7a4a');const FERTIG={b_laub:()=>G.tree,b_gold:()=>G.tree2,b_kirsch:()=>G.treeK,b_orange:()=>G.fruit,b_palme:()=>G.treeP,b_ahorn:G.roterAhorn};delete G.roterAhorn;
+// ---------- Zierbäume: dieselben Blätter und Stämme wie die Bäume der Insel ----------
+const laubZ=(()=>{const g=new THREE.SphereGeometry(1,8,4),p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i);if(z>0)p.setX(i,p.getX(i)*(1-z*z*.45))}g.computeVertexNormals();return g})();
+const drehQ=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)),eulQ=q=>{const e=new THREE.Euler().setFromQuaternion(q);return[e.x,e.y,e.z]};
+// Blattwolke: eiförmige Krone aus Blättern
+const laubK=(x,y,z,r,sq,d,l,o={})=>{const c=[x,y,z],R=[r,r*sq,r],b=o.b||.13,n=o.n||Math.round(72*(r/b)**2*(.5+.5*sq)*.052*(o.dicht||1)),k='w'+[x,y,z,r,sq].join('_');const[g,f]=[r*.24,r*.12].map(h=>clay(k+h,[{c,r:R}],h));
+ return laub(g,f,c,n,o.s||[b,b*.32,b*1.28],o.tief||1.7,d,l,laubZ)};
+// Mantel: Blattreihen auf einer Drehform mit Halbmesser f(t), t von unten (0) nach oben (1)
+function mantel(f,y0,y1,reihen,s,kipp,d,l,{x=0,z=0,kern=.86,spitze=1}={}){const a=C(d),b=C(l),ps=[],H=y1-y0,pr=[];for(let i=0;i<=14;i++)pr.push(new THREE.Vector2(Math.max(.001,f(i/14)*kern),y0+H*i/14));pr.unshift(new THREE.Vector2(.001,y0));pr.push(new THREE.Vector2(.001,y1));
+ ps.push({g:new THREE.LatheGeometry(pr,18),c:'#'+a.clone().lerp(b,.18).getHexString(),at:[x,0,z]});
+ for(let j=0;j<reihen;j++){const t=j/(reihen-1)*.96,r=f(t),n=Math.max(4,Math.round(r*6.283/(s[0]*1.45))),y=y0+H*t;
+  for(let i=0;i<n;i++){const w=(i+(j%2)*.5)/n*6.283,k=typeof kipp==='function'?kipp(t):kipp,c=a.clone().lerp(b,Math.min(1,.22+.5*t+((i*7+j*3)%5)*.07));ps.push({g:laubZ,c:'#'+c.getHexString(),at:[x+Math.cos(w)*r,y,z+Math.sin(w)*r],s,rot:eulQ(drehQ(0,Math.atan2(Math.cos(w),Math.sin(w)),0).multiply(drehQ(k,0,0)).multiply(drehQ(0,((i*5+j)%5-2)*.07,0)))})}}
+ if(spitze)for(let i=0;i<5;i++){const w=i*1.257;ps.push({g:laubZ,c:'#'+a.clone().lerp(b,.95).getHexString(),at:[x+Math.cos(w)*s[0]*.25,y1,z+Math.sin(w)*s[0]*.25],s:[s[0]*.7,s[1],s[2]*.7],rot:eulQ(drehQ(0,Math.atan2(Math.cos(w),Math.sin(w)),0).multiply(drehQ(kipp.call?.7:kipp*.75,0,0)))})}
+ return build(ps)}
+const astK=(pts,r1,r2)=>pts.slice(1).map((b,i)=>({a:pts[i],b,r1:r1+(r2-r1)*i/(pts.length-1),r2:r1+(r2-r1)*(i+1)/(pts.length-1)}));
+const holzK=(key,pr,c,h=.05)=>build([stamm(key,pr,h,c)]);
+const BIRKW='#f4f0e4',birkF=(pts,r)=>build(pts.flatMap(([x,y,z],i)=>[0,2.1,4.2].map((o,j)=>{const a=o+i*1.3;return{g:ball(5),c:'#4f4a46',at:[x+Math.cos(a)*r,y+j*.06,z+Math.sin(a)*r],s:[.018,.016,.055],rot:[0,-a,0]}})));
+const topfB=()=>build([{g:new THREE.LatheGeometry([[.001,0],[.17,0],[.19,.02],[.235,.24],[.265,.25],[.265,.31],[.235,.325],[.21,.3],[.001,.29]].map(([x,y])=>new THREE.Vector2(x,y)),26),c:'#c9754a'},{g:cyl(.215,.215,.02,22),c:'#6b4630',at:[0,.3,0]}]);
+// hängende Zweige aus schmalen Blättern
+function straehnen(n,R,y,L,d,l,x0=0,s=[.06,.02,.12]){const a=C(d),b=C(l),ps=[];for(let i=0;i<n;i++){const w=i/n*6.283+(i%2)*.12,len=L*(.8+.2*Math.sin(i*2.7)),q=Math.ceil(len/.125),R1=R*(i%2?1:.86);for(let k=0;k<q;k++){const t=k/q,r=R1*(.93+.16*Math.sin(t*2)),c=a.clone().lerp(b,Math.max(.12,.95-.75*t+((i+k)%3)*.1));ps.push({g:laubZ,c:'#'+c.getHexString(),at:[x0+Math.cos(w)*r,y-t*len,Math.sin(w)*r],s:[s[0]*1.5*(1-.3*t),s[1]*1.4,s[2]*1.15],rot:eulQ(drehQ(0,Math.atan2(Math.cos(w),Math.sin(w)),0).multiply(drehQ(1.35,(k%2?1:-1)*.38,0)))})}}return build(ps)}
+const bluetenB=(l,s,c,m='#ffd23f')=>build(l.flatMap(([x,y,z])=>bloom(x,y,z,s,c,m,.25,5)));
+const ZIERB={
+ b_birke:()=>join(holzK('bi2',[...astK([[0,.05,0],[.02,.8,0],[0,1.6,0]],.12,.07),...astK([[.02,.8,0],[.34,1.3,.1]],.06,.045),...astK([[.02,.9,0],[-.34,1.4,0]],.06,.045),...fuesse(5,.13,.2)],BIRKW),birkF([[.01,.3,0],[.02,.52,0],[.02,.74,0]],.098),laubK(0,1.92,0,.42,.9,'#5f9a2c','#c3e46c',{b:.11}),laubK(.42,1.42,.1,.3,.85,'#5f9a2c','#c3e46c',{b:.1}),laubK(-.42,1.5,0,.32,.85,'#5f9a2c','#c3e46c',{b:.1})),
+ b_weide:()=>join(holzK('we1',[...astK([[0,.05,0],[.03,.6,0],[0,1.3,0]],.2,.15),...fuesse(5,.2,.33)],'#8f6a48'),straehnen(26,.7,1.5,1.0,'#5c9838','#b9dd6e'),laubK(0,1.58,0,.74,.66,'#5c9838','#b9dd6e',{b:.13,tief:1.4})),
+ b_tanne:()=>join(holzK('ta2',[...astK([[0,.05,0],[0,.6,0]],.15,.13),...fuesse(5,.15,.25)]),...[[.42,1.12,.76,5],[.9,1.62,.6,4],[1.36,2.06,.44,4],[1.78,2.45,.28,3]].map(([a,b,r,n])=>mantel(t=>r*(1-t)**.85+.06,a,b,n,[.11,.038,.175],.95,'#15603f','#58bd80'))),
+ b_zypresse:()=>join(holzK('zy4',[...astK([[0,.05,0],[0,.5,0]],.11,.1),...fuesse(5,.11,.19)]),...[[.3,1.05,.38],[.85,1.6,.33],[1.4,2.25,.27]].map(([a,b,r])=>mantel(t=>r*Math.sin(Math.PI*(.25+t*.7))**.7+.02,a,b,6,[.095,.032,.145],t=>1.5-.6*t,'#1b6a3c','#62bd5e'))),
+ b_kiefer:()=>join(holzK('ki4',[...astK([[0,.05,0],[.03,.8,0],[0,1.9,0]],.15,.09),...fuesse(5,.15,.26)],'#a9714b'),laubK(0,1.26,0,.66,.3,'#1a6a4a','#5cba84',{b:.11,tief:1.5,dicht:1.35}),laubK(0,1.66,0,.52,.34,'#1a6a4a','#5cba84',{b:.11,tief:1.5,dicht:1.3}),laubK(0,2.06,0,.36,.46,'#1a6a4a','#5cba84',{b:.1,dicht:1.2})),
+ b_kugel:()=>join(holzK('ku1',[...astK([[0,.05,0],[0,1,0]],.1,.08),...fuesse(5,.11,.19)]),laubK(0,1.38,0,.52,1,'#14702f','#58cf52',{b:.105,tief:1.9})),
+ b_spirale:()=>join(topfB(),build([{g:cyl(.035,.04,1.5,10),c:'#a66a3a',at:[0,1,0]}]),...[[.62,.4],[1.02,.33],[1.38,.26],[1.7,.19],[1.96,.12]].map(([y,r])=>laubK(0,y,0,r,.5,'#14702f','#58cf52',{b:.075+r*.05,tief:1.75,dicht:1.15}))),
+ b_kaktus:()=>{const G='#57a95c',H='#86cd7c',rip=(x,z,y0,y1,r,n=8)=>[...Array(n)].map((_,i)=>{const a=i/n*6.283;return{g:new THREE.CapsuleGeometry(.014,y1-y0,3,6),c:H,at:[x+Math.cos(a)*r,(y0+y1)/2,z+Math.sin(a)*r]}}),k=(key,pr)=>({g:clay(key,pr,.045,.06),c:G,shade:(x,y)=>.84+Math.min(.2,y*.16)}),sand=[[-.27,.22],[.3,.18]].map(([x,z],i)=>({g:kugel(10,7),c:'#c9b397',at:[x,.03,z],s:[.09-.02*i,.06,.08]}));return join(build([k('kk1',[{a:[0,.05,0],b:[0,1.3,0],r1:.19,r2:.18},{a:[.1,.55,0],b:[.4,.62,0],r1:.1,r2:.1},{a:[.4,.62,0],b:[.4,1,0],r1:.105,r2:.1},{a:[-.1,.4,0],b:[-.38,.46,0],r1:.09,r2:.09},{a:[-.38,.46,0],b:[-.38,.78,0],r1:.095,r2:.09}]),...rip(0,0,.12,1.3,.186),...rip(.4,0,.68,1,.102,6),...rip(-.38,0,.52,.78,.092,6),...sand]),bluetenB([[0,1.5,0]],.13,'#ff8fb8'),bluetenB([[.4,1.12,0]],.08,'#ff8fb8'))},
+ b_kahl:()=>{const c='#8a6750',Ä=[...astK([[0,.05,0],[.05,.4,0],[-.02,.8,0]],.19,.14),...astK([[-.02,.75,0],[-.3,1.15,.04],[-.5,1.5,0]],.1,.045),...astK([[-.02,.78,0],[.28,1.1,-.03],[.5,1.28,0]],.09,.045),...astK([[0,.8,0],[.06,1.3,.02],[.18,1.75,.03]],.09,.04),...astK([[-.3,1.15,.04],[-.2,1.6,.08]],.05,.035),...astK([[.28,1.1,-.03],[.32,1.5,-.06]],.05,.035),...fuesse(5,.21,.36)],hohl={g:ball(8),c:'#4a342a',at:[.05,.48,.155],s:[.055,.08,.03]};return join(holzK('kh',Ä,c,.042),build([hohl]))}};
+G.roterAhorn=()=>treeOf('#a3271f','#ff7a4a');const FERTIG={b_laub:()=>G.tree,b_gold:()=>G.tree2,b_kirsch:()=>G.treeK,b_orange:()=>G.fruit,b_palme:()=>G.treeP,b_ahorn:G.roterAhorn,...ZIERB};delete G.roterAhorn;
 const FG={};function furn(id){if(FG[id])return FG[id];if(id.startsWith('haus~'))return FG[id]={g:hausG(id.slice(5)),l:null};if(id==='zaun_holz')return FG[id]={g:G.zaun3,l:null};
  const[d,f]=id.split('~'),I=STADT[d];if(d==='sprenger')return FG[id]={g:build(modell11(d,kit11,BDATEN).p),l:null};if(FERTIG[d])return FG[id]={g:FERTIG[d](),l:null};if(I||id.startsWith('zaun_')){const m=modell6(I?d:id,I?.farben?.[f|0]||'',kit),g=build(m.p);return FG[id]={g:m.fertig.length?join(g,...m.fertig):g,l:m.g.length?build(m.g):null}}
  const m=museumMoebel(id,kit)||modell11(id,kit11,BDATEN)||modell9(id,kit)||modell7(id,kit)||modell5(id,kit)||modell4(id,kit)||modell2(id,kit)||modell(id,kit);return FG[id]={g:build(m.p),l:m.g.length?build(m.g):null}}
