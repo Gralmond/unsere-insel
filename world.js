@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=75';
-import {modell5} from './modelle5.js?v=75';
-import {modell6} from './modelle6.js?v=75';
-import {modell7,gebaeude7} from './modelle7.js?v=75';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=75';
-import {macheSpiele} from './spiele3d.js?v=75';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=75';
-import {modell9} from './modelle9.js?v=75';
-import {wegSteine} from './modelle10.js?v=75';
-import {modell11} from './modelle11.js?v=75';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=75';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=75';
-import {baukasten} from './modelle3.js?v=75';
+import {kleidung} from './kleider.js?v=76';
+import {modell5} from './modelle5.js?v=76';
+import {modell6} from './modelle6.js?v=76';
+import {modell7,gebaeude7} from './modelle7.js?v=76';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=76';
+import {macheSpiele} from './spiele3d.js?v=76';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=76';
+import {modell9} from './modelle9.js?v=76';
+import {wegSteine} from './modelle10.js?v=76';
+import {modell11} from './modelle11.js?v=76';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=76';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=76';
+import {baukasten} from './modelle3.js?v=76';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -750,8 +750,10 @@ const LU={tag:{H:[.75,.9,.96],U:[.52,.8,.93],O:[.13,.42,.86],W:[1,1,1],D:[.52,.7
 const mischL=(a,b,k)=>{if(k<=0)return a;const o={};for(const q in a)o[q]=Array.isArray(a[q])?a[q].map((v,i)=>v+(b[q][i]-v)*k):a[q]+(b[q]-a[q])*k;return o};
 const malL=(a,k)=>{const o={};for(const q in a)o[q]=q==='w'?a[q]:Array.isArray(a[q])?a[q].map((v,i)=>v*(q==='hc'||q==='sc'?1:[k*.8,k*.9,k*1.15][i])):a[q]*(q==='r'?k:.42+.58*k);return o};
 const L0=V(0,0,0),lichtKreise=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,2,64,64,63);r.addColorStop(0,'rgba(255,214,130,.95)');r.addColorStop(.35,'rgba(255,180,80,.45)');r.addColorStop(1,'rgba(255,160,60,0)');g.fillStyle=r;g.fillRect(0,0,128,128);
- const mt=o=>curved(new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,...o})),mk=(geo,m)=>{const o=new THREE.InstancedMesh(geo,m,300);o.count=0;o.frustumCulled=false;o.renderOrder=4;scene.add(o);return o};
- return{boden:mk(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),mt({depthTest:true})),hof:mk(new THREE.PlaneGeometry(1,1).rotateX(-.45),mt({}))}})();
+ const mt=(o,x)=>curved(new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,...o}),x),mk=(geo,m)=>{const o=new THREE.InstancedMesh(geo,m,300);o.count=0;o.frustumCulled=false;o.renderOrder=4;scene.add(o);return o};
+ // Der Lichtkreis am Boden ist unterteilt (folgt der Wölbung) und gilt für die Tiefe als etwas näher: So liegt er auch auf Pflastersteinen und Beeten ganz obenauf
+ const auf=s=>{s.vertexShader=s.vertexShader.replace('gl_Position = projectionMatrix * mvPosition;','gl_Position = projectionMatrix * mvPosition;{vec4 v=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+.12,1.);gl_Position.z=v.z/v.w*gl_Position.w;}')};
+ return{boden:mk(new THREE.PlaneGeometry(1,1,10,10).rotateX(-Math.PI/2),mt({depthTest:true},auf)),hof:mk(new THREE.PlaneGeometry(1,1).rotateX(-.45),mt({}))}})();
 const gluehen=(()=>{const o=new THREE.InstancedMesh(build([{g:ball(8),c:'#fff6a0',s:.035}]),glowMat,34);o.frustumCulled=false;scene.add(o);return o})();
 // Regen: Striche, die der Grafikchip selbst bewegt
 const uReg={value:0},uMitte={value:V(0,0,0)},regen=(()=>{const n=1700,p=new Float32Array(n*6),e=new Float32Array(n*2);for(let i=0;i<n;i++){const x=R()*26,y=R()*11,z=R()*24;p.set([x,y,z,x,y,z],i*6);e[i*2+1]=1}
