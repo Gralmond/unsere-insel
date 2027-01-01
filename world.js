@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=73';
-import {modell5} from './modelle5.js?v=73';
-import {modell6} from './modelle6.js?v=73';
-import {modell7,gebaeude7} from './modelle7.js?v=73';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=73';
-import {macheSpiele} from './spiele3d.js?v=73';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=73';
-import {modell9} from './modelle9.js?v=73';
-import {wegSteine} from './modelle10.js?v=73';
-import {modell11} from './modelle11.js?v=73';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=73';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=73';
-import {baukasten} from './modelle3.js?v=73';
+import {kleidung} from './kleider.js?v=74';
+import {modell5} from './modelle5.js?v=74';
+import {modell6} from './modelle6.js?v=74';
+import {modell7,gebaeude7} from './modelle7.js?v=74';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=74';
+import {macheSpiele} from './spiele3d.js?v=74';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=74';
+import {modell9} from './modelle9.js?v=74';
+import {wegSteine} from './modelle10.js?v=74';
+import {modell11} from './modelle11.js?v=74';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=74';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=74';
+import {baukasten} from './modelle3.js?v=74';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -95,6 +95,14 @@ const bodenData=new Uint8Array(W*H*4),bodenTex=tex(bodenData,W,H);bodenTex.magFi
 const uBlatt={value:null},uBodenAn={value:0};{const t=new THREE.DataTexture(new Uint8Array(4),1,1);t.needsUpdate=true;uBlatt.value=t}
 function bodenAn(){if(uBodenAn.value)return;uBodenAn.value=1;const t=new THREE.CanvasTexture(bodenBlatt());t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.premultiplyAlpha=true;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;uBlatt.value=t}
 let bodenStand=-1;
+// Kleeblätter auf der Wiese: eine nahtlose Kachel von 6 Feldern, Grau 128 = Grundfarbe, sonst heller oder dunkler
+const kleeTex=(()=>{const S=1024,E=S/6,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),l=[];let z=7;const zf=()=>(z=z*16807%2147483647)/2147483647;
+ g.fillStyle='rgb(128,128,128)';g.fillRect(0,0,S,S);g.lineCap='round';
+ // mit Mindestabstand gestreut, auch über den Rand hinweg
+ for(let k=0;k<6300&&l.length<105;k++){const x=zf()*S,y=zf()*S;if(l.every(q=>{const a=Math.abs(q[0]-x),b=Math.abs(q[1]-y);return Math.hypot(Math.min(a,S-a),Math.min(b,S-b))>.44*E}))l.push([x,y])}
+ l.forEach(([x,y],i)=>{const q=E*(.06+.028*zf()),w=zf()*6.283,t=i%3?191:65;g.fillStyle=g.strokeStyle=`rgb(${t},${t},${t})`;g.lineWidth=q*.3;
+  for(const a of[-S,0,S])for(const b of[-S,0,S]){g.save();g.translate(x+a,y+b);g.rotate(w);for(let k=0;k<3;k++){g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-q*1.5,-q*.7,-q*1.05,-q*2.2,0,-q*1.65);g.bezierCurveTo(q*1.05,-q*2.2,q*1.5,-q*.7,0,0);g.fill();g.rotate(2.0944)}g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(q*.9,q*.5,q*.9,q*1.5);g.stroke();g.restore()}});
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.flipY=false;t.anisotropy=4;return t})();
 const landStueck=[];let rebuild,zeigeInsel,terraV=[0,0],inselJetzt=0;const uReg2={value:new THREE.Vector2(0,47)};
 {const geo=new THREE.PlaneGeometry(W,H,W*4,H*4);geo.rotateX(-Math.PI/2);geo.translate(W/2,0,H/2);
  const p=geo.attributes.position;
@@ -105,10 +113,10 @@ const landStueck=[];let rebuild,zeigeInsel,terraV=[0,0],inselJetzt=0;const uReg2
  rebuild=q=>{masks(q);const A=REG[q].y0*N*GW,B=REG[q].y1*N*GW;for(let i=A;i<B;i++){fd[i*4]=Lm[i]*255;fd[i*4+1]=Sm[i]*255}fieldTex.needsUpdate=true;lift(q);for(const o of objs.values())if(!o.g.startsWith('steg'))o.m.position.y=heightAt(o.m.position.x,o.m.position.z);shadowDirty=bundNeu=true};
  const m=curved(new THREE.MeshLambertMaterial(),s=>{
   s.uniforms.uSchnee=uSchneeB;s.fragmentShader='uniform float uSchnee;\n'+s.fragmentShader.replace('#include <lights_lambert_fragment>','diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.9,1.),uSchnee*.9*(1.-frei*.97)*smoothstep(-.34,-.12,vW.y));\n#include <lights_lambert_fragment>');
-  Object.assign(s.uniforms,{tField:{value:fieldTex},tPath:{value:pathTex},tWeg:{value:wegTex},uWegC:{value:WLISTE.map(k=>{const c=new THREE.Color(WART[k].b);return new THREE.Vector4(c.r,c.g,c.b,WART[k].a)})},tBoden:{value:bodenTex},tBlatt:uBlatt,uBodenAn,uRandC:{value:RAND.map(q=>{const c=new THREE.Color().setRGB(...q[1].map(v=>v/255),THREE.SRGBColorSpace);return new THREE.Vector4(c.r,c.g,c.b,q[2])})},uRandD:{value:RAND.map(q=>new THREE.Vector2(q[3],q[4]))},uSize:{value:new THREE.Vector2(W,H)}});
+  Object.assign(s.uniforms,{tField:{value:fieldTex},tPath:{value:pathTex},tWeg:{value:wegTex},uWegC:{value:WLISTE.map(k=>{const c=new THREE.Color(WART[k].b);return new THREE.Vector4(c.r,c.g,c.b,WART[k].a)})},tBoden:{value:bodenTex},tBlatt:uBlatt,tKlee:{value:kleeTex},uBodenAn,uRandC:{value:RAND.map(q=>{const c=new THREE.Color().setRGB(...q[1].map(v=>v/255),THREE.SRGBColorSpace);return new THREE.Vector4(c.r,c.g,c.b,q[2])})},uRandD:{value:RAND.map(q=>new THREE.Vector2(q[3],q[4]))},uSize:{value:new THREE.Vector2(W,H)}});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-   varying vec3 vW;uniform sampler2D tField,tPath,tWeg,tBoden,tBlatt;uniform vec2 uSize;uniform float uBodenAn;uniform vec4 uRandC[9];uniform vec4 uWegC[8];uniform vec2 uRandD[9];
+   varying vec3 vW;uniform sampler2D tField,tPath,tWeg,tBoden,tBlatt,tKlee;uniform vec2 uSize;uniform float uBodenAn;uniform vec4 uRandC[9];uniform vec4 uWegC[8];uniform vec2 uRandD[9];
    bool bit(float m,float b){return mod(floor(m/b+.002),2.)>.5;}
    vec4 bodenFarbe(vec2 p,vec2 dx,vec2 dy,float wob){vec4 q=floor(texture2D(tBoden,(floor(p)+.5)/uSize)*255.+.5);if(q.r<.5)return vec4(0.);
     float n=q.r-1.,dreh=mod(q.g,4.);int e=int(floor(q.g/4.+.01));vec4 E=floor(texture2D(tWeg,(floor(p)+.5)/uSize)*255.+.5);const float F=.46;vec2 l=fract(p),c=l-.5,ddx=dx,ddy=dy;
@@ -137,6 +145,7 @@ const landStueck=[];let rebuild,zeigeInsel,terraV=[0,0],inselJetzt=0;const uReg2
    vec2 uv=vW.xz/uSize;vec4 f=texture2D(tField,uv);
    float wob=(f.b-.5)*.07;
    vec3 grass=mix(vec3(.19,.53,.055),vec3(.27,.64,.075),smoothstep(.25,.75,f.a));
+   grass*=1.+(texture2D(tKlee,vW.xz/6.).r-.502)*.62*(1.-uSchnee); // Kleeblätter, unter Schnee nicht zu sehen
    grass=mix(vec3(.36,.70,.12),grass,smoothstep(.46,.40,f.g)); // heller Saum zum Strand
    vec3 sand=mix(vec3(.70,.52,.27),vec3(.93,.80,.53),smoothstep(-.44,-.2,vW.y));
    vec3 dirt=mix(vec3(.40,.17,.06),vec3(.66,.32,.12),smoothstep(-.6,-.12,vW.y));
