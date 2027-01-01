@@ -21,7 +21,7 @@ Object.assign(STUT,{hupe:()=>{hupton();return wuerfel('🚗 Möööp!','🚗 Tü
 function hupton(k){if(!akAn())return;const t=ak.currentTime+.02,z=ak.createGain();z.gain.value=.4;z.connect(lautZiel('g'));if(k)for(const q of[0,.16])ton('sine',1900,t+q,.5,.22,z);else for(const f of[392,494])ton('square',f,t,.32,.09,z)}
 // ---------- Farbe und Auswahl ----------
 const stadtF={};let stadtKat='licht',naturKat='baum';
-const stadtKarten=(p,K,kat,setze)=>[el('div',{className:'reihe'},Object.entries(K).map(([k,n])=>el('button',{className:k===kat?'p1':'',onclick(){setze(k);drawPanel()}},n))),el('p',{className:'info'},'Bezahlt wird beim Aufstellen. Beim Entfernen bekommt ihr alles zurück. R dreht, F wechselt die Farbe.'),
+const stadtKarten=(p,K,kat,setze)=>[unter(Object.entries(K),kat,setze,hilfeKnopf()),hilfe('Bezahlt wird beim Aufstellen. Beim Entfernen bekommt ihr alles zurück. R dreht, F wechselt die Farbe.'),
  el('div',{className:'lex bauteile'},Object.values(STADT).filter(i=>i.kat===kat).map(i=>{const f=stadtF[i.id]|0,id=i.id+(f?'~'+f:'');return el('div',{className:'karte'+(coins()<i.p?' knapp':'')},el('button',{className:'nackt',ariaLabel:i.n+' aufstellen',onclick(){dekoWahl=i.id;dekoR=0;pick(p,TOOLS.findIndex(t=>t.k==='deko'));closePanel()}},bildSpaeter(id,'mb',window.moebelBild),el('b',{},i.n),el('small',{},(i.w*i.d>1?i.w+'×'+i.d+' Felder':'1 Feld')+(i.sit?' · zum Sitzen':'')),el('span',{className:'preis'},i.p+' ',pearl())),
   i.farben?el('div',{className:'punkte'},i.farben.map((c,n)=>el('button',{className:'punkt'+(n===f?' an':''),style:'background:'+c,ariaLabel:'Farbe '+(n+1),onclick(){stadtF[i.id]=n;drawPanel()}}))):'')}))];
 // ---------- Zäune: Arten ----------

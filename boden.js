@@ -127,9 +127,9 @@ const BNACH=[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]];
 const BRANG={strasse:0,natur:1,gehweg:3,pflaster:2,platten:2,stil:2},bRang=B=>BRANG[B[1]]*1000+BNR0[B[2]];
 function bodenDaten(D,W0,Q){for(let y=Q.y0;y<Q.y1;y++)for(let x=0;x<Q.x1;x++){const o=(y*W0+x)*4,b=bodenmap[x+'_'+y];if(!b){D[o]=0;continue}const B=BODEN[b.b],e=b.q??B[3];let m=0,frei=0;BNACH.forEach(([u,v],i)=>{const n=bodenmap[(x+u)+'_'+(y+v)];if(!n){frei|=1<<i;return}const N=BODEN[n.b];if(N[2]===B[2]?(n.q??N[3])===e||(n.q??N[3])>e:bRang(N)>bRang(B))m|=1<<i});
  let r=0;[[0,1,4],[1,2,5],[2,3,6],[3,0,7]].forEach((l,i)=>{if(l.every(q=>frei&1<<q))r|=1<<i;if(frei&1<<i)r|=16<<i});D[o]=BNR[b.b]+1;D[o+1]=(b.r||0)|e<<2;D[o+2]=m;D[o+3]=r}}
-function bodenKarten(p){return[el('div',{className:'reihe'},Object.entries(BKAT).map(([k,n])=>el('button',{className:k===bodenKat?'p1':'',onclick(){bodenKat=k;drawPanel()}},n))),
- el('div',{className:'reihe'},el('span',{className:'info'},'Rand:'),...[[-1,'Passend'],...RAND.map((r,i)=>[i,r[0]])].map(([i,n])=>el('button',{className:i===bodenE?'p1':'',onclick(){bodenE=i;drawPanel()}},n))),
- el('p',{className:'info'},BPREIS+' Perlen pro Feld. Gleiche Muster wachsen zusammen und bekommen runde Ecken. Beim Malen dreht R das Muster, und ihr könnt mit gedrückter Maustaste ziehen. Möbel, Laternen und Autos stehen einfach darauf.'),
+function bodenKarten(p){const R=[[-1,'Passend'],...RAND.map((r,i)=>[i,r[0]])];return[unter(Object.entries(BKAT),bodenKat,k=>bodenKat=k,el('button',{className:'auf'+(randAuf?' p1':''),onclick(){randAuf=!randAuf;drawPanel()}},'Rand: '+R.find(q=>q[0]===bodenE)[1]+(randAuf?' ▴':' ▾')),hilfeKnopf()),
+ randAuf?el('div',{className:'reihe hilfe'},R.map(([i,n])=>el('button',{className:i===bodenE?'p1':'',onclick(){bodenE=i;randAuf=false;drawPanel()}},n))):'',
+ hilfe(BPREIS+' Perlen pro Feld. Gleiche Muster wachsen zusammen und bekommen runde Ecken. Beim Malen dreht R das Muster, und ihr könnt mit gedrückter Maustaste ziehen. Möbel, Laternen und Autos stehen einfach darauf.'),
  el('div',{className:'lex bauteile'},el('button',{className:'karte',onclick(){bodenWahl=null;pick(p,BTOOL());closePanel()}},el('span',{className:'gross2'},'🧽'),el('b',{},'Boden entfernen'),el('small',{},'Zurück zum Gras')),...BLISTE.filter(k=>BODEN[k][1]===bodenKat).map(k=>el('button',{className:'karte',onclick(){bodenWahl=k;pick(p,BTOOL());closePanel()}},bodenBild(k),el('b',{},BODEN[k][0]))))]}
 const BTOOL=()=>TOOLS.findIndex(t=>t.k==='boden');
 // so viele bemalte Felder zählen für die Inselstufe

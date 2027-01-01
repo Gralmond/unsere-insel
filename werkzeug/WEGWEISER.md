@@ -63,7 +63,7 @@ LADEN ladenLvl ladenName umsatz kauf rabatt preisKnopf abStufe ladenKopf FSAAL L
 jetztM echtM isNight nachtK wetterIn wetter wetterK uhr zeitText zeitTitel hatAnzug springen tauchen wasserAct meeresGrund grundOrt tierImWasser luftStep wasserHint amWasser EMOS emoOf ruf emoStart imBett mach zeigEmos openChat closeChat chatZeig malVerlauf sendeChat vonAnderem lebenKanal sozial
 
 **menu.js** Hauptmenü mit Anmeldung, Pausenmenü, Inventar und Baumenü.
-mail screen menuKarte menuTakt menuZu note FEHLER boot showLogin guestMode login loggedIn joinScreen join logout newCode setIsland fillLook play copyLink setupMenu askReset istBreit groesseAn groesseSetzen groesseView OPT pauseView KEYS keysHelp fach leer invView BINFO bauMenu outBar
+mail screen menuKarte menuTakt menuZu note FEHLER boot showLogin guestMode login loggedIn joinScreen join logout newCode setIsland fillLook play copyLink setupMenu askReset istBreit groesseAn groesseSetzen groesseView OPT RICON reiterKnoepfe menueTab hilfeKnopf hilfe unter schalter wertAendern PAUSE pauseView KEYS keysHelp hilfeKarte fach leer invView BINFO bauFuss bauMenu bauTeile outBar
 
 **modelle10.js** Formt die Steine der Wege: einzelne, abgerundete Steine, die am Wegrand weich auslaufen.
 zuf zellen eck schnitt rund wegSteine
@@ -105,7 +105,7 @@ satz museumHaus kunstHaus museumMoebel museumDeko
 bekannt freundDa bonusVon ziehe bewerber schild bildSpaeter male dachVon kurzInfo wohnTab istWohnTab darfHin verfuegbar hinziehen ziehbar umzugKarte umzugView wohnView gesehen kennt albumView satzVon herzGabe steckbrief wohnung schlaeft bettPlatz wasserNah vorhaben
 
 **pad.js** ---------- Controller: übersetzt Knöpfe in Tasten und einen eigenen Zeiger ----------
-padK padTaste padTipp padHalt padMaus padUnter padLeave padWeg padZeig padAus padDialog padSicht padOrt padZiele padAuf padSprung padErst PFARB padKlick padDrueck padLos padZurueck padReiter padWerkzeug padDreht padExtra padZoom padKnopf PTIPP padLeiste padBeschrift padNorm padBild PADHILFE
+padK padTaste padTipp padHalt padMaus padUnter padLeave padWeg padZeig padAus padDialog padSicht padOrt padZiele padAuf padSprung padErst PFARB padKlick padDrueck padLos padZurueck padReiter padUnterl padUnterreiter padWerkzeug padDreht padExtra padZoom padKnopf PTIPP padLeiste padBeschrift padNorm padBild PADHILFE
 
 **post.js** Briefe und kleine Geschenke füreinander, auch wenn der andere gerade nicht spielt.
 PAPIER ANDENKEN andenken briefGueltig briefe anMich neuePost briefDatum geschenkText leerBrief SAETZE briefSenden briefOeffnen briefZurueck ortText briefBlatt postView versteckt postNah postTakt

@@ -32,12 +32,11 @@ let drueber=null;
 const wFach=(k,n,fn)=>{const q=infoVon(k),e=fach(q.i(),n,q.n,{onclick:ev=>fn(ev.shiftKey?n:1)});e.onmouseenter=()=>drueber=alles=>fn(alles?1e9:1);e.title=q.n+' · Klick oder E: eins, Umschalt-Klick oder R: alle';return e};
 function seite(titel,holt,fn,a){const l=alleWaren().filter(k=>(!a||a==='alles'||infoVon(k).a===a)&&holt(k)>0);return el('div',{className:'halb'},el('h3',{},titel),el('div',{className:'faecher'},leer(l.map(k=>wFach(k,holt(k),fn(k))),8)))}
 const schieb=(p,fn)=>k=>n=>{fn(k,n);savePlayer(p);drawPanel()};
-const TASTEN=()=>el('p',{className:'info'},'Klick oder ',el('kbd',{},'E'),' verschiebt ein Stück, ',el('kbd',{},'R'),' oder Umschalt-Klick alle.');
+const TASTEN=()=>el('p',{className:'info'},'Klick oder ',el('kbd',{},padAn?padK(0):'E'),' verschiebt ein Stück, ',el('kbd',{},padAn?padK(3):'R'),padAn?' alle.':' oder Umschalt-Klick alle.');
 function invZwei(p){const zu=stats[p].pz;
- return[TASTEN(),el('div',{className:'zwei'},seite('🏝️ Gemeinsam',gemein,schieb(p,(k,n)=>legP(p,k,nimmG(p,k,n))),tab),seite('🔒 Privat ('+chars[p].name+')',k=>privat(p,k),schieb(p,(k,n)=>legG(p,k,nimmP(p,k,n))),tab)),
-  el('div',{className:'reihe'},el('span',{},'Neu Gesammeltes kommt in:'),...[[0,'🏝️ Gemeinsam'],[1,'🔒 Privat']].map(([v,t])=>el('button',{className:!!zu===!!v?'p1':'',onclick(){stats[p].pz=v;savePlayer(p);drawPanel()}},t))),
-  el('p',{className:'info'},'Bauen, Werkbank und Aufträge nutzen das gemeinsame Inventar. Dein privates sieht und benutzt nur du.'),
-  el('div',{className:'reihe'},tab==='koeder'||tab==='alles'?el('button',{onclick:()=>openPanel('bag')},'🎣 Köder und Rute wählen'):'',tab==='moebel'||tab==='alles'?el('button',{onclick:()=>openPanel('kat')},'📚 Möbelkatalog'):'',(tab==='moebel'||tab==='alles')&&myRoom()&&!festRoom(myRoom())?el('button',{onclick(){closePanel();setDeco(true)}},'🛋️ Hier einrichten'):'')]}
+ return[el('div',{className:'kopfz'},TASTEN(),hilfeKnopf()),hilfe('Bauen, Werkbank und Aufträge nutzen das gemeinsame Inventar. Dein privates sieht und benutzt nur du.'),el('div',{className:'zwei'},seite('🏝️ Gemeinsam',gemein,schieb(p,(k,n)=>legP(p,k,nimmG(p,k,n))),tab),seite('🔒 Privat ('+chars[p].name+')',k=>privat(p,k),schieb(p,(k,n)=>legG(p,k,nimmP(p,k,n))),tab)),
+  el('div',{className:'reihe'},el('span',{},'Neu Gesammeltes kommt in:'),...[[0,'🏝️ Gemeinsam'],[1,'🔒 Privat']].map(([v,t])=>el('button',{className:!!zu===!!v?'p1':'',onclick(){stats[p].pz=v;savePlayer(p);drawPanel()}},t)),el('span',{className:'nachrechts'}),
+  tab==='koeder'||tab==='alles'?el('button',{onclick:()=>openPanel('bag')},'🎣 Köder und Rute wählen'):'',tab==='moebel'||tab==='alles'?el('button',{onclick:()=>openPanel('kat')},'📚 Möbelkatalog'):'',(tab==='moebel'||tab==='alles')&&myRoom()&&!festRoom(myRoom())?el('button',{onclick(){closePanel();setDeco(true)}},'🛋️ Hier einrichten'):'')]}
 function truheView(p){if(!istKasten()){return[el('p',{className:'info'},'Diese Truhe steht nicht mehr hier.')]}
  const L=istLager(),c=kInhalt(),alles=()=>{for(const k in c)ausKasten(p,k,1e9);savePlayer(p);drawPanel()};
  return[TASTEN(),el('div',{className:'reihe'},el('span',{},'Rechte Seite:'),...[[false,'🏝️ Gemeinsam'],[true,'🔒 Privat']].map(([v,t])=>el('button',{className:zielP===v?'p1':'',onclick(){zielP=v;drawPanel()}},t)),el('button',{disabled:!Object.keys(c).length,onclick:alles},'Alles nehmen')),

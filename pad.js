@@ -26,7 +26,7 @@ function padSprung(o,dx,dy){const l=padZiele(o);if(!l.length)return;if(!pad.da)r
  if(t?.type==='range'&&dx){t.value=+t.value+dx*(+t.dataset.schritt||+t.step||1);t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));return}
  if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))document.activeElement.blur();
  let b=null,bw=1e9;const R=t?t.getBoundingClientRect():{left:pad.x,right:pad.x,top:pad.y,bottom:pad.y};
- for(const q of l){if(q.e===t)continue;const vor=dx?(q.x-pad.x)*dx:(q.y-pad.y)*dy;if(vor<4)continue;const q1=dx?Math.max(0,q.r.top-R.bottom,R.top-q.r.bottom):Math.max(0,q.r.left-R.right,R.left-q.r.right),mitte=dx?Math.abs(q.y-pad.y):Math.abs(q.x-pad.x),w=vor+q1*3+mitte*.35;if(w<bw){bw=w;b=q}}
+ for(const q of l){if(q.e===t)continue;const vor=dx?(q.x-pad.x)*dx:(q.y-pad.y)*dy;if(vor<4||t&&dy&&q.y>R.top&&q.y<R.bottom)continue;const q1=dx?Math.max(0,q.r.top-R.bottom,R.top-q.r.bottom):Math.max(0,q.r.left-R.right,R.left-q.r.right),mitte=dx?Math.abs(q.y-pad.y):Math.abs(q.x-pad.x),w=vor+q1*3+mitte*.35;if(w<bw){bw=w;b=q}}
  if(b)padAuf(b)}
 function padErst(o){if(o==='spiel')return padZeig(innerWidth/2,innerHeight*.55);const l=padZiele(o),q=o==='start'?l.find(q=>q.e.id==='playB')||l[0]:o==='panel'?l.find(q=>q.e.closest('#panelB'))||l[0]:l.find(q=>q.e.classList.contains('p1'))||l[0];if(q)padAuf(q);else padZeig(innerWidth/2,innerHeight/2)}
 const PFARB={col:['#ff8a5c','#e8505b','#ff7fb0','#b07cf0','#5c93ee','#29c5d8','#4fc27a','#f2c53d','#8a6a4f','#f4f4f4','#3a3f55'],hc:['#161413','#3c2f2a','#8a4b2d','#b8743c','#e8b04a','#f4dfa0','#c8473d','#ff8fb3','#8c6be0','#4aa3d8','#b9bcc6'],sk:['#ffe6d0','#ffd9b8','#f8cfa0','#e0a878','#c08552','#96603a','#6b4228']};
@@ -45,6 +45,9 @@ function padZurueck(o){if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.t
  if(o==='dialog')return padDialog().close();if(o==='start'){if(!$('s-home').hidden)screen('home');return}
  if(o==='welt'){const c=chars[+mode];if(c.room)return;return padTipp(c.tool?'Escape':'KeyF')}padTipp('Escape')}
 function padReiter(d){const l=[...$('panelN').querySelectorAll('button')].filter(b=>!b.disabled);if(!l.length)return;const i=l.findIndex(b=>b.classList.contains('p1')||b.classList.contains('an')||b.getAttribute('aria-selected')==='true');l[(i+d+l.length)%l.length].click();requestAnimationFrame(()=>panel&&padErst('panel'))}
+// LT und RT wechseln die zweite Reihe (Straße, Gehweg … oder Tastatur, Controller)
+const padUnterl=()=>[...$('panelB').querySelectorAll('.unter>button:not(.frage,.auf)')];
+function padUnterreiter(d){const l=padUnterl(),i=l.findIndex(b=>b.classList.contains('p1'));if(!l.length)return;l[(i+d+l.length)%l.length].click();$('panelB').scrollTop=0;requestAnimationFrame(()=>{const b=panel&&padUnterl().find(b=>b.classList.contains('p1'));if(b)padAuf({e:b})})}
 function padWerkzeug(d){const p=+mode,c=chars[p];if(c.room||c.swim)return;const l=SLOTS.filter(Number.isInteger);pick(p,l[(Math.max(0,l.indexOf(c.tool))+d+l.length)%l.length]);say(c.tool?TOOLS[c.tool].i+' '+toolName(TOOLS[c.tool]):'✋ Hand',900)}
 const padDreht=()=>['fence','deko','boden'].includes(TOOLS[chars[+mode].tool].k);
 function padExtra(){const c=chars[+mode];return c.room?'KeyH':hausNah(c)?'KeyH':!c.swim&&!c.tool&&amWasser(c)?'KeyN':'KeyJ'}
@@ -53,7 +56,7 @@ function padKnopf(i,o){
  if(i===0)return padDrueck(o);if(i===1)return padZurueck(o);
  if(i===9){if(o==='welt'||o==='plan'||o==='deco')return void openPanel('pause');if(o!=='start')padZurueck(o);return}
  if(i>=12&&i<=15){if(o==='welt')return i===12?padTipp('KeyM'):i===13?padTipp('KeyT'):i===14?padTipp(padExtra()):padTipp('KeyC');const d=[[0,-1],[0,1],[-1,0],[1,0]][i-12];if(o!=='chat')padSprung(o,...d);return}
- if(o==='panel'){if(i===4||i===5)padReiter(i===4?-1:1);if(i===3&&drueber)padTipp('KeyR');return}
+ if(o==='panel'){if(i===4||i===5)padReiter(i===4?-1:1);if(i===6||i===7)padUnterreiter(i===6?-1:1);if(i===3&&drueber)padTipp('KeyR');return}
  if(o==='plan'){if(i===2)padTipp('KeyR');if(i===3)padTipp('KeyX'),chars[+mode].tool!==9&&pick(+mode,9);if(i===4||i===5)padZoom(i===4?1:-1);if(i===6)padTipp('KeyF');if(i===8)padTipp('KeyZ');return}
  if(o==='foto'){if(i===4||i===5)fotoZoom(i===4?1.12:.89);if(i===2)fotoBlick();return}
  if(o==='deco'){if(i===2)padTipp('KeyR');if(i===3)padTipp('KeyX');if(i===4||i===5)padZoom(i===4?1:-1);return}
@@ -63,8 +66,8 @@ function padKnopf(i,o){
 // Hinweise zeigen die Knöpfe des Controllers statt der Tasten
 window.padHint=t=>!padAn?t:t.replace(/(^|· )([EHNFR]): /g,(_,a,k)=>a+'['+({E:padK(0),H:'◀',N:'◀',F:padK(1),R:padK(2)})[k]+'] ');
 const PTIPP={start:[[0,'Auswählen'],[1,'Zurück']],dialog:[[0,'Auswählen'],[1,'Zurück']],panel:[[0,'Auswählen'],[1,'Zu'],['4+5','Reiter']],spiel:[[0,'Los (Golf: halten, ziehen, loslassen)'],[1,'Beenden']],ende:[[0,'Auswählen']],plan:[[0,'Setzen'],[1,'Zurück'],[2,'Drehen'],[3,'Weg damit'],['4+5','Zoom'],[8,'Rückgängig']],deco:[[0,'Setzen'],[1,'Zurück'],[2,'Drehen'],[3,'Einlagern']],foto:[['L','Kamera drehen'],['4+5','Zoom'],[0,'Foto machen'],[2,'Zur Kamera schauen'],['✚','Knöpfe'],[1,'Fertig']],emo:[['✚','Wählen'],[0,'Machen'],[1,'Zu']],chat:[[0,'Senden'],[1,'Zu']]};
-function padLeiste(o){const c=chars[+mode],l=o==='welt'&&fishing[+mode]?[[0,'Beim Biss drücken, dann halten']]:PTIPP[o]||(c?.room?[[0,'Benutzen'],[2,'Einrichten'],[3,'Inventar']]:c?.tool?[[0,'Machen'],[1,'Weglegen'],...(padDreht()?[[2,'Drehen']]:[]),['4+5','Werkzeug']]:[[0,'Benutzen'],[1,c?.swim?'Tauchen':'Springen'],[2,'Bauen'],[3,'Inventar'],['4+5','Werkzeug'],[7,'Rennen']]);
- const s=l.map(([i,t])=>(i==='4+5'?padK(4)+' '+padK(5):typeof i==='number'?padK(i):i)+'|'+t).join('~');if(s===pad.leiste&&!PL.hidden)return;pad.leiste=s;PL.hidden=false;PL.replaceChildren(...s.split('~').map(q=>{const[k,t]=q.split('|');return el('span',{},el('kbd',{},k),t)}))}
+function padLeiste(o){const c=chars[+mode],l=o==='panel'?[...PTIPP.panel.filter(q=>q[0]!=='4+5'||$('panelN').childElementCount),...(padUnterl().length?[['6+7','Auswahl']]:[])]:o==='welt'&&fishing[+mode]?[[0,'Beim Biss drücken, dann halten']]:PTIPP[o]||(c?.room?[[0,'Benutzen'],[2,'Einrichten'],[3,'Inventar']]:c?.tool?[[0,'Machen'],[1,'Weglegen'],...(padDreht()?[[2,'Drehen']]:[]),['4+5','Werkzeug']]:[[0,'Benutzen'],[1,c?.swim?'Tauchen':'Springen'],[2,'Bauen'],[3,'Inventar'],['4+5','Werkzeug'],[7,'Rennen']]);
+ const s=l.map(([i,t])=>(i==='4+5'?padK(4)+' '+padK(5):i==='6+7'?padK(6)+' '+padK(7):typeof i==='number'?padK(i):i)+'|'+t).join('~');if(s===pad.leiste&&!PL.hidden)return;pad.leiste=s;PL.hidden=false;PL.replaceChildren(...s.split('~').map(q=>{const[k,t]=q.split('|');return el('span',{},el('kbd',{},k),t)}))}
 // Beschriftungen in der unteren Leiste: Controller statt Tastatur
 function padBeschrift(){const M=plan||deco?{X:3,R:2,Z:8,F:6}:{I:3,B:2,R:2,X:'',Y:'',F:6,T:'✚▼',C:'✚▶',H:'✚◀'};for(const e of $('bar').querySelectorAll('small')){if(e.dataset.pad)continue;e.dataset.pad=1;const t=e.textContent,m=/^Taste ([A-Z])/.exec(t),v=m?M[m[1]]:t==='Esc'?1:null;if(v!=null&&!e.children.length)e.textContent=t.replace(/^(Taste [A-Z]|Esc)/,typeof v==='number'?padK(v):v)}}
 // Manche Browser unter Linux (Steam Deck) liefern Controller ungeordnet: auf die übliche Belegung umrechnen
@@ -95,5 +98,5 @@ function padBild(ts){requestAnimationFrame(padBild);const dt=Math.min(.05,(ts-pa
  const f=mode&&fishing[+mode];if(f&&!f.reel&&f!==pad.beob&&Date.now()>=f.at){pad.beob=f;g.vibrationActuator?.playEffect?.('dual-rumble',{duration:260,strongMagnitude:.5,weakMagnitude:.8})?.catch?.(()=>{})}
  PL.dataset.ort=padOrt();padLeiste(PL.dataset.ort);if(mode)padBeschrift()}
 requestAnimationFrame(padBild);
-const PADHILFE=()=>[['Linker Stick','laufen, in Menüs den Zeiger bewegen'],[padK(7)+' halten','rennen'],[padK(0),'benutzen, angeln, reden, auswählen'],[padK(1),'springen, schwimmen, tauchen · in Menüs: zurück'],[padK(2),'Baumenü, im Haus einrichten · mit Zaun oder Deko: drehen'],[padK(3),'Inventar'],[padK(4)+' / '+padK(5),'Werkzeug wechseln, in Menüs den Reiter'],['Rechter Stick','Zeiger: Feld aussuchen oder Knöpfe anklicken · in Menüs blättern'],['✚ Kreuz','▲ Karte · ▼ Chat · ▶ Gesten · ◀ Aufgaben, am Wasser Köder, am Haus Fassade'],['In Menüs ✚','von Knopf zu Knopf springen, Regler verstellen'],[padK(6),'Farbe wechseln (Deko)'],[padK(8),'Heute-Fenster, im Stadtplaner rückgängig'],[padK(9),'Pausenmenü'],['Rechten Stick drücken','näher heran oder weiter weg']];
-$('s-help').append(keysHelp());
+const PADHILFE=()=>[['Linker Stick','laufen, in Menüs den Zeiger bewegen'],[padK(7)+' halten','rennen'],[padK(0),'benutzen, angeln, reden, auswählen'],[padK(1),'springen, schwimmen, tauchen · in Menüs: zurück'],[padK(2),'Baumenü, im Haus einrichten · mit Zaun oder Deko: drehen'],[padK(3),'Inventar'],[padK(4)+' / '+padK(5),'Werkzeug wechseln, in Menüs den Reiter'],[padK(6)+' / '+padK(7),'in Menüs die zweite Reihe wechseln'],['Rechter Stick','Zeiger: Feld aussuchen oder Knöpfe anklicken · in Menüs blättern'],['✚ Kreuz','▲ Karte · ▼ Chat · ▶ Gesten · ◀ Aufgaben, am Wasser Köder, am Haus Fassade'],['In Menüs ✚','von Knopf zu Knopf springen, Regler verstellen'],[padK(6),'Farbe wechseln (Deko)'],[padK(8),'Heute-Fenster, im Stadtplaner rückgängig'],[padK(9),'Pausenmenü'],['Rechten Stick drücken','näher heran oder weiter weg']];
+hilfeKarte();
