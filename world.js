@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=67';
-import {modell5} from './modelle5.js?v=67';
-import {modell6} from './modelle6.js?v=67';
-import {modell7,gebaeude7} from './modelle7.js?v=67';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=67';
-import {macheSpiele} from './spiele3d.js?v=67';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=67';
-import {modell9} from './modelle9.js?v=67';
-import {wegSteine} from './modelle10.js?v=67';
-import {modell11} from './modelle11.js?v=67';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=67';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=67';
-import {baukasten} from './modelle3.js?v=67';
+import {kleidung} from './kleider.js?v=68';
+import {modell5} from './modelle5.js?v=68';
+import {modell6} from './modelle6.js?v=68';
+import {modell7,gebaeude7} from './modelle7.js?v=68';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=68';
+import {macheSpiele} from './spiele3d.js?v=68';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=68';
+import {modell9} from './modelle9.js?v=68';
+import {wegSteine} from './modelle10.js?v=68';
+import {modell11} from './modelle11.js?v=68';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=68';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=68';
+import {baukasten} from './modelle3.js?v=68';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -253,43 +253,61 @@ function clay(key,prims,h=.024,K=.04){
  // vorderster Punkt der Oberfläche an der Stelle x,y (für Augen und Mund)
  g.frontZ=(x,y)=>{let a=.6;while(a>-.2&&f(x,y,a)>0)a-=.004;return a};
  claySaved.set(key,g);return g}
-// Laub wie Dachziegel: Kuppeln aus Reihen großer, runder Blattlappen
-function leafDome({y,R,sq=.66,rows,n,dark,light,x=0,z=0,turn=0}){
- const ps=[{g:ball(8),c:dark,at:[x,y,z],s:[R*.9,R*sq*.88,R*.9]}],a=C(dark),b=C(light),geos=[];
- rows.forEach(([from,to],ri)=>{const lobes=Math.max(5,Math.round(n*Math.sin(Math.min(1.57,to)))),seg=lobes*5,st=3,P=[],K=[],I=[];
-  for(let j=0;j<=st;j++)for(let i=0;i<=seg;i++){const th=i/seg*Math.PI*2+turn+ri*Math.PI/lobes,lobe=Math.pow(Math.abs(Math.cos(i/seg*Math.PI*lobes)),.55),t=j/st;
-   const ph=from+(to-(1-lobe)*.2-from)*t,r=R*(1+.015*ri+.085*t*t+.05*lobe*t);
-   P.push(x+r*Math.sin(ph)*Math.cos(th),y+r*sq*Math.cos(ph),z+r*Math.sin(ph)*Math.sin(th));
-   const c=a.clone().lerp(b,Math.min(1,.18+.62*t*t+.12*lobe*t+.22*Math.cos(ph)));K.push(c.r,c.g,c.b)}
-  for(let j=0;j<st;j++)for(let i=0;i<seg;i++){const q=j*(seg+1)+i;I.push(q,q+1,q+seg+1,q+1,q+seg+2,q+seg+1)}
-  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));g.setIndex(I);g.computeVertexNormals();
-  geos.push(g.toNonIndexed())});
- return join(build(ps),...geos)}
 function join(...gs){const o=new THREE.BufferGeometry();for(const k of['position','normal','color']){const a=[];for(const g of gs)for(const v of g.attributes[k].array)a.push(v);o.setAttribute(k,new THREE.Float32BufferAttribute(a,3))}return o}
-function trunk(r,h,toes){const g=new THREE.CylinderGeometry(r*.82,r,h,20,6,true);g.translate(0,h/2,0);const p=g.attributes.position;
- for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),f=Math.pow(Math.max(0,1-y/(h*.42)),2.2),k=1+f*(.45+1.0*Math.pow(.5+.5*Math.cos(a*toes),2));p.setX(i,x*k);p.setZ(i,z*k)}
- g.computeVertexNormals();return g}
-const bark=(x,y,z)=>.8+Math.min(.25,y*.3);
-
 const G={};
-const treeBase=build([{g:trunk(.23,.95,5),c:'#a9672f',shade:bark}]);
-const treeOf=(dark,light)=>join(treeBase,
- leafDome({y:1.06,R:.8,sq:.6,n:11,rows:[[.75,1.72],[.35,1.2]],dark,light}),
- leafDome({y:1.5,R:.67,sq:.62,n:10,rows:[[.7,1.66],[.3,1.15]],dark,light,turn:.3}),
- leafDome({y:1.9,R:.49,sq:.72,n:9,rows:[[.6,1.62],[0,1.05]],dark,light,turn:.7}));
+// ---------- Bäume, Büsche und Palmen: weiche Formen, Kronen aus einzelnen Blättern ----------
+// weicher Stamm mit runden Wurzelfüßen
+const stamm=(key,prims,h=.065,c='#a66a3a')=>({g:clay(key,prims,h,.1),c,shade:(x,y)=>.8+Math.min(.28,y*.32)});
+const fuesse=(n,r,l)=>[...Array(n)].map((_,i)=>{const a=i/n*Math.PI*2;return{a:[Math.cos(a)*r*.4,.2,Math.sin(a)*r*.4],b:[Math.cos(a)*l,.02,Math.sin(a)*l],r1:r*.62,r2:r*.42}});
+// Punkt der Form g, der von der Mitte c aus am ehesten in Richtung d liegt (für Blätter und Früchte)
+const punkt=(g,c,d)=>{const p=g.attributes.position.array,L=Math.hypot(...d);let m=-9,o=0;for(let i=0;i<p.length;i+=3){const x=p[i]-c[0],y=p[i+1]-c[1],z=p[i+2]-c[2],q=(x*d[0]+y*d[1]+z*d[2])/Math.hypot(x,y,z)/L;if(q>m){m=q;o=i}}return[p[o],p[o+1],p[o+2]]};
+const laubG=(()=>{const g=new THREE.SphereGeometry(1,8,5),p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i);if(z>0)p.setX(i,p.getX(i)*(1-z*z*.45))}g.computeVertexNormals();return g})();
+// Krone k (grob gezeichnet, g ist dieselbe Form fein zum Anlegen) mit n Blättern der Größe s, von der Mitte c aus verteilt bis zur Tiefe tief
+function laub(k,g,c,n,s,tief,dark,light){const a=C(dark),b=C(light),ps=[],X=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
+ for(let i=0;i<n;i++){const y=1-(i+.5)/n*tief,r=Math.sqrt(1-y*y),w=i*2.39996,x=Math.cos(w)*r,z=Math.sin(w)*r,f=a.clone().lerp(b,Math.min(1,.3+.5*(.5+.5*y)+((i*7)%5)*.07));
+  const e=new THREE.Euler().setFromQuaternion(X(0,Math.atan2(x,z),0).multiply(X(Math.acos(y)-.3,0,0)).multiply(X(0,((i*13)%7-3)*.12,0)));
+  ps.push({g:laubG,c:'#'+f.getHexString(),at:punkt(g,c,[x,y,z]),s,rot:[e.x,e.y,e.z]})}
+ // die Krone darunter: unten dunkel, oben hell
+ k=k.toNonIndexed();k.computeBoundingBox();const N=k.attributes.normal,P=k.attributes.position,u=k.boundingBox.min.y,o=k.boundingBox.max.y,F=[];
+ for(let i=0;i<P.count;i++){const q=.5+.5*N.getY(i),f=a.clone().lerp(b,Math.min(1,.22+.34*(P.getY(i)-u)/(o-u)+.42*q*q));F.push(f.r,f.g,f.b)}
+ k.setAttribute('color',new THREE.Float32BufferAttribute(F,3));return join(k,build(ps))}
+// Blatt entlang einer Kurve f(t)=[nach außen, Höhe], Breite w, Dicke th, Falz k
+function wedel({a,f,w,th,k=0,x=0,z=0,n=8,m=8,form=t=>Math.pow(Math.sin(Math.PI*Math.min(1,.12+t*.88)),.7)}){
+ const P=[],I=[],ca=Math.cos(a),sa=Math.sin(a);
+ for(let i=0;i<=n;i++){const t=i/n,[o,y]=f(t),[o1,y1]=f(Math.min(1,t+.01)),[o0,y0]=f(Math.max(0,t-.01)),l=Math.hypot(o1-o0,y1-y0)||1,no=(y0-y1)/l,ny=(o1-o0)/l,b=Math.max(.0015,i===n?0:w*form(t));
+  for(let j=0;j<m;j++){const q=j/m*Math.PI*2,s=Math.cos(q)*b,d=Math.sin(q)*b*th-Math.abs(Math.cos(q))*b*k,O=o+no*d;P.push(x+ca*O-sa*s,y+ny*d,z+sa*O+ca*s)}}
+ for(let i=0;i<n;i++)for(let j=0;j<m;j++){const q=i*m+j,r=i*m+(j+1)%m;I.push(q,r,q+m,r,r+m,q+m)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g}
+const treeBase=build([stamm('stamm',[{a:[0,.1,0],b:[0,1.05,0],r1:.2,r2:.155},...fuesse(5,.2,.32)])]),[kroneK,kroneG]=[.12,.07].map(h=>clay('krone'+h,[{c:[0,1.42,0],r:[.8,.56,.8]},{c:[0,1.78,0],r:[.58,.52,.58]}],h,.25));
+const treeOf=(dark,light)=>join(treeBase,laub(kroneK,kroneG,[0,1.5,0],104,[.16,.05,.205],1.68,dark,light));
 G.treeK=treeOf('#c9567f','#ffbdd6');G.tree=treeOf('#14702f','#58cf52');G.tree2=treeOf('#a8761a','#f3cd48');
-{ // Palme: gebogener Stamm, Fächerblätter, Kokosnüsse
- const ps=[];for(let i=0;i<7;i++){const t=i/6;ps.push({g:cyl(.125-.035*t,.15-.03*t,.34,11),c:i%2?'#c08a50':'#ae7a42',at:[.32*t*t,.15+i*.27,0],rot:[0,0,-.32*t]})}
- const hx=.36,hy=1.95;for(let i=0;i<8;i++){const a=i*Math.PI/4+.2;for(let k=0;k<5;k++){const r=.14+k*.175,y=hy+.17-.045*k*k*.72;ps.push({g:kugel(10,4),c:i%2?'#4dbb48':'#3dab42',at:[hx+Math.cos(a)*r,y,Math.sin(a)*r],s:[.185,.05,[.12,.155,.15,.12,.075][k]],rot:[0,-a,-.08-.24*k]})}}
- for(const a of[.4,2.4,4.4])ps.push({g:kugel(10,7),c:'#8a5a34',at:[hx+Math.cos(a)*.13,hy-.08,Math.sin(a)*.13],s:.1});G.treeP=build(ps)}
+{ // Palme: gebogener Stamm, breite Blätter, Kokosnüsse
+ const B=i=>{const t=i/6;return[.34*t*t,.05+1.74*t,0]},ps=[stamm('palme',[...[0,1,2,3,4,5].map(i=>({a:B(i),b:B(i+1),r1:.15-.05*i/6,r2:.15-.05*(i+1)/6})),{c:[0,.05,0],r:[.22,.13,.22]}],.065,'#c48d54')],x=.35,hy=1.97;
+ for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.9,l=i%2?.98:.88;ps.push({g:wedel({a,x,w:.2,th:.16,k:.45,f:t=>[l*t*(1-.12*t),hy+.22*Math.sin(t*2.2)-.72*t*t]}),c:i%2?'#58c653':'#45b048',shade:(u,y)=>.82+.2*Math.max(0,Math.min(1,(y-hy+.5)/.7))})}
+ ps.push({g:kugel(12,8),c:'#4fbb4e',at:[x,hy+.005,0],s:[.13,.075,.13]}); // Herz, wo die Blätter zusammenlaufen
+ for(const a of[.5,2.5,4.5])ps.push({g:kugel(10,7),c:'#8a5a34',at:[x+Math.cos(a)*.13,hy-.1,Math.sin(a)*.13],s:.1});G.treeP=build(ps)}
 const orange=(x,y,z,s=.15)=>[{g:kugel(12,8),c:'#ff8b1f',at:[x,y,z],s:[s,s*.94,s]},{g:kugel(6,4),c:'#2f8f3a',at:[x+.03,y+s*.96,z],s:[.075,.02,.045],rot:[0,.5,.3]}];
-G.fruit=join(G.tree,build([orange(.05,1.62,.72,.16),orange(-.62,1.12,.6,.16),orange(.62,1.14,.58,.16),orange(-.5,1.55,-.5),orange(.2,1.1,-.84)].flat()));
-G.bush=join(leafDome({y:.2,R:.42,sq:.84,n:9,rows:[[.9,1.75],[.5,1.28],[0,.82]],dark:'#14702f',light:'#58cf52'}),build([orange(-.2,.42,.33,.1),orange(.24,.36,.33,.1),orange(.02,.6,.12,.1)].flat()));
-const stone=(y0=.7)=>(x,y)=>y0+Math.min(.42,y*.75);
-G.rock=build([{g:clay('fels',[{c:[0,.2,0],r:[.4,.33,.35]},{c:[.17,.3,-.04],r:[.24,.22,.25]},{c:[-.16,.13,.12],r:[.26,.2,.24]}],.072,.1),c:'#8f9bab',shade:stone()},{g:kugel(12,8),c:'#a2adbb',at:[.36,.09,.22],s:[.15,.12,.14],shade:stone()}]);
-G.stump_tree=build([{g:trunk(.23,.26,5),c:'#a9672f',shade:bark},{g:cyl(.19,.19,.03,24),c:'#f3d49b',at:[0,.26,0]},{g:cyl(.1,.1,.034,20),c:'#e0b270',at:[0,.26,0]}]);
-G.stump_rock=build([[-.15,.1,.1],[.13,-.06,.08]].map(([x,z,r])=>({g:ball(8),c:'#a2adbb',at:[x,r*.5,z],s:[r,r*.75,r]})));
-G.stump_bush=leafDome({y:.03,R:.2,sq:.7,n:7,rows:[[.5,1.6],[0,1]],dark:'#1c7d36',light:'#6cd860'});
+// n Früchte gleichmäßig rundherum, abwechselnd in den Höhen h: so sieht man von jeder Seite welche
+const rundum=(n,h)=>[...Array(n)].map((_,i)=>{const a=i/n*Math.PI*2+.25*Math.sin(i*2.3);return[Math.cos(a),h[i%h.length],Math.sin(a)]});
+const fruechte=(k,c,s,l)=>build(l.flatMap(d=>{const[x,y,z]=punkt(k,c,d);return orange(x,y-.02,z,s)}));
+G.fruit=join(G.tree,fruechte(kroneG,[0,1.5,0],.15,rundum(8,[-.28,.3,-.1,.5])));
+{const[g,k]=[.08,.045].map(h=>clay('busch'+h,[{c:[0,.22,0],r:[.42,.37,.42]}],h));G.bush=join(laub(g,k,[0,.22,0],46,[.1,.03,.13],1.2,'#14702f','#58cf52'),fruechte(k,[0,.22,0],.088,rundum(7,[.25,.75,.4])))}
+// große, einfache Blüten
+const bloom=(x,y,z,s,c,mid='#ffd23f',tilt=.35,q=6)=>{const ps=[],e=new THREE.Euler(tilt,0,0);
+ for(let k=0;k<5;k++){const a=k*1.2566+.3,p=V(Math.cos(a)*s*.62,0,Math.sin(a)*s*.62).applyEuler(e);ps.push({g:ball(q),c,at:[x+p.x,y+p.y,z+p.z],s:[s*.48,s*.2,s*.42],rot:[tilt,0,0]})}
+ const m=V(0,s*.14,0).applyEuler(e);ps.push({g:ball(q),c:mid,at:[x+m.x,y+m.y,z+m.z],s:[s*.32,s*.22,s*.32],rot:[tilt,0,0]});return ps};
+const stone=(y0=.78)=>(x,y)=>y0+Math.min(.36,y*.6);
+// Stein mit Moosmütze und zwei Blümchen
+G.rock=build([{g:clay('fels',[{c:[-.04,.2,0],r:[.37,.34,.33]},{c:[.2,.14,.06],r:[.25,.22,.25]}],.072,.12),c:'#a5a9a6',shade:stone()},{g:kugel(12,8),c:'#b7bab3',at:[.34,.07,.28],s:[.14,.11,.13],shade:stone()},
+ {g:clay('moos',[{c:[-.06,.46,0],r:[.25,.11,.23]},{c:[-.22,.4,.1],r:[.13,.1,.13]},{c:[.06,.42,.15],r:[.12,.1,.11]},{c:[-.07,.37,.25],r:[.08,.1,.07]},{c:[.14,.4,-.05],r:[.13,.08,.14]}],.045,.05),c:'#67b944',shade:(x,y)=>.72+y*.7},
+ ...[[-.12,.57,.04],[.05,.55,-.05]].flatMap(([x,y,z])=>bloom(x,y,z,.065,'#ffffff','#ffd23f',.3,4))]);
+{ // Baumstumpf: schlicht, oben gerade abgeschnitten, auf der Schnittfläche eine weiche Spirale
+ const top=.372,spirale=new THREE.CatmullRomCurve3([...Array(26)].map((_,k)=>{const t=k/25,a=t*Math.PI*4.4,q=.012+.113*t;return V(Math.cos(a)*q,0,Math.sin(a)*q)}));
+ G.stump_tree=build([stamm('stumpf',[{a:[0,.05,0],b:[0,.34,0],r1:.2,r2:.18},...fuesse(5,.21,.34),{sub:1,c:[0,2.35,0],r:2,k:.03}],.045),
+  {g:new THREE.LatheGeometry([[.16,-.06],[.16,-.02],[.153,-.006],[.139,0],[0,.002]].map(([x,y])=>new THREE.Vector2(x,y)),26),c:'#f3d49b',at:[0,top,0]},
+  {g:new THREE.TubeGeometry(spirale,60,.0075,5),c:'#dfb878',at:[0,top,0],s:[1,.5,1]}])}
+G.stump_rock=build([[-.15,.1,.1],[.13,-.06,.08]].map(([x,z,r])=>({g:ball(8),c:'#a5a9a6',at:[x,r*.5,z],s:[r,r*.75,r]})));
+{const[g,k]=[.06,.035].map(h=>clay('buschrest'+h,[{c:[0,.04,0],r:[.2,.14,.2]}],h));G.stump_bush=laub(g,k,[0,.04,0],20,[.075,.022,.095],1.05,'#1c7d36','#6cd860')}
 // ---------- Gebautes: dick, rund, wenige Teile ----------
 // Musterstück je Wegart für Vorschau und Baumenü
 for(const k of WLISTE){const st=wegSteine(THREE,WART,{art:(x,y)=>x===4&&y===4?k:'',s:(x,z)=>.5+(.5-Math.max(Math.abs(x-4.5),Math.abs(z-4.5)))*1.2,y:()=>.03},[[4,4]]).translate(-4.5,0,-4.5),bo=build([{g:box(1,.06,1,.05),c:WART[k].a?WART[k].b:'#7fc04a',at:[0,0,0]}]),s2=st.toNonIndexed(),g=new THREE.BufferGeometry();for(const a of['position','normal','color']){const u=bo.attributes[a].array,v=s2.attributes[a].array,z=new Float32Array(u.length+v.length);z.set(u);z.set(v,u.length);g.setAttribute(a,new THREE.BufferAttribute(z,3))}G['path~'+k]=g}
@@ -302,13 +320,13 @@ G.path=G['path~natur'];
  for(const x of[-.34,.34])ps.push({g:box(.12,.3,.38,.045),c:d,at:[x,.15,.1]});G.bench=build(ps)}
 G.lamp=build([{g:cyl(.15,.2,.13,20),c:'#4a5f78',at:[0,.06,0]},{g:cyl(.055,.07,1.1,14),c:'#4a5f78',at:[0,.65,0]},{g:cyl(.17,.11,.09,20),c:'#4a5f78',at:[0,1.2,0]},{g:ball(12),c:'#e0584c',at:[0,1.58,0],s:[.26,.13,.26]},{g:ball(8),c:'#ffd45e',at:[0,1.72,0],s:.055}]);
 G.glow=build([{g:ball(14),c:'#fff0b0',at:[0,1.4,0],s:[.18,.2,.18]}]);
-// große, einfache Blüten
-const bloom=(x,y,z,s,c,mid='#ffd23f',tilt=.35,q=6)=>{const ps=[],e=new THREE.Euler(tilt,0,0);
- for(let k=0;k<5;k++){const a=k*1.2566+.3,p=V(Math.cos(a)*s*.62,0,Math.sin(a)*s*.62).applyEuler(e);ps.push({g:ball(q),c,at:[x+p.x,y+p.y,z+p.z],s:[s*.48,s*.2,s*.42],rot:[tilt,0,0]})}
- const m=V(0,s*.14,0).applyEuler(e);ps.push({g:ball(q),c:mid,at:[x+m.x,y+m.y,z+m.z],s:[s*.32,s*.22,s*.32],rot:[tilt,0,0]});return ps};
-{const ps=[];[[-.22,-.16,'#ff7f9f'],[.24,-.1,'#ffffff'],[-.02,.24,'#ffb03b']].forEach(([x,z,c],i)=>{const h=.24+.05*i%2;
-  ps.push({g:cyl(.022,.03,h,8),c:'#3f9c3a',at:[x,h/2,z]});for(const a of[.4,3.3])ps.push({g:ball(7),c:'#4fb845',at:[x+Math.cos(a)*.1,.06,z+Math.sin(a)*.1],s:[.12,.035,.065],rot:[0,-a,.35]});
-  ps.push(...bloom(x,h+.02,z,.19,c,i===2?'#fff3c4':'#ffd23f'))});G.flower=build(ps)}
+// Cosmee: acht schmale Blütenblätter, Höhe h, Größe s
+const cosmee=(x,z,h,s,c,mid)=>{const ps=[{g:cyl(s*.12,s*.16,h,7),c:'#4aa843',at:[x,h/2,z]}],k=new THREE.Euler(.4,0,0),K=new THREE.Quaternion().setFromEuler(k);
+ for(const a of[.5,3.5])ps.push({g:wedel({a,x,z,f:t=>[s*.9*t,.02+s*.45*Math.sin(t*2.4)],w:s*.28,th:.3,n:5,m:6}),c:'#55bd4b'});
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,p=V(Math.cos(a)*s*.58,0,Math.sin(a)*s*.58).applyEuler(k),e=new THREE.Euler().setFromQuaternion(K.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-a,0))));ps.push({g:ball(4),c,at:[x+p.x,h+p.y,z+p.z],s:[s*.46,s*.11,s*.24],rot:[e.x,e.y,e.z]})}
+ const m=V(0,s*.1,0).applyEuler(k);ps.push({g:ball(6),c:mid,at:[x+m.x,h+m.y,z+m.z],s:[s*.26,s*.18,s*.26]});return ps};
+const COSMEEN=[['#ffb3cf','#ffd23f'],['#ffffff','#ffd23f'],['#ffb480','#a8653a']];
+G.flower=build([[-.22,-.16,.27],[.24,-.1,.31],[-.02,.24,.24]].flatMap(([x,z,h],i)=>cosmee(x,z,h,.18,...COSMEEN[i])));
 function fieldGeo(s){const ps=[{g:box(.96,.14,.96,.06),c:'#8a5430',at:[0,.02,0]}];
  for(const x of[-.24,.24])ps.push({g:kugel(12,6),c:'#a0663b',at:[x,.07,0],s:[.19,.08,.44]});
  for(const x of[-.24,.24])for(const z of[-.22,.22]){const h=.06+s*.06;
@@ -409,9 +427,9 @@ for(const b of STEGE){const g=mesh(build([{g:ball(18),c:'#c8443a',at:[0,.06,0],s
 
 // ---------- Gras, Kraut und kleine Blumen ----------
 const tufts=[];
-{const bl=[];for(let i=0;i<5;i++){const q=i*1.2566+.4,l=i===4?0:.42,h=i===4?.3:.23;bl.push({g:new THREE.ConeGeometry(.038,h,5),c:'#3fae34',at:[Math.cos(q)*(i===4?0:.065),h*.45,Math.sin(q)*(i===4?0:.065)],rot:[Math.sin(q)*l,0,-Math.cos(q)*l],shade:(x,y)=>.72+y*2.3})}
- const blade=build(bl),dps=[{g:cyl(.016,.02,.13,6),c:'#3f9c3a',at:[0,.06,0]},...[.6,3.5].map(a=>({g:ball(3),c:'#4fb845',at:[Math.cos(a)*.08,.03,Math.sin(a)*.08],s:[.09,.022,.05],rot:[0,-a,.25]})),...bloom(0,.14,0,.13,'#ffffff','#ffd23f',.35,3)];
- for(const[g,n,sh]of[[blade,1100,false],[build(dps),420,false]]){const im=new THREE.InstancedMesh(g,mat,n);im.receiveShadow=true;im.castShadow=sh;im.frustumCulled=false;im.userData.at=[];
+{const bl=[];for(let i=0;i<9;i++){const o=i<2?.03:.1+(i%3)*.05,h=i<2?.32:.2+(i%4)*.03;bl.push({g:wedel({a:i*2.4,f:t=>[.015+o*t*t,h*Math.sin(t*1.7)],w:.021,th:.5,n:5,m:4,form:t=>1-Math.pow(t,2.2)}),c:['#74cf52','#5cbc45','#4bae3e'][i%3],shade:(x,y)=>.8+y*1.1})}
+ const blade=build(bl);
+ for(const[g,n,sh]of[[blade,1100,false],...COSMEEN.map(([c,m])=>[build(cosmee(0,0,.14,.125,c,m)),140,false])]){const im=new THREE.InstancedMesh(g,mat,n);im.receiveShadow=true;im.castShadow=sh;im.frustumCulled=false;im.userData.at=[];
   for(let i=0;i<n;i++)im.userData.at.push([R(),R(),g===blade?R()*6.3:(R()-.5)*.9,.85+R()*.4]);
   tufts.push(im);scene.add(im)}}
 function placeTufts(){const m=new THREE.Matrix4(),q=new THREE.Quaternion(),up=V(0,1,0);
@@ -496,7 +514,7 @@ function sync(){
   const mb=g.startsWith('mb:')&&g.split(':');if(g.startsWith('housex:'))hausG(g.slice(7));else if(g.startsWith('zaun_'))zaunG(g);else if(g.startsWith('field_'))beetG(g);if(!g||!mb&&!G[g])continue;
   const m=mb?furnMesh(mb[1]):mesh(G[g]),r=rnd(x+3,y+8),c=o.k==='museumg'?2:BIG.includes(o.k)||o.k==='dekob'?1:.5,cz=o.k==='museumg'?2:o.k==='dekob'?.5:o.k==='dekov'?1:c;
   m.position.set(x+c,0,y+cz);m.position.y=g.startsWith('steg')?0:heightAt(x+c,y+cz);if(mb)m.rotation.y=mb[2]*Math.PI/2;
-  if(!mb&&/tree|fruit|bush|rock/.test(g)){m.rotation.y=(r-.5)*(g==='fruit'?.5:g==='treeP'?1.6:5);const s=.92+r*.2;m.userData.s=s}
+  if(!mb&&/tree|fruit|bush|rock/.test(g)){m.rotation.y=(r-.5)*(g==='treeP'?1.6:6.28);const s=.92+r*.2;m.userData.s=s}
   if(g==='houseFab')m.userData.rauch=[0,1,2,3].map(i=>{const q=mesh(rauchGeo,rauchMat);q.castShadow=q.receiveShadow=false;m.add(q);return q});
   if(g==='lamp'){const l=new THREE.Mesh(G.glow,glowMat);m.add(l)}
   const fresh=!first&&!(have&&/^(field|zaun)/.test(have.g));m.userData.pop=fresh?0:1;m.scale.setScalar(fresh?.01:m.userData.s||1);
