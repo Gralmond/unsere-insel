@@ -101,6 +101,9 @@ modell9
 **moebel.js** 3D-Modelle der Möbel. Vorderseite zeigt nach +z, Ursprung in der Mitte der Grundfläche.
 PAL modell
 
+**muehle.js** Mühle in der Spielhalle: Regeln, Tiergegner in drei Stärken (gleiche Einstellung wie beim Schach), Brett und Züge zu zweit. Gehört zu BRETT aus spiele
+MUEHLE steinBild
+
 **museum3d.js** Das Naturkundemuseum: Gebäude in groß (4x4 Felder) und klein (2x2), Einrichtung und feste Ausstattung der vier Säle. Vorderseite zeigt nach +z.
 satz museumHaus kunstHaus museumMoebel museumDeko
 
