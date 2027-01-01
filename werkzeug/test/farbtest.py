@@ -5,6 +5,12 @@ from insel_test import *
 def f(a,b):
     e=a.evaluate;spielen(a,1,'Anna',True);spielen(b,2,'Ben');warte(a,"remote[2]",'Ben ist da')
     e("""()=>{for(const c of CLOTHES)if(c.p)stats[1].got['k:'+c.s+c.id]=1;savePlayer(1);wear({t:'fischer',l:'jeans',u:'sneaker'});openPanel('gard','t')}""");takt(a,False);zeichne(a);a.wait_for_timeout(1500);bild(a,'hut_original')
+    # Oberteile: der Pulli nimmt die Grundfarbe, die Jeansjacke bekommt eine eigene
+    for o,was in((0,"chars[1].col"),(9,"chars[1].look.oc")):
+        e("o=>{wear({o});tab='o';drawPanel()}",o);vor=e(was+"||''");bv=e("document.querySelector('.spiegel').src")
+        e("()=>{const r=document.querySelector('.farbzug');r.value=300;r.dispatchEvent(new Event('input',{bubbles:true}))}");a.wait_for_timeout(300);zeichne(a);a.wait_for_timeout(200)
+        pruefe(f'Oberteil {o} ändert sich beim Ziehen',e("document.querySelector('.spiegel').src")!=bv);e("()=>document.querySelector('.farbzug').dispatchEvent(new Event('change',{bubbles:true}))")
+        pruefe(f'Oberteil {o} gespeichert',e(was)!=vor and e("istFarbe("+was+")"));a.wait_for_timeout(1200);bild(a,f'oberteil_{o}')
     for s,k,h in(('t','tc',330),('l','lc',130),('u','uc',45)):
         e("s=>{tab=s;drawPanel()}",s)
         vor=e("document.querySelector('.spiegel').src")

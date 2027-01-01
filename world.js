@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=66';
-import {modell5} from './modelle5.js?v=66';
-import {modell6} from './modelle6.js?v=66';
-import {modell7,gebaeude7} from './modelle7.js?v=66';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=66';
-import {macheSpiele} from './spiele3d.js?v=66';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=66';
-import {modell9} from './modelle9.js?v=66';
-import {wegSteine} from './modelle10.js?v=66';
-import {modell11} from './modelle11.js?v=66';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=66';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=66';
-import {baukasten} from './modelle3.js?v=66';
+import {kleidung} from './kleider.js?v=67';
+import {modell5} from './modelle5.js?v=67';
+import {modell6} from './modelle6.js?v=67';
+import {modell7,gebaeude7} from './modelle7.js?v=67';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=67';
+import {macheSpiele} from './spiele3d.js?v=67';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=67';
+import {modell9} from './modelle9.js?v=67';
+import {wegSteine} from './modelle10.js?v=67';
+import {modell11} from './modelle11.js?v=67';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=67';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=67';
+import {baukasten} from './modelle3.js?v=67';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -533,7 +533,7 @@ const haarC=new Map();function haarUnterHut(t,h,G0,ps){const key=t+h;if(haarC.ha
   if(m<d+.012){const k=Math.max(.05,m-.014)/d;q.setXYZ(i,x*k/.885,(y*k+.14-.012)/1.03,(z*k-.03)/.97)}}
  q.needsUpdate=true;haarC.set(key,g);return g}
 function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
- const g=new THREE.Group(),L=c.look,skin=L.s,hair=L.c,fit=L.o||0,neo='#2f3a46',ctx={f:c.col,t:tone,haut:L.s,haar:L.c},O=KL.ober[fit]?.(ctx),HO0=fit===5?null:KL.hose[L.l]?.(ctx),HF=HO0&&(HO0.c||HO0.rock?.[0].c),HO=HO0&&L.lc?{...HO0,c:HO0.c&&faerben([{c:HO0.c}],L.lc,0,HF)[0].c,b:faerben([{c:HO0.b}],L.lc,0,HF)[0].c,l:typeof HO0.l==='function'?s=>faerben(HO0.l(s),L.lc,0,HF):faerben(HO0.l,L.lc,0,HF),p:faerben(HO0.p,L.lc,0,HF),rock:faerben(HO0.rock,L.lc,0,HF)}:HO0,SU0=KL.schuh[L.u]?.(ctx),SU=SU0&&faerben(SU0,L.uc,L.s),kleid=fit===1||fit===4||!!O?.schnitt&&O.schnitt!=='jacke',shirt=fit===5?neo:c.col,cream='#fff4dd',denim=!HO0&&L.lc||'#4a78b8',
+ const g=new THREE.Group(),L=c.look,skin=L.s,hair=L.c,fit=L.o||0,neo='#2f3a46',ctx={f:c.col,t:tone,haut:L.s,haar:L.c},O0=KL.ober[fit]?.(ctx),OFEST=O0&&KL.ober[fit]({...ctx,f:'#010203'}).c!=='#010203',O=OFEST&&L.oc?(()=>{const e=c=>c&&faerben([{c}],L.oc,L.s,O0.c)[0].c;return{...O0,c:e(O0.c),arme:e(O0.arme),kragen:e(O0.kragen),buend:e(O0.buend),bein:e(O0.bein),p:faerben(O0.p,L.oc,L.s,O0.c)}})():O0,HO0=fit===5?null:KL.hose[L.l]?.(ctx),HF=HO0&&(HO0.c||HO0.rock?.[0].c),HO=HO0&&L.lc?{...HO0,c:HO0.c&&faerben([{c:HO0.c}],L.lc,0,HF)[0].c,b:faerben([{c:HO0.b}],L.lc,0,HF)[0].c,l:typeof HO0.l==='function'?s=>faerben(HO0.l(s),L.lc,0,HF):faerben(HO0.l,L.lc,0,HF),p:faerben(HO0.p,L.lc,0,HF),rock:faerben(HO0.rock,L.lc,0,HF)}:HO0,SU0=KL.schuh[L.u]?.(ctx),SU=SU0&&faerben(SU0,L.uc,L.s),kleid=fit===1||fit===4||!!O?.schnitt&&O.schnitt!=='jacke',shirt=fit===5?neo:c.col,cream='#fff4dd',denim=!HO0&&L.lc||'#4a78b8',
   part=(ps,p=g,at,m0=charMat)=>{const m=mesh(build(ps),m0);if(at)m.position.set(...at);p.add(m);return m};
  // Beine: kurze Stummel mit runden Schuhen
  const beinF=HO?HO.c||skin:O?.bein||(fit===1||O?.schnitt&&O.schnitt!=='mantel'&&O.schnitt!=='jacke'?skin:fit===2?denim:fit===5?neo:L.lc||'#54688c');
@@ -607,7 +607,7 @@ function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
  g.traverse(o=>o.castShadow=false);
  const blob=new THREE.Mesh(blobGeo,blobMat);blob.position.set(0,.025,0);blob.renderOrder=2;g.add(blob);
  const tag=document.createElement('div');tag.className='tag';document.body.append(tag);
- g.rotation.order='YXZ';return{farben:{t:HUTO?.[0].c,l:HF||(fit===2?denim:beinF===skin?'#54688c':beinF),u:SU0?SU0[0].c:'#8a4f2e'},blob,g,legL,legR,armL,armR,body,head,eyes,axe,rod,tag,yaw:0,swing:1,acts:0,blink:2}}
+ g.rotation.order='YXZ';return{farben:{o:OFEST?O0.c:null,t:HUTO?.[0].c,l:HF||(fit===2?denim:beinF===skin?'#54688c':beinF),u:SU0?SU0[0].c:'#8a4f2e'},blob,g,legL,legR,armL,armR,body,head,eyes,axe,rod,tag,yaw:0,swing:1,acts:0,blink:2}}
 const blobGeo=new THREE.PlaneGeometry(.86,.72).rotateX(-Math.PI/2),blobMat=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,6,32,32,32);
  r.addColorStop(0,'rgba(0,0,0,.3)');r.addColorStop(.6,'rgba(0,0,0,.14)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
  return curved(new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}))})();
@@ -988,7 +988,7 @@ window.moebelBild=id=>{if(pics[id])return pics[id];
   const b=new THREE.Box3().setFromObject(o),c=b.getCenter(V(0,0,0)),r=b.getSize(V(0,0,0)).length()/2,fl=itemOf(id)?.e==='r',D=r/Math.sin(12*Math.PI/180)*(itemOf(id)?.92:1.02);
   tc.position.set(c.x+D*(fl?0:.42),c.y+D*(fl?.75:.42),c.z+D*(fl?.66:.8));tc.lookAt(c);tr.render(ts2,tc);pics[id]=tr.domElement.toDataURL();ts2.remove(o);pm.dispose();bm.dispose();return pics[id]}catch(e){return''}};
 
-window.figurProbe=(look,col)=>{const u=window.figurBild(look,col);figPics.delete(JSON.stringify([look,col,'']));return u};const kFarb=new Map();window.kleidFarbe=(l,col)=>{const o={...l,tc:null,lc:null,uc:null},k=JSON.stringify([o,col]);if(!kFarb.has(k)){if(kFarb.size>60)kFarb.clear();const f=makeChar({look:o,col,name:''}),F=f.farben;f.tag.remove();f.g.traverse(m=>{if(m.geometry&&m.geometry!==blobGeo)m.geometry.dispose()});for(const s in F)if(F[s])F[s]='#'+C(F[s]).getHexString();kFarb.set(k,F)}return kFarb.get(k)};window.moebelBild.fertig=id=>pics[id];window.figurBild.fertig=(look,col,focus='')=>figPics.get(JSON.stringify([look,col,focus]));
+window.figurProbe=(look,col)=>{const u=window.figurBild(look,col);figPics.delete(JSON.stringify([look,col,'']));return u};const kFarb=new Map();window.kleidFarbe=(l,col)=>{const o={...l,tc:null,lc:null,uc:null,oc:null},k=JSON.stringify([o,col]);if(!kFarb.has(k)){if(kFarb.size>60)kFarb.clear();const f=makeChar({look:o,col,name:''}),F=f.farben;f.tag.remove();f.g.traverse(m=>{if(m.geometry&&m.geometry!==blobGeo)m.geometry.dispose()});for(const s in F)if(F[s])F[s]='#'+C(F[s]).getHexString();kFarb.set(k,F)}return kFarb.get(k)};window.moebelBild.fertig=id=>pics[id];window.figurBild.fertig=(look,col,focus='')=>figPics.get(JSON.stringify([look,col,focus]));
 // ---------- Kamera und Hauptschleife ----------
 let panX=0,panZ=0;
 // ---------- Stadtplaner: Blick von oben, Teile anheben und versetzen ----------
