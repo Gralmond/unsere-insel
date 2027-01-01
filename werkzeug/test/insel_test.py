@@ -1,7 +1,9 @@
 """Testgerüst: startet das Spiel in einem unsichtbaren Browser mit erfundener Insel, ohne Internet und ohne echte Daten.
 Benutzung:  from insel_test import *;  def f(a,b): ...;  los(f, 2, (1280,800))
-Bilder landen in $BILDER (Vorgabe /tmp/insel-test)."""
-import os
+Jeder Test prüft selbst mit pruefe(was, ok) und endet mit Fehlercode 1, wenn etwas nicht stimmt.
+Bilder landen in $BILDER (Vorgabe /tmp/insel-test), alle zusammen klein in blatt_TEST.jpg. Einzelbilder nur bei Verdacht ansehen."""
+import os,sys,math
+from PIL import Image,ImageDraw,ImageStat
 from playwright.sync_api import sync_playwright
 HIER=os.path.dirname(os.path.abspath(__file__));SPIEL=os.path.normpath(HIER+'/../..')+'/'
 BILDER=os.environ.get('BILDER','/tmp/insel-test')+'/';os.makedirs(BILDER,exist_ok=True)
@@ -30,6 +32,11 @@ STADT=r"""()=>{const s=stats[1];Object.assign(s.got,{coin:900000,wood:20000,ston
  [[1,2,31,59],[2,0,33,59],[3,4,35,59],[4,3,37,59],[5,1,47,59],[1,3,49,59]].forEach(([m,f,x,y],i)=>setTile(x,y,{k:'house',m,f,w:i+1,u:i}));
  for(let x=30;x<36;x++)setTile(x,77,{k:'fence',a:['weiss','mauer','ziegel'][Math.floor((x-30)/2)]})}"""
 TYP={'html':'text/html','js':'text/javascript','webp':'image/webp','css':'text/css'}
+_bilder=[];_falsch=[]
+def pruefe(was,ok,mehr=''):
+    if not ok:_falsch.append(was)
+    if not ok or mehr:print('  ok ' if ok else '  FALSCH ',was,mehr,flush=True)
+    return ok
 def los(fn,n=1,groesse=(1280,800)):
     with sync_playwright() as p:
         b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
@@ -45,9 +52,19 @@ def los(fn,n=1,groesse=(1280,800)):
             g.on('console',lambda m:m.type=='error' and 'WebGL' not in m.text and 'ERR_FAILED' not in m.text and fehler.append(m.text[:500]))
             g.goto('http://insel.test/' if not pg else pg[0].url);g.wait_for_timeout(2500);g.evaluate('guestMode()');g.wait_for_timeout(700);pg.append(g)
         try:fn(*pg)
+        except Exception as e:_falsch.append('Abbruch: '+str(e)[:300]);print('  ABBRUCH',str(e)[:300])
         finally:
-            l=list(dict.fromkeys(fehler));print('FEHLER:' if l else 'keine Fehler',*l[:10],sep='\n  ' if l else ' ');b.close()
-def bild(g,name):g.screenshot(path=BILDER+name+'.png')
+            b.close();l=list(dict.fromkeys(fehler))[:10];blatt()
+            print('ERGEBNIS: alles in Ordnung' if not l and not _falsch else 'ERGEBNIS: FEHLER\n  '+'\n  '.join(l+_falsch))
+    sys.exit(1 if l or _falsch else 0)
+def blatt():
+    if not _bilder:return
+    n=len(_bilder);c=min(5,math.ceil(math.sqrt(n)));w=1500//max(c,2);g=Image.open(BILDER+_bilder[0]+'.png');h=w*g.height//g.width;im=Image.new('RGB',(w*c,(h+14)*math.ceil(n/c)),(30,34,50));d=ImageDraw.Draw(im)
+    for k,q in enumerate(_bilder):im.paste(Image.open(BILDER+q+'.png').convert('RGB').resize((w,h),Image.LANCZOS),(k%c*w,k//c*(h+14)+14));d.text((k%c*w+4,k//c*(h+14)+1),q,fill=(255,255,255))
+    z=BILDER+'blatt_'+os.path.basename(sys.argv[0]).replace('.py','')+'.jpg';im.save(z,quality=82);print('Sammelbild:',z)
+def bild(g,name):
+    g.screenshot(path=BILDER+name+'.png');_bilder.append(name)
+    if max(ImageStat.Stat(Image.open(BILDER+name+'.png').convert('L')).stddev)<6:pruefe('Bild '+name+' ist leer oder einfarbig',False)
 def spielen(g,platz,name,stadt=False):
     g.fill('#name',name);g.click(f'[data-m="{platz}"]');g.wait_for_timeout(2500)
     if stadt:g.evaluate(STADT);g.wait_for_timeout(1500)
