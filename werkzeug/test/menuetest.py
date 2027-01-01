@@ -47,6 +47,18 @@ def f(a):
     kn(3,1000);pruefe('Inventar offen',e('panel')=='inv');zu('alles');hin("$('panelB').querySelector('button.fach')",'Fach');n=e("privat(1,'wood')");kn(0);pruefe('A verschiebt ein Stück',e("privat(1,'wood')")==n+1);w(300);bild(a,'menue_inventar')
     for t in('Köder und Rute','Möbelkatalog','Privat'):hin(K(t),t)
     zu('kleid');hin(K('Garderobe öffnen'),'Garderobe');kn(1);pruefe('B schließt das Inventar',e('panel') is None)
+    # Garderobe, Post, Lexikon, Beruf
+    auf=lambda k:(e("k=>openPanel(k)",k),zeichne(a,2),pruefe(k+' hat die Leiste links',e("document.querySelector('.fenster').classList.contains('menue')&&$('panelN').childElementCount>1")))
+    e("Object.assign(stats[1].got,{'k:t1':1});caught(1,FISH[0],1);stats[1].job=null")
+    auf('gard');hin(K('Zöpfe'),'Frisur');kn(0);pruefe('Frisur gewechselt',e('chars[1].look.h')==2);hin(K('Anziehen wie'),'Partnerlook')
+    for s in'olutgb':zu(s);pruefe('Garderobe '+s+' zeigt etwas',len(text())>10)
+    zu('o');hin(K('Anziehen'),'Anziehen');o=e('chars[1].look.o||0');kn(0);pruefe('Oberteil gewechselt',(e('chars[1].look.o||0'))!=o)
+    auf('post');hin(K('Brief schreiben'),'Brief schreiben');kn(0);pruefe('Schreiben offen',e('tab')=='neu')
+    for s in('Abschicken','verstecken','Himmel'):hin(K(s),s)
+    hin("$('briefI').closest('.brief')&&$('panelB').querySelectorAll('.saetze button')[0]",'Satz');kn(0);pruefe('Satz übernommen',len(e('entwurf.s'))>3);e("entwurf.s=''");zu('aus')
+    auf('lex');hin("$('panelB').querySelector('.fkarte')",'Fisch');kn(0);pruefe('Fischseite offen',e('lexAuf')==e('FISH[0].id') or bool(e('lexAuf')));w(300);bild(a,'menue_fisch');kn(5);pruefe('RB führt von der Fischseite zur nächsten Gruppe',not e('lexAuf') and e('tab')=='r')
+    for s in('t','m','x','b','garten','leute'):zu(s);pruefe('Lexikon '+s,len(text())>20)
+    auf('job');pruefe('ohne Beruf gleich die Auswahl',e('tab')=='alle');hin("$('panelB').querySelectorAll('.ware button')[1]",'Annehmen');kn(0);pruefe('Beruf angenommen, zeigt Mein Beruf',bool(e('stats[1].job')) and e('tab')=='mein' and 'Aufträge' in text());hin(K('Liefern'),'Liefern');e('closePanel()')
     # Hauptmenü mit erfundenem Konto
     e("()=>{localStorage.setItem('konten',JSON.stringify({'anna@test':{island,slot:1}}));sessionStorage.setItem('ich','anna@test')}");a.reload()
     warte(a,"!$('s-home').hidden&&!$('playB').disabled",'Hauptmenü mit Konto');e(PAD);takt(a,False);kn(13);e("padErst('start')")

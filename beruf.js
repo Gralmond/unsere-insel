@@ -28,13 +28,14 @@ function auftraege(p){const j=stats[p].job;if(!j)return[];const l=jobLvl(p),w=Ob
  return[0,1,2].map(i=>{const g=l<2&&j!=='brau'?w[j==='garten'?i%2:0]:j==='brau'&&l<2?'veg':w[dice(today()+j+i,w.length)],n=Math.round((AMENGE[g]+i*2)*(1+.3*(l-1))),c=GOODS.find(q=>q[0]===g)[2];return{i,g,n,lohn:Math.round(n*c*1.6/5)*5+20,xp:20+8*l}})}
 function liefern(p,a){const s=stats[p];if(count(p,'o'+a.i)||have(a.g)<a.n)return;s.spent[a.g]=(s.spent[a.g]||0)+a.n;s.got.coin=(s.got.coin||0)+a.lohn;bump(p,'o'+a.i,1);jobXp(p,a.xp);savePlayer(p);say('Geliefert! +'+a.lohn+' Perlen, +'+a.xp+' Erfahrung',2500);drawPanel()}
 function vorteil(j,l){const t=JOBS[j].best.map(b=>MACH[b].n).join(' und ')+' +'+l*10+' % Tempo',h=Math.floor(l/3);return t+(h?' · +'+h+' beim Sammeln von Hand':'')+(j==='brau'?' · Inselbräu +'+l*5+' % Preis':'')}
-function jobView(p){const j=stats[p].job,q=3-p,oj=stats[q].job,out=[];
- if(j){const J=JOBS[j],x=jobXpOf(p,j),l=jobLvl(p),a=jobAb(l),b=jobAb(l+1);
+const JOBTABS=[['mein','Mein Beruf'],['alle','Alle Berufe']];
+function jobView(p){const j=stats[p].job,q=3-p,oj=stats[q].job,out=[],anderer=el('p',{className:'info'},chars[q].name+': '+(oj?JOBS[oj].i+' '+JOBS[oj].n+' · Stufe '+jobLvl(q):'noch ohne Beruf'));
+ if(tab!=='alle'){if(!j)return[el('p',{className:'info'},'Du hast noch keinen Beruf.'),el('button',{className:'gross',onclick:()=>menueTab('alle')},'🧰 Beruf aussuchen'),anderer];const J=JOBS[j],x=jobXpOf(p,j),l=jobLvl(p),a=jobAb(l),b=jobAb(l+1);
   out.push(row(J.i,J.n+' · Stufe '+l,vorteil(j,l)),el('div',{className:'balken'},el('span',{style:'width:'+(l<JMAX?(x-a)/(b-a)*100:100)+'%'}),el('b',{},l<JMAX?Math.floor(x-a)+' von '+(b-a)+' bis Stufe '+(l+1):'Höchste Stufe erreicht!')),
    l<JMAX?el('p',{className:'info'},'Nächste Stufe: '+vorteil(j,l+1)+(l<3?' · Berufsmütze ab Stufe 3':'')):'',
    el('h3',{},'Deine Aufträge heute'),...auftraege(p).map(t=>{const da=Math.max(0,have(t.g)),ok=count(p,'o'+t.i);return row(ok?'✅':RES[t.g],'Liefere '+t.n+' '+WARE[t.g],ok?'Erledigt, morgen gibt es neue':'Ihr habt '+da+' · +'+t.xp+' Erfahrung',ok?'':el('button',{className:da>=t.n?'p1':'',disabled:da<t.n,onclick:()=>liefern(p,t)},'Liefern +'+t.lohn+' ',pearl()))}))}
  else out.push(el('p',{className:'info'},'Such dir einen Beruf aus. Du kannst jederzeit wechseln, deine Stufe in jedem Beruf bleibt erhalten.'));
- out.push(el('p',{className:'info'},chars[q].name+': '+(oj?JOBS[oj].i+' '+JOBS[oj].n+' · Stufe '+jobLvl(q):'noch ohne Beruf')),el('h3',{},j?'Beruf wechseln':'Berufe'),
-  ...Object.entries(JOBS).filter(([k])=>k!==j).map(([k,J])=>row(J.i,J.n+(jobXpOf(p,k)?' · Stufe '+jobLvl(p,k):''),J.d,el('button',{className:'p1',onclick:()=>setJob(p,k)},'Annehmen'))),
+ if(tab!=='alle'){out.push(anderer);return out}
+ out.push(...Object.entries(JOBS).map(([k,J])=>row(J.i,J.n+(jobXpOf(p,k)||k===j?' · Stufe '+jobLvl(p,k):''),J.d,k===j?el('span',{className:'ok'},'✓ Dein Beruf'):el('button',{className:'p1',onclick(){tab='mein';setJob(p,k);$('panelB').scrollTop=0}},'Annehmen'))),anderer,
   el('p',{className:'info'},'Erfahrung gibt es fürs Sammeln von Hand, für Waren eures Berufs aus den Lagerkisten und für Aufträge. Mit zwei verschiedenen Berufen läuft die Fabrik am besten.'));return out}
 Object.assign(TITLE,{job:'💼 Beruf'});
