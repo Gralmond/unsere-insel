@@ -136,7 +136,7 @@ function pickFish(p,w){const b=koederOf(baitOf(p)),R=rodOf(p),night=isNight(),re
 function stufeZiehen(q=[82,13,4,1,0,0],luck=1){const l=q.map((v,i)=>i?v*luck:v);let z=Math.random()*l.reduce((a,v)=>a+v,0),i=0;while(i<5&&(z-=l[i])>=0)i++;return i}
 // ---------- Einholen: Taste halten, bei „Loslassen!“ loslassen ----------
 const held={},HOLD=['KeyE','Space'];
-function hook(p,f){const now=Date.now();f.fish=pickFish(p,waterAt(Math.floor(f.x),Math.floor(f.y)));const b=baitOf(p);f.q=stufeZiehen(koederOf(b).q,rodOf(p).q);f.reel={pr:.25,te:0,pull:false,next:now+1100};
+function hook(p,f){const now=Date.now();f.fish=pickFish(p,waterAt(Math.floor(f.x),Math.floor(f.y)));fischVor(f.fish.id);const b=baitOf(p);f.q=stufeZiehen(koederOf(b).q,rodOf(p).q);f.reel={pr:.25,te:0,pull:false,next:now+1100};
  if(b!=='brot')pay(p,{['b:'+b]:1});$('reel').style.display='block'}
 function endReel(p){delete fishing[p];$('reel').style.display='none'}
 function reelStep(p,dt){

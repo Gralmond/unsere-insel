@@ -62,7 +62,7 @@ const fishStock=()=>Math.max(0,have('fish'))+FISH.reduce((s,f)=>s+Math.max(0,hav
 // ---------- kleine Bausteine für die Oberfläche (Texte nie als HTML) ----------
 function el(t,o={},...k){const e=document.createElement(t);Object.assign(e,o);for(const c of k.flat())if(c!==''&&c!=null)e.append(c);return e}
 const pearl=()=>el('i',{className:'perle'});
-function pic(x,q=0){return el('span',{className:'pic'},el('img',{src:fischUrl(x.id,q),alt:x.n,draggable:false,loading:'lazy',decoding:'async'}))}
+function pic(x,q=0){const[v,n]=fischRahmen(q),i=el('img',{src:fischUrl(x.id),alt:x.n,draggable:false,loading:'lazy',decoding:'async',width:480,height:320});i.onerror=()=>{i.onerror=null;i.src=fischAlt(x.id)};return el('span',{className:'pic',style:v?`background-image:url("${v}")`:''},i,n?el('img',{src:n,alt:'',className:'vorn',draggable:false}):'')}
 const money=n=>el('span',{className:'geld'},n.toLocaleString('de-AT')+' ',pearl());
 
 let panel=null,tab='';

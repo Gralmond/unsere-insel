@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=57';
-import {modell5} from './modelle5.js?v=57';
-import {modell6} from './modelle6.js?v=57';
-import {modell7,gebaeude7} from './modelle7.js?v=57';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=57';
-import {macheSpiele} from './spiele3d.js?v=57';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=57';
-import {modell9} from './modelle9.js?v=57';
-import {wegSteine} from './modelle10.js?v=57';
-import {modell11} from './modelle11.js?v=57';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=57';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=57';
-import {baukasten} from './modelle3.js?v=57';
+import {kleidung} from './kleider.js?v=58';
+import {modell5} from './modelle5.js?v=58';
+import {modell6} from './modelle6.js?v=58';
+import {modell7,gebaeude7} from './modelle7.js?v=58';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=58';
+import {macheSpiele} from './spiele3d.js?v=58';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=58';
+import {modell9} from './modelle9.js?v=58';
+import {wegSteine} from './modelle10.js?v=58';
+import {modell11} from './modelle11.js?v=58';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=58';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=58';
+import {baukasten} from './modelle3.js?v=58';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -602,8 +602,8 @@ const toScreen=v=>{const m=v.clone().applyMatrix4(camera.matrixWorldInverse),d=M
 const putTag=(el,v)=>{const[x,y,ok]=toScreen(v);el.style.display=ok?'block':'none';el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`};
 
 // Fänge werden als Bild hochgehalten: Größe nach Länge, Funkeln nach Stufe
-const fischTex=new Map(),ladeTex=(k,src,w=480,h=320)=>{if(fischTex.has(k))return fischTex.get(k);const t=new THREE.Texture();t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);t.image=c;t.needsUpdate=true};i.src=src;fischTex.set(k,t);return t};
-const bildG=new THREE.PlaneGeometry(1.5,1),fischBild=id=>new THREE.Mesh(bildG,new THREE.MeshBasicMaterial({map:ladeTex(id,fischUrl(id)),transparent:true,alphaTest:.25,side:THREE.DoubleSide}));
+const fischTex=new Map(),ladeTex=(k,src,w=480,h=320,alt)=>{if(fischTex.has(k))return fischTex.get(k);const t=new THREE.Texture();t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);t.image=c;t.needsUpdate=true};if(alt)i.onerror=()=>{i.onerror=null;i.src=alt()};i.src=src;fischTex.set(k,t);return t};
+const bildG=new THREE.PlaneGeometry(1.5,1),fischBild=id=>new THREE.Mesh(bildG,new THREE.MeshBasicMaterial({map:ladeTex(id,fischUrl(id),480,320,()=>fischAlt(id)),transparent:true,alphaTest:.12,side:THREE.DoubleSide}));
 const sternG=(()=>{const s=new THREE.Shape();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?.3:1;i?s.lineTo(Math.sin(a)*r,Math.cos(a)*r):s.moveTo(0,1)}return new THREE.ShapeGeometry(s)})(),strahlG=(()=>{const s=[];for(let i=0;i<10;i++){const a=i*Math.PI/5;s.push(0,0,0,Math.cos(a-.11)*1.1,Math.sin(a-.11)*1.1,0,Math.cos(a+.11)*1.1,Math.sin(a+.11)*1.1,0)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(s,3));return g})();
 function fangBild(x,cm,q){const g=new THREE.Group(),s=fischMass(cm||(x.min+x.max)/2),m=fischBild(x.id);m.scale.setScalar(s);g.add(m);g.s=s;g.st=[];const c=STUFEN[q|0].c;for(let i=0;i<(q|0)*3;i++){const o=new THREE.Mesh(sternG,new THREE.MeshBasicMaterial({color:i%2?c:'#ffffff',transparent:true,side:THREE.DoubleSide,depthWrite:false}));const a=i*2.4;o.position.set(Math.cos(a)*(.5+.32*(i%3)/2)*s*1.05,Math.sin(a)*(.42+.2*(i%2))*s,.05);o.ph=i*1.7;g.add(o);g.st.push(o)}
  if(q>2){const o=new THREE.Mesh(strahlG,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}));o.scale.setScalar(s*.95);o.position.z=-.06;g.add(o);g.str=o}return g}
@@ -840,7 +840,7 @@ const SAAL={'96_98':'fisch',...Object.fromEntries(Object.entries(FSAAL).map(([k,
 function drawAusstellung(h,t){const k=h&&kindOf(h),an=k==='museum'||k==='halle'||k==='kunsth'||k==='forscher',saal=k==='kunsth'?'haendler':k==='forscher'?'zelt':SAAL[h]||'foyer',groesst=()=>FISH.reduce((a,f)=>{const r=recOf(f.id);return r&&(!a||r.cm>a.r.cm)?{f,r}:a},null),key=an?h+'|'+Object.keys({...stats[1].got,...stats[2].got}).filter(q=>q.startsWith('mu:')).length+(saal==='fisch'?'|'+(groesst()?.r.cm||0):'')+(saal==='zelt'?'|'+ladenLvl(k):'')+(saal==='haendler'?'|'+staender(h).length+gemHeute().map(q=>q.g.id+q.weg).join():''):'';
  if(key!==auK){auK=key;if(AU){inner.remove(AU.g);AU.g.traverse(o=>o.material&&o.material!==mat&&o.material!==glowMat&&o.material.dispose());AU=null}shadowDirty=true;if(!an)return;const g=new THREE.Group();AU={g,f:[]};inner.add(g);
   if(saal!=='haendler'&&saal!=='zelt'){const d=museumDeko(saal,sizeOf(h),kit),m=mesh(build(d.p));g.add(m);if(d.l.length)g.add(new THREE.Mesh(build(d.l),glowMat))}
-  const fb=(id,x,y,z,s,rx=0)=>{const m=fischBild(id);m.material.map=ladeTex('k'+id,fischUrl(id),240,160);curved(m.material);m.scale.set(s,s,1);m.position.set(x,y,z);m.rotation.x=rx;g.add(m);return m};
+  const fb=(id,x,y,z,s,rx=0)=>{const m=fischBild(id);m.material.map=ladeTex('k'+id,fischUrl(id),240,160,()=>fischAlt(id));curved(m.material);m.scale.set(s,s,1);m.position.set(x,y,z);m.rotation.x=rx;g.add(m);return m};
   // Gemälde in ihren Rahmen: b und h sind der Platz, den das Bild füllen darf
   const rahmen=[],gemaelde=(g0,x,y,z,b,h,rx,leer)=>{const v=g0.h/500,B=Math.min(b,h/v),H=B*v,n=[0,-Math.sin(rx),Math.cos(rx)],at=d=>[x,y+n[1]*d,z+n[2]*d];if(leer){rahmen.push({g:box(B,H,.02,.008),c:'#e2d3b4',at:at(.07),rot:[rx,0,0]});return}
    rahmen.push({g:box(B+.12,H+.12,.07,.02),c:'#d9ab45',at:at(.08),rot:[rx,0,0]},{g:box(B+.05,H+.05,.07,.01),c:'#a87a22',at:at(.09),rot:[rx,0,0]});const m=new THREE.Mesh(tafelG,curved(new THREE.MeshBasicMaterial({map:gemTex(g0)})));m.scale.set(B,H,1);m.position.set(...at(.13));m.rotation.x=rx;g.add(m)};
