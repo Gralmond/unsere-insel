@@ -74,14 +74,19 @@ const groesseView=()=>[el('h3',{},'Größe der Oberfläche'),el('div',{className
  el('h3',{},'Ultrawide-Bildschirm'),el('div',{className:'reihe'},...[['auto','Automatisch'],['an','An'],['aus','Aus']].map(([k,n])=>el('button',{className:groesse.b===k?'p1':'',onclick(){groesseSetzen({b:k});drawPanel()}},n)),el('span',{className:'info'},istBreit()?'Gerade an: breitere Fenster, Anzeigen näher an der Mitte.':'Gerade aus.')),
  ...(istBreit()?[el('div',{className:'regler'},el('span',{},'Anzeigen'),(()=>{const i=el('input',{type:'range',min:0,max:100,step:5,value:groesse.r,ariaLabel:'Anzeigen vom Rand zur Mitte rücken',onpointerdown(){groesse.zieht=1},oninput(){groesse.r=+i.value;groesseAn();i.nextSibling.textContent=i.value+' %'},onchange(){groesse.zieht=0;groesseSetzen({r:+i.value})},onpointerup(){groesse.zieht=0;setTimeout(()=>i.blur())},onpointercancel(){groesse.zieht=0}});return i})(),el('output',{},groesse.r+' %')),el('p',{className:'info'},'0 % = ganz außen am Rand, 100 % = nah an der Mitte.')]:[])];
 const OPT=()=>OPT.e=OPT.e||$('opt');
-// ---------- Reiter und Bausteine für Pause, Bauen und Inventar ----------
-const MENUES=['pause','bauen','inv','gard','post','lex','job'];
+// ---------- Leiste links und Bausteine für alle Fenster ----------
+// Heute und Aufgaben gehören zusammen: Die Leiste wechselt dort zwischen zwei Fenstern
+const GRUPPE=[['heute','Heute'],['day','Aufgaben']],inGruppe=()=>GRUPPE.some(q=>q[0]===panel);
 const PAUSETABS=[['spiel','Spiel'],['ton','Ton'],['grafik','Grafik'],['anzeige','Anzeige'],['steuer','Steuerung'],['konto','Konto']];
 const RICON={spiel:'🏝️',ton:'🔊',grafik:'🖼️',anzeige:'🔍',steuer:'🎮',konto:'👤',alles:'🎒',vorrat:'🪵',garten:'🌷',fisch:'🐟',koeder:'🪱',moebel:'🛋️',kleid:'👕',boden:'🎨',stadt:'🏙️',natur:'🌳',wege:'🪨',deko:'🏮',haus:'🏠',land:'⛏️',
  'gard:stil':'💇','gard:o':'👕','gard:l':'👖','gard:u':'👟','gard:t':'🎩','gard:g':'👓','gard:b':'🎒','post:ein':'📬','post:neu':'✏️','post:aus':'📤','job:mein':'💼','job:alle':'🧰',
- 'lex:alle':'📖','lex:r':'🏞️','lex:t':'🪷','lex:m':'🌊','lex:x':'🦑','lex:b':'🐚','lex:leute':'🐾'};
+ 'lex:alle':'📖','lex:r':'🏞️','lex:t':'🪷','lex:m':'🌊','lex:x':'🦑','lex:b':'🐚','lex:leute':'🐾','lex:garten':'🌷',
+ 'home:boden':'🟫',tapete:'🖼️',rute:'🎣',stand:'📦',betrieb:'⚙️',heute:'🗓️',day:'📋',sell:'💰',buy:'🎣',strand:'🏖️',wald:'🌲',retro:'📻',kuschel:'🧸',extra:'✨',wunsch:'💛',kasse:'🛎️',zimmer:'🛏️',stufe:'⭐',karte:'🗺️',bewohner:'🐾',ziel:'🏆',kauf:'🛒',best:'🔍',tausch:'🔁',werk:'⛏️',buch:'📖',samml:'🖼️',
+ 'museum:f':'🐟','museum:b':'🐚','museum:o':'🏺','museum:g':'🖼️','museum:k':'🎨','museum:p':'🐾'};
+// Bild zum Reiter: eigenes für dieses Fenster, sonst das aus der Beschriftung, sonst das allgemeine
+const reiterBild=(k,n)=>RICON[(panel==='mode'?'gard':panel)+':'+k]||/^[^A-Za-zÄÖÜ]+/.exec(n)?.[0].trim()||RICON[k]||'▫️';
 let hilfeAuf=false,steuerArt='',randAuf=false;
-function reiterKnoepfe(tabs){return tabs.map(([k,n])=>el('button',{className:'reiter'+(k===tab?' p1':''),title:n,onclick(){menueTab(k)}},el('span',{className:'ri'},RICON[panel+':'+k]||RICON[k]),el('span',{className:'rt'},n.replace(/^[^A-Za-zÄÖÜ]+/,''))))}
+function reiterKnoepfe(tabs){return tabs.map(([k,n])=>el('button',{className:'reiter'+(k===(inGruppe()?panel:tab)?' p1':''),title:n,onclick(){inGruppe()?openPanel(k):menueTab(k)}},el('span',{className:'ri'},reiterBild(k,n)),el('span',{className:'rt'},n.replace(/^[^A-Za-zÄÖÜ]+/,''))))}
 function menueTab(k){tab=k;lexAuf=null;hilfeAuf=randAuf=false;drawPanel();$('panelB').scrollTop=0}
 // Erklärungen stecken hinter dem Fragezeichen, damit die Auswahl weiter oben beginnt
 const hilfeKnopf=()=>el('button',{className:'frage'+(hilfeAuf?' p1':''),ariaLabel:'Erklärung',title:'Erklärung',onclick(){hilfeAuf=!hilfeAuf;drawPanel()}},'?');

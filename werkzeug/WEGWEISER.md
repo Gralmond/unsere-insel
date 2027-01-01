@@ -57,13 +57,13 @@ kleidung
 gemOf gemHat wandVon gemBild gemHeute inselBild LAUNE laune gehandelt hdRabatt gemPreis handeln gemKauf gemStiften selt gemKarte gemSeite kunsthView gemMuseum bildAuf staender staenderNr
 
 **laeden.js** Die Läden der großen Insel, das Museum, Ausgrabungen, Gartenpflanzen und Musik.
-LADEN ladenLvl ladenName umsatz kauf rabatt preisKnopf abStufe ladenKopf FSAAL LRAUM ladenRaum HALLE MUSRAUM museumRaum halleRein mPreis offeneWuensche moebelhausView luftMax fischPreis anglerView lokalBlock seMarke nochNeu sitze lokale imLokal lokalGaeste flottK cafeView PFL dekoDa gaertnereiView dekoKarten REZ zutText zutHat nimmZutat bestellungen bestOk restaurantView LIED tonHz stufe ton akAn musikStopp spielLied klang liedDa spieltGerade musikNetz publikum freiHier konzertStart musikView FOSS KUNST ausg MUSEUMMAX museumZahl stiften bildAus museumView
+LADEN ladenLvl ladenName umsatz kauf rabatt preisKnopf abStufe ladenKopf FSAAL LRAUM ladenRaum HALLE MUSRAUM museumRaum halleRein mPreis offeneWuensche moebelhausView luftMax fischPreis anglerView lokalBlock seMarke nochNeu sitze lokale imLokal lokalGaeste flottK cafeView PFL dekoDa gaertnereiView dekoKarten REZ zutText zutHat nimmZutat bestellungen bestOk restaurantView LIED tonHz stufe ton akAn musikStopp spielLied klang liedDa spieltGerade musikNetz publikum freiHier konzertStart musikView FOSS KUNST ausg MUSEUMMAX museumZahl stiften bildAus museumView LTABS
 
 **leben.js** Tageszeit, Wetter, Schwimmen und Tauchen, Gesten und Chat.
 jetztM echtM isNight nachtK wetterIn wetter wetterK uhr zeitText zeitTitel hatAnzug springen tauchen wasserAct meeresGrund grundOrt tierImWasser luftStep wasserHint amWasser EMOS emoOf ruf emoStart imBett mach zeigEmos openChat closeChat chatZeig malVerlauf sendeChat vonAnderem lebenKanal sozial
 
 **menu.js** Hauptmenü mit Anmeldung, Pausenmenü, Inventar und Baumenü.
-mail screen menuKarte menuTakt menuZu note FEHLER boot showLogin guestMode login loggedIn joinScreen join logout newCode setIsland fillLook play copyLink setupMenu askReset istBreit groesseAn groesseSetzen groesseView OPT RICON reiterKnoepfe menueTab hilfeKnopf hilfe unter schalter wertAendern PAUSE pauseView KEYS keysHelp hilfeKarte fach leer invView BINFO bauFuss bauMenu bauTeile outBar
+mail screen menuKarte menuTakt menuZu note FEHLER boot showLogin guestMode login loggedIn joinScreen join logout newCode setIsland fillLook play copyLink setupMenu askReset istBreit groesseAn groesseSetzen groesseView OPT inGruppe RICON reiterBild reiterKnoepfe menueTab hilfeKnopf hilfe unter schalter wertAendern PAUSE pauseView KEYS keysHelp hilfeKarte fach leer invView BINFO bauFuss bauMenu bauTeile outBar
 
 **modelle10.js** Formt die Steine der Wege: einzelne, abgerundete Steine, die am Wegrand weich auslaufen.
 zuf zellen eck schnitt rund wegSteine

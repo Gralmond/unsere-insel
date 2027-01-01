@@ -118,16 +118,18 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 .menue .bauteile{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;margin-top:4px}.menue .bauteile .karte{padding:8px 6px;border-radius:20px}.menue .bauteile .mb{width:80px;height:80px}.menue .bauteile .gross2{font-size:44px;line-height:80px;height:80px}.menue .bauteile small{font-size:11.5px;line-height:1.2}
 .menue .lex:not(.bauteile){grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:9px}.menue .kleider{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))!important}.menue .ware{border-radius:22px;padding:10px 16px}.menue .ware button{border-radius:20px;padding:7px 16px}.menue select{border-color:#e6d6b0;border-radius:20px;padding:7px 14px}.menue .karte{border-radius:20px}.menue .karte>button.p1{border-radius:18px;padding:5px 12px}
 .fuss{position:sticky;bottom:-24px;margin:12px -24px -24px;padding:10px 24px 14px;background:#fff8e6;border-top:2px solid #f0e4c6;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:1}.fuss button{border-radius:20px;padding:8px 16px}.vor{margin-left:14px;font-weight:700;white-space:nowrap}
-#panel[data-m=inv] .menue #panelB{display:flex;flex-direction:column}#panel[data-m=inv] .zwei{flex:1;min-height:0}#panel[data-m=inv] .halb{display:flex;flex-direction:column;min-height:0;border-radius:24px}#panel[data-m=inv] .halb .faecher{max-height:none;min-height:0;overflow:auto;align-content:start;padding:3px}#panel[data-m=inv] .halb h3{margin:10px 0 2px}#panel[data-m=inv] #panelB>.info{margin:3px 0 6px}#panel[data-m=inv] #panelB>*{flex-shrink:0}#panel[data-m=inv] #panelB>.zwei{flex-shrink:1}
-.nachrechts{margin-left:auto}#panel[data-m=inv] .kopfz{display:flex;align-items:center;gap:10px}#panel[data-m=inv] .kopfz .info{margin:4px 0;flex:1}.menue .kopfz .frage{width:36px;height:36px;border-radius:50%;padding:0;font-weight:800}
+#panel:is([data-m=inv],[data-m=truhe]) .menue #panelB{display:flex;flex-direction:column}#panel:is([data-m=inv],[data-m=truhe]) .zwei{flex:1;min-height:0}#panel:is([data-m=inv],[data-m=truhe]) .halb{display:flex;flex-direction:column;min-height:0;border-radius:24px}#panel:is([data-m=inv],[data-m=truhe]) .halb .faecher{max-height:none;min-height:0;overflow:auto;align-content:start;padding:3px}#panel:is([data-m=inv],[data-m=truhe]) .halb h3{margin:10px 0 2px}#panel:is([data-m=inv],[data-m=truhe]) #panelB>.info{margin:3px 0 6px}#panel:is([data-m=inv],[data-m=truhe]) #panelB>*{flex-shrink:0}#panel:is([data-m=inv],[data-m=truhe]) #panelB>.zwei{flex-shrink:1}
+.nachrechts{margin-left:auto}#panel:is([data-m=inv],[data-m=truhe]) .kopfz{display:flex;align-items:center;gap:10px}#panel:is([data-m=inv],[data-m=truhe]) .kopfz .info{margin:4px 0;flex:1}.menue .kopfz .frage{width:36px;height:36px;border-radius:50%;padding:0;font-weight:800}
 /* Knopfhilfe des Controllers liegt bei diesen Menüs quer unter dem Fenster */
-#panel[data-m]:not([data-m=""])~#padleiste[data-ort=panel]{left:50%;transform:translateX(-50%);bottom:6px;flex-direction:row;gap:16px;white-space:nowrap;padding:4px 16px}
+#panel~#padleiste[data-ort=panel]{left:50%;transform:translateX(-50%);bottom:6px;flex-direction:row;gap:16px;white-space:nowrap;padding:4px 16px}
 #menuKarte.weit{width:min(860px,92vw);max-height:64vh;top:53%;padding:12px 20px}#start:has(#menuKarte.weit) #hello{visibility:hidden}#menuKarte.weit .unter{justify-content:center}#menuKarte.weit .tastenfeld{margin-top:4px}#menuKarte.weit .tastenfeld div{padding:1px 0;font-size:12.5px;grid-template-columns:104px 1fr}#menuKarte.weit .tastenfeld.fpad div{padding:4px 0;grid-template-columns:136px 1fr}#menuKarte.weit .reihe{margin-top:0}#menuKarte .unter button{margin:0;background:#fff;border-radius:20px}#menuKarte .unter .p1{background:#ffe08a}
 /* Hauptmenü: helle runde Knöpfe */
 #start .mleiste i{background:#fff8e6f2;border-color:#fff}#start .mleiste button:hover i{background:#ffe08a}#start .mleiste button.an i{background:#ffe08a;border-color:#e0a92e}
 /* Bereiche als Leiste links */
 .fenster.menue{width:min(1000px,calc(96vw/var(--zf)));display:grid;grid-template-columns:206px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.menue header{grid-column:2}.menue #panelN{grid-column:1;grid-row:1/3;flex-direction:column;background:#f1e5c6;padding:20px 14px;gap:7px;overflow:auto}.menue .reiter{justify-content:flex-start;border-color:transparent;background:none;border-radius:24px;padding:10px 14px;text-align:left;font-size:16px}.menue .reiter.p1{background:#ffe08a;border-color:#e0a92e}.menue .ri{width:30px;text-align:center}.menue .tastenfeld{column-gap:14px}.menue .tastenfeld div{grid-template-columns:92px 1fr;font-size:13px;padding:2px 0}.menue .tastenfeld.fpad div{grid-template-columns:128px 1fr;padding:5px 0}
-@media(max-width:700px){.fenster.menue{grid-template-columns:66px minmax(0,1fr)}.menue #panelN{padding:14px 6px}.menue .rt{display:none}.menue .reiter{justify-content:center;padding:9px 4px}.menue .tastenfeld{columns:1}.menue .liste,.schalterreihe{grid-template-columns:1fr}}
+/* Fenster ohne Bereiche: gleicher Rahmen ohne Leiste · Karten: so breit wie möglich */
+#panel[data-m=truhe] .fenster.menue.ohne{width:min(960px,calc(96vw/var(--zf)))}.fenster.menue.ohne{display:flex;width:min(820px,calc(96vw/var(--zf)))}.ohne #panelN{display:none}body:not(.breitbild) .fenster.menue.breit{width:min(1240px,calc(97vw/var(--zf)));height:min(860px,calc(90vh/var(--zf)))}body:not(.breitbild) .fenster.menue.breit.ohne{width:min(1080px,calc(96vw/var(--zf)))}
+@media(max-width:700px){.fenster.menue:not(.ohne){grid-template-columns:66px minmax(0,1fr)}.menue #panelN{padding:14px 6px}.menue .rt{display:none}.menue .reiter{justify-content:center;padding:9px 4px}.menue .tastenfeld{columns:1}.menue .liste,.schalterreihe{grid-template-columns:1fr}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="box" id="res"></div>
@@ -145,7 +147,7 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="spielflaeche"></div><div id="spielhud"></div>
 <div class="box" id="einlad"></div><div class="box" id="kaffee"></div>
 <div id="fade"></div>
-<div id="panel"><div class="fenster"><header><h2 id="panelT"></h2><span id="panelM"></span><button id="panelX" title="Schließen (Esc)">✕</button></header><nav id="panelN"></nav><div id="panelB"></div></div></div>
+<div id="panel"><div class="fenster menue"><header><h2 id="panelT"></h2><span id="panelM"></span><button id="panelX" title="Schließen (Esc)">✕</button></header><nav id="panelN"></nav><div id="panelB"></div></div></div>
 <div hidden><div id="opt">
 <label>Stufe <select id="gfx"><option value="auto">Automatisch</option><option value="0">Sehr niedrig</option><option value="1">Niedrig</option><option value="2">Mittel</option><option value="3">Hoch</option></select></label>
 <label class="akku"><input type="checkbox" id="akku"> 🔋 Akku sparen <small>(30 Bilder/s, nur auf diesem Gerät)</small></label>
@@ -175,38 +177,38 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="s-home" hidden><p id="hello"></p><div class="mleiste"><button id="lookB"><i>👕</i>Figur</button><button id="inviteB"><i>🔗</i>Einladen</button><button class="spielen" id="playB" disabled>▶ Spielen</button><button id="helpB"><i>❓</i>Steuerung</button><button id="outB"><i>🚪</i>Abmelden</button></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./fische.js?v=78"></script>
-<script src="./spiel.js?v=78"></script>
-<script src="./angeln.js?v=78"></script>
-<script src="./haus.js?v=78"></script>
-<script src="./insel.js?v=78"></script>
-<script src="./welt.js?v=78"></script>
-<script src="./werk.js?v=78"></script>
-<script src="./beruf.js?v=78"></script>
-<script src="./fest.js?v=78"></script>
-<script src="./leben.js?v=78"></script>
-<script src="./truhe.js?v=78"></script>
-<script src="./menu.js?v=78"></script>
-<script src="./bewohner.js?v=78"></script>
-<script src="./tiere.js?v=78"></script>
-<script src="./hotel.js?v=78"></script>
-<script src="./nachbarn.js?v=78"></script>
-<script src="./laeden.js?v=78"></script>
-<script src="./gemaelde.js?v=78"></script>
-<script src="./kunst.js?v=78"></script>
-<script src="./forscher.js?v=78"></script>
-<script src="./erfolge.js?v=78"></script>
-<script src="./stile.js?v=78"></script>
-<script src="./karte.js?v=78"></script>
-<script src="./sichern.js?v=78"></script>
-<script src="./spiele.js?v=78"></script>
-<script src="./kaffee.js?v=78"></script>
-<script src="./boden.js?v=78"></script>
-<script src="./stadt.js?v=78"></script>
-<script src="./wege.js?v=78"></script>
-<script src="./post.js?v=78"></script>
-<script src="./garten.js?v=78"></script>
-<script src="./foto.js?v=78"></script>
+<script src="./fische.js?v=79"></script>
+<script src="./spiel.js?v=79"></script>
+<script src="./angeln.js?v=79"></script>
+<script src="./haus.js?v=79"></script>
+<script src="./insel.js?v=79"></script>
+<script src="./welt.js?v=79"></script>
+<script src="./werk.js?v=79"></script>
+<script src="./beruf.js?v=79"></script>
+<script src="./fest.js?v=79"></script>
+<script src="./leben.js?v=79"></script>
+<script src="./truhe.js?v=79"></script>
+<script src="./menu.js?v=79"></script>
+<script src="./bewohner.js?v=79"></script>
+<script src="./tiere.js?v=79"></script>
+<script src="./hotel.js?v=79"></script>
+<script src="./nachbarn.js?v=79"></script>
+<script src="./laeden.js?v=79"></script>
+<script src="./gemaelde.js?v=79"></script>
+<script src="./kunst.js?v=79"></script>
+<script src="./forscher.js?v=79"></script>
+<script src="./erfolge.js?v=79"></script>
+<script src="./stile.js?v=79"></script>
+<script src="./karte.js?v=79"></script>
+<script src="./sichern.js?v=79"></script>
+<script src="./spiele.js?v=79"></script>
+<script src="./kaffee.js?v=79"></script>
+<script src="./boden.js?v=79"></script>
+<script src="./stadt.js?v=79"></script>
+<script src="./wege.js?v=79"></script>
+<script src="./post.js?v=79"></script>
+<script src="./garten.js?v=79"></script>
+<script src="./foto.js?v=79"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};gartenInit();
@@ -513,7 +515,7 @@ function connect(){
 $('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('karte')};setupMenu();
 bar();hud();
 </script>
-<script src="./pad.js?v=78"></script>
+<script src="./pad.js?v=79"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=78"></script>
+<script type="module" src="./world.js?v=79"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

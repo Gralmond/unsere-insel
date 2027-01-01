@@ -115,12 +115,12 @@ const teilText=i=>{const m=MACH[i.id];return m?': '+(m.in?mengen(m.in)+' → ':'
 function fabView(){const h=inFab();if(!h)return[el('p',{className:'info'},'Geht zuerst in eine Fabrik.')];
  const F=flows(h),K=kisten(h),rein={},drin={};for(const n of K){for(const g in n.in)add(rein,g,n.in[g]);const c=inhalt(h,n.k);for(const g in c)add(drin,g,c[g])}
  const weh=F.L.map(n=>[n,lage(h,n)]).filter(q=>q[1]),dez=n=>(Math.round(n*10)/10).toLocaleString('de-AT'),r=total(rein);
+ if(tab==='betrieb')return[...Object.entries(MACH).map(([id,m])=>row(thumb(id),m.n,m.job+' · '+(m.in?mengen(m.in)+' → ':'')+mengen(m.out)+' pro Minute'+(tempo(id)>1?' · +'+Math.round((tempo(id)-1)*100)+' % Tempo':''),el('span',{className:'geld'},m.p+' ',pearl())))];
  return[row('📦','In euren Kisten: '+Math.floor(total(drin)+1e-6)+' von '+K.length*KISTE,liste(drin)||'Noch leer',el('button',{className:'p1',onclick:abholen},'Alles abholen')),
   personalKopf('fabrik'),row('⏱️','Pro Minute',r?Object.entries(rein).map(([g,n])=>dez(n)+' '+RES[g]).join('  '):'Noch kommt nichts in einer Kiste an',''),
   el('p',{className:'info'},'Die Fabrik läuft weiter, auch wenn ihr nicht spielt, bis die Kisten voll sind.'),
   ...(weh.length?[el('h3',{},'Hier hakt es'),...weh.map(([n,t])=>row('❗',itemOf(n.id).n,t))]:[]),
-  el('h3',{},'So baut ihr'),el('p',{className:'info'},'Betrieb aufstellen, vom gelben Pfeil aus ein Förderband ziehen (Maustaste gedrückt halten) und in eine Lagerkiste oder den nächsten Betrieb führen.'),
-  el('h3',{},'Betriebe'),...Object.entries(MACH).map(([id,m])=>row(thumb(id),m.n,m.job+' · '+(m.in?mengen(m.in)+' → ':'')+mengen(m.out)+' pro Minute'+(tempo(id)>1?' · +'+Math.round((tempo(id)-1)*100)+' % Tempo':''),el('span',{className:'geld'},m.p+' ',pearl())))]}
+  el('h3',{},'So baut ihr'),el('p',{className:'info'},'Betrieb aufstellen, vom gelben Pfeil aus ein Förderband ziehen (Maustaste gedrückt halten) und in eine Lagerkiste oder den nächsten Betrieb führen.')]}
 Object.assign(TITLE,{fab:'🏭 Fabrik'});
 // Hinweis für das, was vor der Figur steht
 function dingHint(h,k){const v=roomOf(h).items[k],it=itemOf(v.i);if(it.h)return it.h;if(!it.f||v.i==='band'||v.i==='weiche')return'';const n=flows(h).N[k],l=lage(h,n);

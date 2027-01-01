@@ -59,6 +59,15 @@ def f(a):
     auf('lex');hin("$('panelB').querySelector('.fkarte')",'Fisch');kn(0);pruefe('Fischseite offen',e('lexAuf')==e('FISH[0].id') or bool(e('lexAuf')));w(300);bild(a,'menue_fisch');kn(5);pruefe('RB führt von der Fischseite zur nächsten Gruppe',not e('lexAuf') and e('tab')=='r')
     for s in('t','m','x','b','garten','leute'):zu(s);pruefe('Lexikon '+s,len(text())>20)
     auf('job');pruefe('ohne Beruf gleich die Auswahl',e('tab')=='alle');hin("$('panelB').querySelectorAll('.ware button')[1]",'Annehmen');kn(0);pruefe('Beruf angenommen, zeigt Mein Beruf',bool(e('stats[1].job')) and e('tab')=='mein' and 'Aufträge' in text());hin(K('Liefern'),'Liefern');e('closePanel()')
+    # alle übrigen Fenster: RB einmal reihum, jeder Bereich zeigt etwas und nichts ragt seitlich heraus
+    for k in('heute','erf','kat','bag','shop','rat','hotel','mode','moebelhaus','angler','museum','forscher','kunsth','job','post','lex','gard'):
+        e("k=>openPanel(k)",k);zeichne(a,2);n=e("$('panelN').childElementCount");pruefe(k+' hat eine Leiste links',n>1);da=set()
+        for _ in range(n):
+            da.add(e("panel+'/'+tab"));pruefe(k+' '+e("panel+'/'+tab")+' passt hinein',len(text())>10 and e("$('panelB').scrollWidth-$('panelB').clientWidth")<2 and e("$('panelN').querySelectorAll('.p1').length")==1);kn(5)
+        pruefe(k+' alle Bereiche erreicht',len(da)==n,str(da) if len(da)!=n else '');kn(1);pruefe(k+' mit B zu',e('panel') is None)
+    for k in('album','karte','cafe','gaertnerei','restaurant','musik','craft','truhe'):
+        if k=='truhe':e("kasten={x:60,y:62};setTile(60,62,{k:'truhe',c:{wood:3}})")
+        e("k=>openPanel(k)",k);zeichne(a,2);pruefe(k+' ohne Leiste, passt hinein',len(text())>10 and e("document.querySelector('.fenster').classList.contains('ohne')&&$('panelB').scrollWidth-$('panelB').clientWidth<2"));kn(1)
     # Hauptmenü mit erfundenem Konto
     e("()=>{localStorage.setItem('konten',JSON.stringify({'anna@test':{island,slot:1}}));sessionStorage.setItem('ich','anna@test')}");a.reload()
     warte(a,"!$('s-home').hidden&&!$('playB').disabled",'Hauptmenü mit Konto');e(PAD);takt(a,False);kn(13);e("padErst('start')")

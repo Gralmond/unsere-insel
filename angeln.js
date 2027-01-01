@@ -168,9 +168,8 @@ function recOf(id){const a=stats[1].rec?.[id],b=stats[2].rec?.[id];if(!a&&!b)ret
  return{cm:Math.max(a?.[0]||0,b?.[0]||0),n:(a?.[1]||0)+(b?.[1]||0),big,early,am:zeitZu((early===1?a:b)[2]),q:(a?a[3]||1:0)|(b?b[3]||1:0),je:[a?.[0]||0,b?.[0]||0],nje:[a?.[1]||0,b?.[1]||0]}}
 // ---------- Angelkoffer ----------
 function bagView(p){const R=rodOf(p),use=baitOf(p);
- return[el('p',{className:'info'},'Manche Fische beißen nur bei der richtigen Rute mit dem richtigen Köder. Welche, steht im Lexikon (Taste L), wenn ihr einen Fisch anklickt.'),el('h3',{},'Deine Rute'),
-  ...RODS.map(r=>row('🎣',r.n,r.d,r===R?el('span',{className:'ok'},'✓ in der Hand'):hatRute(p,r)?el('button',{className:'p1',onclick(){stats[p].ang=r.id;savePlayer(p);drawPanel()}},'Nehmen'):el('span',{className:'zu'},r.an?'im Anglershop':'im Laden'))),
-  el('h3',{},'Dein Köder'),...BAITS.map(b=>{const n=b.id==='brot'?Infinity:Math.max(0,have('b:'+b.id));return row(b.i,b.n+(n===Infinity?'':' × '+n),b.d,use===b.id?el('span',{className:'ok'},'✓ am Haken'):n>0?el('button',{className:'p1',onclick(){stats[p].bait=b.id;savePlayer(p);drawPanel()}},'Nehmen'):el('span',{className:'zu'},b.an?'im Anglershop':'im Laden'))})]}
+ return[el('p',{className:'info'},'Manche Fische beißen nur bei der richtigen Rute mit dem richtigen Köder. Welche, steht im Lexikon (Taste L), wenn ihr einen Fisch anklickt.'),
+  ...tab!=='koeder'?RODS.map(r=>row('🎣',r.n,r.d,r===R?el('span',{className:'ok'},'✓ in der Hand'):hatRute(p,r)?el('button',{className:'p1',onclick(){stats[p].ang=r.id;savePlayer(p);drawPanel()}},'Nehmen'):el('span',{className:'zu'},r.an?'im Anglershop':'im Laden'))):BAITS.map(b=>{const n=b.id==='brot'?Infinity:Math.max(0,have('b:'+b.id));return row(b.i,b.n+(n===Infinity?'':' × '+n),b.d,use===b.id?el('span',{className:'ok'},'✓ am Haken'):n>0?el('button',{className:'p1',onclick(){stats[p].bait=b.id;savePlayer(p);drawPanel()}},'Nehmen'):el('span',{className:'zu'},b.an?'im Anglershop':'im Laden'))})]}
 // ---------- Lexikon ----------
 let lexAuf=null;TITLE.bag='🎣 Angelkoffer';
 const punkteQ=q=>el('span',{className:'qpunkte'},...STUFEN.map((s,i)=>el('i',{title:s.n,className:q>>i&1?'an':'',style:'--c:'+s.c})));
