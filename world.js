@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=63';
-import {modell5} from './modelle5.js?v=63';
-import {modell6} from './modelle6.js?v=63';
-import {modell7,gebaeude7} from './modelle7.js?v=63';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=63';
-import {macheSpiele} from './spiele3d.js?v=63';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=63';
-import {modell9} from './modelle9.js?v=63';
-import {wegSteine} from './modelle10.js?v=63';
-import {modell11} from './modelle11.js?v=63';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=63';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=63';
-import {baukasten} from './modelle3.js?v=63';
+import {kleidung} from './kleider.js?v=64';
+import {modell5} from './modelle5.js?v=64';
+import {modell6} from './modelle6.js?v=64';
+import {modell7,gebaeude7} from './modelle7.js?v=64';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=64';
+import {macheSpiele} from './spiele3d.js?v=64';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=64';
+import {modell9} from './modelle9.js?v=64';
+import {wegSteine} from './modelle10.js?v=64';
+import {modell11} from './modelle11.js?v=64';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=64';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=64';
+import {baukasten} from './modelle3.js?v=64';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -469,12 +469,16 @@ function wegBau(q,Q){const st=[tilesV,bodenV,landCheck.v,q].join();if(st===wegSt
   const k=cx+'_'+cy;da.add(k);sig+=landCheck.v;const alt=wegM.get(k);if(alt?.sig===sig)continue;if(alt){scene.remove(alt.m);alt.m.geometry.dispose()}const m=mesh(wegSteine(THREE,WART,{art:an,s,y:heightAt},f),charMat);m.castShadow=false;m.geometry.computeBoundingSphere();m.geometry.boundingSphere.radius+=6;scene.add(m);wegM.set(k,{m,sig});neu=true}
  for(const[k,o]of wegM)if(!da.has(k)){scene.remove(o.m);o.m.geometry.dispose();wegM.delete(k);neu=true}
  return neu}
-// ---------- Rampen vom Ufer auf die Stege: nur wo der Steg geradeaus an Land führt und der Strand davor absinkt ----------
+// ---------- Rampen vom Ufer auf die Stege ----------
+// Sichtbar nur, wo die ganze Stegkante auf freien Strand stößt. Auf Straßen, Wegen und an Ecken liegt keine, dort gleitet die Figur nur weich hinauf (standAt).
 let rampen=null,rampenStand='',rampenSig='';
 function rampenBau(q,Q){const st=[tilesV,landCheck.v,q].join();if(st===rampenStand)return false;rampenStand=st;const l=[];
- for(const h in tiles){if(tiles[h].k!=='steg')continue;const[x,y]=h.split('_').map(Number);if(y<Q.y0||y>=Q.y1)continue;const D=[[1,0],[-1,0],[0,1],[0,-1]],an=D.filter(([i,j])=>ground(x+i,y+j)!=='water');
-  for(const[i,j]of an){const o=thing(x+i,y+j);if(!isSteg(x-i,y-j)&&an.length>1||o&&!['path','stump','flower','field'].includes(o.k)||onBridge(x+i+.5,y+j+.5))continue;
-   const X=x+.5+i*.5,Z=y+.5+j*.5;if(heightAt(X+i*.06,Z+j*.06)>-.05)continue;l.push([X,Z,i,j,stegFuss(X+i*RAMPE,Z+j*RAMPE)])}}
+ const passt=(x,y,i,j)=>{const a=x+i,b=y+j,o=thing(a,b),X=x+.5+i*.5,Z=y+.5+j*.5,u=heightAt(X+i*RAMPE,Z+j*RAMPE);return ground(a,b)==='sand'&&!bodenmap[a+'_'+b]&&(!o||o.k==='stump'||o.k==='flower')&&!onBridge(a+.5,b+.5)&&heightAt(X+i*.06,Z+j*.06)<-.05&&u>-.2&&[-.4,.4].every(s=>heightAt(X+i*RAMPE+j*s,Z+j*RAMPE+i*s)>-.3)};
+ for(const h in tiles){if(tiles[h].k!=='steg')continue;const[x,y]=h.split('_').map(Number);if(y<Q.y0||y>=Q.y1)continue;
+  for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){if(!isSteg(x-i,y-j)||!passt(x,y,i,j))continue;
+   // die ganze Kante links und rechts davon muss ebenso passen
+   let ok=true;for(const s of[1,-1])for(let k=s,a,b;ok&&isSteg(a=x+j*k,b=y+i*k)&&!isSteg(a+i,b+j);k+=s)ok=passt(a,b,i,j);if(!ok)continue;
+   const X=x+.5+i*.5,Z=y+.5+j*.5;l.push([X,Z,i,j,stegFuss(X+i*RAMPE,Z+j*RAMPE)])}}
  const sig=JSON.stringify(l);if(sig===rampenSig)return false;rampenSig=sig;if(rampen){scene.remove(rampen);rampen.geometry.dispose();rampen=null}
  if(l.length){const ps=[];for(const[X,Z,i,j,e]of l){const w=Math.atan2(.075-e,RAMPE),n=3,b=Math.hypot(RAMPE,.075-e)/n;for(let k=0;k<n;k++){const u=(k+.5)/n,y=.075+(e-.075)*u-.05;ps.push({g:i?box(b-.015,.1,.94,.035):box(.94,.1,b-.015,.035),c:k%2?'#d49a58':'#e3ad69',at:[X+i*RAMPE*u,y,Z+j*RAMPE*u],rot:i?[0,0,-i*w]:[j*w,0,0]})}}
   rampen=mesh(build(ps));rampen.frustumCulled=false;scene.add(rampen)}return true}
