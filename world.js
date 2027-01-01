@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=79';
-import {modell5} from './modelle5.js?v=79';
-import {modell6} from './modelle6.js?v=79';
-import {modell7,gebaeude7} from './modelle7.js?v=79';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=79';
-import {macheSpiele} from './spiele3d.js?v=79';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=79';
-import {modell9} from './modelle9.js?v=79';
-import {wegSteine} from './modelle10.js?v=79';
-import {modell11} from './modelle11.js?v=79';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=79';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=79';
-import {baukasten} from './modelle3.js?v=79';
+import {kleidung} from './kleider.js?v=80';
+import {modell5} from './modelle5.js?v=80';
+import {modell6} from './modelle6.js?v=80';
+import {modell7,gebaeude7} from './modelle7.js?v=80';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=80';
+import {macheSpiele} from './spiele3d.js?v=80';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=80';
+import {modell9} from './modelle9.js?v=80';
+import {wegSteine} from './modelle10.js?v=80';
+import {modell11} from './modelle11.js?v=80';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=80';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=80';
+import {baukasten} from './modelle3.js?v=80';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
