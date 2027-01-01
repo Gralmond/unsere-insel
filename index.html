@@ -134,6 +134,12 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 .schach{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:18px;align-items:start}.sbrett{display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));width:min(100%,calc(88vh/var(--zf) - 150px),620px);aspect-ratio:1;margin:0 auto;border:7px solid #8a5a3c;border-radius:20px;overflow:hidden}.feld{position:relative;border:0;border-radius:0;padding:0;background:#f5e7c8;min-width:0;min-height:0;cursor:default;display:grid;place-items:center;overflow:hidden}.feld.dkl{background:#c69a6d}.feld img{width:88%;height:88%;pointer-events:none}.dran .kann,.dran .ziel,.dran .nimm{cursor:pointer}.feld.zuletzt{background:#f3d98a}.feld.dkl.zuletzt{background:#dcb659}.feld.sel,.feld.dkl.sel{background:#ffcf4d}.feld.bedroht{background:#f0907f!important}.feld.ziel::after{content:'';position:absolute;width:30%;height:30%;border-radius:50%;background:#3f8f4fcc}.feld.nimm::after{content:'';position:absolute;inset:5%;border-radius:50%;border:5px solid #d8503fcc}.sbrett .padziel{outline-offset:-4px!important}
 .sseite{display:grid;gap:8px}.sseite .sprech{margin:0;font-size:15px}.sweg{display:flex;flex-wrap:wrap;min-height:28px;background:#f6edd6;border-radius:14px;padding:3px 8px}.sweg img{width:24px;height:24px;margin-right:-5px}.sumw{width:50px;height:50px;padding:2px!important}.sumw img{width:42px;height:42px}#panel[data-m=brett] .sknopf button:not(.frage){flex:1 1 100%}#panel[data-m=brett]:has(.schach) .fenster.menue.ohne{width:min(960px,calc(96vw/var(--zf)))}
 @media(max-width:700px){.schach{grid-template-columns:1fr}}
+/* Ab nach Hause! */
+.ludo{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:18px;align-items:start}.lbrett{display:grid;grid-template:repeat(11,minmax(0,1fr))/repeat(11,minmax(0,1fr));width:min(100%,calc(88vh/var(--zf) - 104px),640px);aspect-ratio:1;margin:0 auto;padding:10px;border:8px solid #7cc9ec;border-radius:44px;background:#f5e3b3;box-shadow:inset 0 0 0 5px #fff6dc}
+.leck{background:color-mix(in srgb,var(--f) 45%,#fff6df);border:4px solid var(--f);border-radius:30px;margin:5%}.leck.an{box-shadow:0 0 0 5px #fff,0 0 0 9px #e0a92e}.leck.leer4{opacity:.35}.lfeld{margin:7%;border-radius:50%;background:#fffdf5;border:3px solid #d9bf86}.lfeld.los,.lfeld.lz{background:var(--f);border-color:#fff}.lfeld.lz{opacity:.8}.lfeld.zu4{opacity:.25}.lfeld.lh{background:#fff9}.lmitte{display:grid;place-items:center;font-size:clamp(18px,3.4vh,34px)}
+.lfigur{position:relative;z-index:1;border:0;background:none;padding:0;min-width:0;min-height:0;display:grid;place-items:center}.lfigur img{width:86%;height:86%;transform:translateY(-12%);pointer-events:none}.lfigur.geht{z-index:3}.lfigur.geht img{transform:translateY(-26%)}.lfigur.lkann{z-index:2;cursor:pointer;border-radius:50%;box-shadow:0 0 0 4px #ffb52e,0 0 14px #ffb52e;animation:lhuepf .8s infinite alternate}@keyframes lhuepf{to{transform:translateY(-7%)}}
+.lspieler{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #eadfc2;border-radius:18px;padding:3px 12px 3px 6px}.lspieler img{width:30px;height:30px}.lspieler b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lspieler.an{border-color:var(--f);background:color-mix(in srgb,var(--f) 20%,#fff)}.lwurf{display:flex;align-items:center;gap:12px;border-radius:24px;padding:9px 14px;text-align:left;font-size:16px}.lwurf:disabled{opacity:1}.lwuerfel{flex:none;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:52px;height:52px;padding:7px;background:#fff;border:3px solid #d9c9a0;border-radius:14px}.lwuerfel i{margin:2px;border-radius:50%}.lwuerfel .an{background:#4a3526}
+#panel[data-m=brett]:has(.ludo) .fenster.menue.ohne{width:min(960px,calc(96vw/var(--zf)))}@media(max-width:700px){.ludo{grid-template-columns:1fr}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="box" id="res"></div>
@@ -181,39 +187,40 @@ button.p1{background:#ffe08a;border-color:#e0a92e}#msg{top:64px;left:50%;transfo
 <div id="s-home" hidden><p id="hello"></p><div class="mleiste"><button id="lookB"><i>👕</i>Figur</button><button id="inviteB"><i>🔗</i>Einladen</button><button class="spielen" id="playB" disabled>▶ Spielen</button><button id="helpB"><i>❓</i>Steuerung</button><button id="outB"><i>🚪</i>Abmelden</button></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./fische.js?v=81"></script>
-<script src="./spiel.js?v=81"></script>
-<script src="./angeln.js?v=81"></script>
-<script src="./haus.js?v=81"></script>
-<script src="./insel.js?v=81"></script>
-<script src="./welt.js?v=81"></script>
-<script src="./werk.js?v=81"></script>
-<script src="./beruf.js?v=81"></script>
-<script src="./fest.js?v=81"></script>
-<script src="./leben.js?v=81"></script>
-<script src="./truhe.js?v=81"></script>
-<script src="./menu.js?v=81"></script>
-<script src="./bewohner.js?v=81"></script>
-<script src="./tiere.js?v=81"></script>
-<script src="./hotel.js?v=81"></script>
-<script src="./nachbarn.js?v=81"></script>
-<script src="./laeden.js?v=81"></script>
-<script src="./gemaelde.js?v=81"></script>
-<script src="./kunst.js?v=81"></script>
-<script src="./forscher.js?v=81"></script>
-<script src="./erfolge.js?v=81"></script>
-<script src="./stile.js?v=81"></script>
-<script src="./karte.js?v=81"></script>
-<script src="./sichern.js?v=81"></script>
-<script src="./spiele.js?v=81"></script>
-<script src="./schach.js?v=81"></script>
-<script src="./kaffee.js?v=81"></script>
-<script src="./boden.js?v=81"></script>
-<script src="./stadt.js?v=81"></script>
-<script src="./wege.js?v=81"></script>
-<script src="./post.js?v=81"></script>
-<script src="./garten.js?v=81"></script>
-<script src="./foto.js?v=81"></script>
+<script src="./fische.js?v=82"></script>
+<script src="./spiel.js?v=82"></script>
+<script src="./angeln.js?v=82"></script>
+<script src="./haus.js?v=82"></script>
+<script src="./insel.js?v=82"></script>
+<script src="./welt.js?v=82"></script>
+<script src="./werk.js?v=82"></script>
+<script src="./beruf.js?v=82"></script>
+<script src="./fest.js?v=82"></script>
+<script src="./leben.js?v=82"></script>
+<script src="./truhe.js?v=82"></script>
+<script src="./menu.js?v=82"></script>
+<script src="./bewohner.js?v=82"></script>
+<script src="./tiere.js?v=82"></script>
+<script src="./hotel.js?v=82"></script>
+<script src="./nachbarn.js?v=82"></script>
+<script src="./laeden.js?v=82"></script>
+<script src="./gemaelde.js?v=82"></script>
+<script src="./kunst.js?v=82"></script>
+<script src="./forscher.js?v=82"></script>
+<script src="./erfolge.js?v=82"></script>
+<script src="./stile.js?v=82"></script>
+<script src="./karte.js?v=82"></script>
+<script src="./sichern.js?v=82"></script>
+<script src="./spiele.js?v=82"></script>
+<script src="./schach.js?v=82"></script>
+<script src="./ludo.js?v=82"></script>
+<script src="./kaffee.js?v=82"></script>
+<script src="./boden.js?v=82"></script>
+<script src="./stadt.js?v=82"></script>
+<script src="./wege.js?v=82"></script>
+<script src="./post.js?v=82"></script>
+<script src="./garten.js?v=82"></script>
+<script src="./foto.js?v=82"></script>
 <script>
 const W=76,H=100,T=48,$=id=>document.getElementById(id);
 const RES={wood:'🪵',stone:'🪨',berry:'🍊',fish:'🐟',veg:'🥕',brett:'🟫',ziegel:'🧱',bier:'🍺'};gartenInit();
@@ -520,7 +527,7 @@ function connect(){
 $('chat').onsubmit=sendeChat;$('mini').onclick=()=>{$('mini').blur();openPanel('karte')};setupMenu();
 bar();hud();
 </script>
-<script src="./pad.js?v=81"></script>
+<script src="./pad.js?v=82"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<script type="module" src="./world.js?v=81"></script>
+<script type="module" src="./world.js?v=82"></script>
 <script type="module">if(!window.weltLäuft)$('net').textContent='Die 3D-Grafik startet nicht. Bitte Browser aktualisieren oder Hardwarebeschleunigung einschalten.'</script></body></html>

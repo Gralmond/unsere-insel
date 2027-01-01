@@ -62,6 +62,9 @@ LADEN ladenLvl ladenName umsatz kauf rabatt preisKnopf abStufe ladenKopf FSAAL L
 **leben.js** Tageszeit, Wetter, Schwimmen und Tauchen, Gesten und Chat.
 jetztM echtM isNight nachtK wetterIn wetter wetterK uhr zeitText zeitTitel hatAnzug springen tauchen wasserAct meeresGrund grundOrt tierImWasser luftStep wasserHint amWasser EMOS emoOf ruf emoStart imBett mach zeigEmos openChat closeChat chatZeig malVerlauf sendeChat vonAnderem lebenKanal sozial
 
+**ludo.js** „Ab nach Hause!“: Würfel-Laufspiel in der Spielhalle für zwei bis vier, mit Tieren als Mitspielern. Eigenes Brett und eigener Name. Gehört zu BRETT au
+LBAHN LUDO ludoZahl ludoWahl figurL wuerfelBild
+
 **menu.js** Hauptmenü mit Anmeldung, Pausenmenü, Inventar und Baumenü.
 mail screen menuKarte menuTakt menuZu note FEHLER boot showLogin guestMode login loggedIn joinScreen join logout newCode setIsland fillLook play copyLink setupMenu askReset istBreit groesseAn groesseSetzen groesseView OPT inGruppe RICON reiterBild reiterKnoepfe menueTab hilfeKnopf hilfe unter schalter wertAendern PAUSE pauseView KEYS keysHelp hilfeKarte fach leer invView BINFO bauFuss bauMenu bauTeile outBar
 

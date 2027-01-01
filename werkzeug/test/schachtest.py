@@ -5,7 +5,7 @@ def f(a,b):
     pruefe('Zugzahlen stimmen',e("(()=>{const p=(z,t)=>{const l=SCHACH.zuege(z);return t===1?l.length:l.reduce((s,m)=>s+p(SCHACH.zieh(z,m),t-1),0)};return p(SCHACH.start(),3)})()")==8902)
     takt(a,False);takt(b,False)
     # zu zweit: Einladung, Schäfermatt
-    e("openPanel('spiel','schach')");bild(a,'schach_wahl');pruefe('Leiste mit drei Spielen',e("$('panelN').childElementCount")==3)
+    e("openPanel('spiel','schach')");bild(a,'schach_wahl');pruefe('Leiste mit allen Tischspielen',e("$('panelN').childElementCount===BSPIEL.length"))
     e("fragen('schach')");warte(b,"$('einlad').style.display==='flex'",'Einladung kommt an');E("$('einlad').querySelector('.p1').click()");warte(a,"SP?.k==='schach'",'Spiel beginnt bei Anna');warte(b,"SP?.k==='schach'",'Spiel beginnt bei Ben')
     w,s=(a,b) if e('SP.ich')==1 else (b,a);pruefe('verschiedene Farben',w.evaluate('SP.ich')==1 and s.evaluate('SP.ich')==-1)
     def zug(g,o,von,nach):

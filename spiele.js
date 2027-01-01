@@ -3,28 +3,29 @@ const FREIZEIT={
  minigolf:{n:'Minigolfplatz',i:'⛳',s:'Sechs Bahnen, ihr spielt gleichzeitig gegeneinander',sp:['minigolf'],f:'#4fae5a'},
  bowling:{n:'Bowlingbahn',i:'🎳',s:'Fünf Runden, abwechselnd, mit Strike und Spare',sp:['bowling'],f:'#d8483f'},
  laufsteg:{n:'Modehaus',i:'👠',s:'Modenschau mit Motto, Jury und Publikum',sp:['schau'],f:'#c85a9a'},
- spielhalle:{n:'Spielhalle',i:'🕹️',s:'Vier gewinnt, Memory und Schach',sp:['vier','memo','schach'],f:'#6a55b0'}};
+ spielhalle:{n:'Spielhalle',i:'🕹️',s:'Vier gewinnt, Memory, Schach und Ab nach Hause!',sp:['vier','memo','schach','ludo'],f:'#6a55b0'}};
 const FREIK=Object.keys(FREIZEIT);
 const SPIELE={minigolf:{n:'Minigolf',i:'⛳',d3:1,t:'Zieht den Ball mit gedrückter Maustaste nach hinten und lasst los. Wer nach sechs Bahnen weniger Schläge hat, gewinnt.'},
  bowling:{n:'Bowling',i:'🎳',d3:1,t:'Drei Klicks pro Wurf: Platz, Richtung, Kraft. Fünf Runden mit je zwei Würfen, ein Strike bringt 10 Extrapunkte, ein Spare 5.'},
  schau:{n:'Modenschau',i:'👠',t:'Ihr bekommt ein Motto und 90 Sekunden Zeit zum Umziehen. Für die Schau dürft ihr alles anziehen, auch was ihr nicht besitzt. Dann geht es auf den Laufsteg.'},
  vier:{n:'Vier gewinnt',i:'🔴',t:'Wer zuerst vier Steine in einer Reihe hat, gewinnt.'},
  memo:{n:'Memory',i:'🃏',t:'Findet gleiche Tiere. Wer ein Paar hat, darf noch einmal.'},
- schach:{n:'Schach',i:'♟️',t:'Setzt den gegnerischen König matt. Mögliche Felder zeigt das Brett an, sobald ihr eine Figur wählt.'}};
-// Spiele am Tisch in der Spielhalle; Schach steht in schach.js
-const BSPIEL=['vier','memo','schach'];
+ schach:{n:'Schach',i:'♟️',t:'Setzt den gegnerischen König matt. Mögliche Felder zeigt das Brett an, sobald ihr eine Figur wählt.'},
+ ludo:{n:'Ab nach Hause!',i:'🎲',t:'Würfelt eure Figuren einmal um die Insel und als Erste ins Ziel. Aber nicht ärgern, wenn euch jemand zurückschickt!'}};
+// Spiele am Tisch in der Spielhalle; Schach steht in schach.js, Ab nach Hause! in ludo.js
+const BSPIEL=['vier','memo','schach','ludo'];
 // ---------- Räume ----------
 XITEMS.push(...[...FREIK.map(k=>({id:'sp_'+k,n:'Theke',w:2,d:1,open:['spiel',FREIZEIT[k].sp[0]],h:'E: '+(k==='spielhalle'?'Spiele ansehen':SPIELE[FREIZEIT[k].sp[0]].n+' spielen')})),
  {id:'golfgruen',n:'Übungsgrün',w:4,d:3,e:'r'},{id:'schlaeger',n:'Schlägerständer',w:1,d:1},{id:'bahn',n:'Bowlingbahn',w:2,d:5,open:['spiel','bowling'],h:'E: Bowling spielen'},{id:'ballregal',n:'Kugelregal',w:2,d:1},{id:'schuhregal',n:'Schuhregal',w:2,d:1},
  {id:'steglauf',n:'Laufsteg',w:2,d:5,e:'r'},{id:'vorhang',n:'Vorhang',w:4,d:1},{id:'scheinwerfer',n:'Scheinwerfer',w:1,d:1},{id:'pokale',n:'Pokalregal',w:2,d:1},
- {id:'automata',n:'Spielautomat',w:1,d:1,tut:'spielautomat',h:'E: spielen'},{id:'automatb',n:'Greifautomat',w:1,d:1,tut:'greifer',h:'E: greifen'},{id:'viertisch',n:'Vier-gewinnt-Tisch',w:2,d:1,open:['spiel','vier'],h:'E: Vier gewinnt spielen'},{id:'memotisch',n:'Memory-Tisch',w:2,d:1,open:['spiel','memo'],h:'E: Memory spielen'},{id:'schachtisch',n:'Schachtisch',w:2,d:1,open:['spiel','schach'],h:'E: Schach spielen'}].map(i=>({e:'',pts:0,set:'fest',...i})));
+ {id:'automata',n:'Spielautomat',w:1,d:1,tut:'spielautomat',h:'E: spielen'},{id:'automatb',n:'Greifautomat',w:1,d:1,tut:'greifer',h:'E: greifen'},{id:'viertisch',n:'Vier-gewinnt-Tisch',w:2,d:1,open:['spiel','vier'],h:'E: Vier gewinnt spielen'},{id:'memotisch',n:'Memory-Tisch',w:2,d:1,open:['spiel','memo'],h:'E: Memory spielen'},{id:'schachtisch',n:'Schachtisch',w:2,d:1,open:['spiel','schach'],h:'E: Schach spielen'},{id:'ludotisch',n:'Würfelspiel-Tisch',w:2,d:1,open:['spiel','ludo'],h:'E: Ab nach Hause! spielen'}].map(i=>({e:'',pts:0,set:'fest',...i})));
 XWALLS.push({id:'golfw',a:'#dff0cf',b:'#c3e2a8',m:'streifen'},{id:'bowlw',a:'#3a3560',b:'#e8574a',m:'sterne'},{id:'schauw',a:'#f3d9ea',b:'#e8b9d6',m:'streifen'},{id:'arkw',a:'#2f2a55',b:'#5fd0e0',m:'punkte'});
 XFLOORS.push({id:'teppichlila',a:'#4a3f7a',b:'#5b4e94',m:'punkte'});
 const FRAUM={
  minigolf:{S:{w:10,d:7},w:'golfw',f:'dielen2',l:[['sp_minigolf',4,1],['pokale',0,0],['schlaeger',2,0],['schlaeger',3,0],['schlaeger',7,0],['pokale',8,0],['golfgruen',3,3],['rbank',0,3],['rbank',8,3],['pflanze',0,6],['pflanze',9,6],['obaum',0,5],['obaum',9,5],['wald_bild',1,0],['kranz',5,0],['strand_bild',8,0]]},
  bowling:{S:{w:14,d:9},w:'bowlw',f:'parkett',l:[['bahn',3,0],['bahn',6,0],['bahn',9,0],['ballregal',0,0],['schuhregal',12,0],['ballregal',12,2],['sp_bowling',0,3],['kuschel_sofa',3,6],['retro_sofa',9,6],['kuschel_tisch',6,6],['retro_stuhl',0,6,1],['retro_tisch',1,6],['retro_stuhl',2,6,3],['pflanze',0,8],['pflanze',13,8],['pokale',12,5],['plakat',1,0],['platte',12,0]]},
  laufsteg:{S:{w:12,d:9},w:'schauw',f:'marmor',l:[['vorhang',4,0],['steglauf',5,1],['scheinwerfer',3,0],['scheinwerfer',8,0],['puppe',0,0],['kleiderstange',1,0],['kleiderstange',9,0],['puppe',11,0],...[2,3,4,5].flatMap(y=>[['kuschel_stuhl',3,y,1],['kuschel_stuhl',8,y,3]]),['sp_laufsteg',0,3],['anprobe',11,3],['hutregal',0,5],['pflanze',0,8],['pflanze',11,8],['blumenvase2',0,7]].filter(q=>q[0]!=='blumenvase2')},
- spielhalle:{S:{w:12,d:8},w:'arkw',f:'teppichlila',l:[['automata',0,0],['automata',1,0],['automatb',2,0],['sp_spielhalle',5,1],['automatb',9,0],['automata',10,0],['automata',11,0],['viertisch',2,4],['memotisch',8,4],['schachtisch',2,6],['retro_stuhl',1,6,1],['retro_stuhl',4,6,3],['retro_stuhl',1,4,1],['retro_stuhl',4,4,3],['retro_stuhl',7,4,1],['retro_stuhl',10,4,3],['boxen',0,2],['boxen',11,2],['pflanze',0,7],['pflanze',11,7],['platte',4,0],['platte',7,0]]}};
+ spielhalle:{S:{w:12,d:8},w:'arkw',f:'teppichlila',l:[['automata',0,0],['automata',1,0],['automatb',2,0],['sp_spielhalle',5,1],['automatb',9,0],['automata',10,0],['automata',11,0],['viertisch',2,4],['memotisch',8,4],['schachtisch',2,6],['retro_stuhl',1,6,1],['retro_stuhl',4,6,3],['ludotisch',8,6],['retro_stuhl',7,6,1],['retro_stuhl',10,6,3],['retro_stuhl',1,4,1],['retro_stuhl',4,4,3],['retro_stuhl',7,4,1],['retro_stuhl',10,4,3],['boxen',0,2],['boxen',11,2],['pflanze',0,7],['pflanze',11,7],['platte',4,0],['platte',7,0]]}};
 const freizeitRaum=k=>feste['fz_'+k]=feste['fz_'+k]||{cfg:{w:FRAUM[k].w,f:FRAUM[k].f},items:setz(FRAUM[k].l),S:FRAUM[k].S};
 // Besuch in den Freizeitgebäuden: Tiere, die nicht auf den Inseln wohnen, wechseln mit der Café-Runde
 const FPLATZ={minigolf:[[2.6,4.6,.8,-.2],[7.5,4.4,-.8,-.2],[6.6,2.6,-.4,1]],bowling:[[4,5.6,0,-1],[7,5.6,0,-1],[10,5.6,.1,-1],[12.2,7.4,-.5,-.6]],spielhalle:[[.5,1.6,0,-1],[1.5,1.6,0,-1],[10.5,1.6,0,-1],[6.4,6.2,.2,1]]};
@@ -39,7 +40,7 @@ for(const k of FREIK)KGEB[k]=[FREIZEIT[k].i,FREIZEIT[k].f];
 let SP=null,SPfrage=null; // SP: {k,mit:'p'|Tier|'',seed,geg}
 const gegName=()=>SP?.mit==='p'?chars[3-mode].name:SP?.mit?TIERE[SP.mit].n:'';
 const spSend=o=>{if(SP?.mit==='p')send('spiel',{...o,p:+mode,s:SP.seed})};
-function fragen(k){if(!partnerDa())return say(chars[3-mode].name+' ist gerade nicht online.',2500);SPfrage={k,s:Math.floor(Math.random()*1e9),bis:Date.now()+40000};send('spiel',{a:'frage',k,s:SPfrage.s,p:+mode});say('💌 '+chars[3-mode].name+' wird gefragt …',3000);drawPanel()}
+function fragen(k){if(!partnerDa())return say(chars[3-mode].name+' ist gerade nicht online.',2500);SPfrage={k,s:k==='ludo'?ludoZahl():Math.floor(Math.random()*1e9),bis:Date.now()+40000};send('spiel',{a:'frage',k,s:SPfrage.s,p:+mode});say('💌 '+chars[3-mode].name+' wird gefragt …',3000);drawPanel()}
 function einladungZeigen(k,s){const b=$('einlad'),zu=()=>{b.style.display='none';b.replaceChildren()};b.style.display='flex';clearTimeout(b.t);b.t=setTimeout(zu,38000);
  b.replaceChildren(el('span',{className:'gross2'},SPIELE[k].i),el('div',{},el('b',{},chars[3-mode].name+' möchte '+SPIELE[k].n+' spielen!'),el('div',{className:'reihe'},el('button',{className:'p1',onclick(){zu();send('spiel',{a:'ja',k,s,p:+mode});spielStart(k,'p',s)}},'Mitspielen'),el('button',{onclick(){zu();send('spiel',{a:'nein',k,s,p:+mode})}},'Gerade nicht'))))}
 function spielNetz(q){if(!q||typeof q!=='object'||!mode||q.p!==3-mode)return;const k=q.k;
@@ -48,17 +49,19 @@ function spielNetz(q){if(!q||typeof q!=='object'||!mode||q.p!==3-mode)return;con
  if(q.a==='ja'){if(SPfrage&&SPfrage.s===q.s&&(!SP||SP.fertig)){const f=SPfrage;SPfrage=null;spielStart(f.k,'p',f.s)}return}
  if(q.a==='nein'){if(SPfrage?.s===q.s){SPfrage=null;say(chars[3-mode].name+' hat gerade keine Zeit.',2500);if(panel==='spiel')drawPanel()}return}
  if(!SP||SP.mit!=='p'||q.s!==SP.seed)return;
- if(q.a==='weg')return gegWeg();
+ SP.da=Date.now();if(q.a==='weg')return gegWeg();
  SP.netz?.(q)}
 function gegWeg(){if(!SP||SP.fertig||SP.allein)return;SP.allein=1;say(gegName()+' hat das Spiel verlassen.',3500);SP.weg?.()}
 setInterval(()=>{if(!SP||SP.mit!=='p'||SP.fertig)return;if(partnerDa())SP.da=Date.now();else if(Date.now()-SP.da>12000)gegWeg()},1000);
-function spielStart(k,mit,seed=Math.floor(Math.random()*1e9)){if(SP)spielEnde(true);if(plan)planEnde(+mode);if(deco)setDeco(false);const c=chars[+mode];if(!c.sit)c.walk=0;closePanel();for(const q in keys)keys[q]=false;
+// Lebenszeichen: Wer kurz in ein anderes Fenster schaut, ist nicht ausgestiegen
+setInterval(()=>{if(SP?.mit==='p'&&!SP.fertig&&!SP.allein)spSend({a:'da'})},3000);
+function spielStart(k,mit,seed=k==='ludo'?ludoZahl():Math.floor(Math.random()*1e9)){if(SP)spielEnde(true);if(plan)planEnde(+mode);if(deco)setDeco(false);const c=chars[+mode];if(!c.sit)c.walk=0;closePanel();for(const q in keys)keys[q]=false;
  SP={k,mit,seed,da:Date.now(),start:Date.now(),fertig:0};if(BSPIEL.includes(k))BRETT[k]();else if(k==='schau')schauStart();else{document.body.classList.add('spielt');window.mini3d.start(SP)}}
 function spielEnde(still){if(!SP)return;if(!SP.fertig)spSend({a:'weg'});SP=null;document.body.classList.remove('spielt');spielHud(null);window.mini3d?.stop();if(['brett','schau'].includes(panel))closePanel();musikStopp?.();if(!still)bar()}
 // Belohnung: die ersten acht Spiele am Tag bringen Perlen
 function spielLohn(erg){const p=+mode,s=stats[p],n=count(p,'spiel'),k=SP.k,g=n<8?{sieg:45,remis:35,verloren:25,solo:20}[erg]:0;bump(p,'spiel',1);if(g)s.got.coin=(s.got.coin||0)+g;s.got['sn:'+k]=(s.got['sn:'+k]||0)+1;if(erg==='sieg')s.got['sg:'+k]=(s.got['sg:'+k]||0)+1;if(TIERE[SP.mit]&&!count(p,'sp'+SP.mit)){bump(p,'sp'+SP.mit,1);mehrFr(p,SP.mit,4)}savePlayer(p);return g}
 const ergText={sieg:'🏆 Gewonnen!',remis:'🤝 Unentschieden!',verloren:'Knapp verloren',solo:'✨ Geschafft!'};
-function spielFertig(erg,zeilen){if(!SP||SP.fertig)return;SP.fertig=1;const g=spielLohn(erg),k=SP.k,mit=SP.mit,b=el('div',{className:'spielend'},el('h2',{},erg==='verloren'?gegName()+' gewinnt!':ergText[erg]),...zeilen.map(z=>typeof z==='string'?el('p',{className:'info'},z):z),el('p',{className:'info'},g?['+'+g+' ',pearl(),' für dich']:'Für heute gibt es keine Perlen mehr, aber jede Menge Ehre.'),
+function spielFertig(erg,zeilen){if(!SP||SP.fertig)return;SP.fertig=1;const g=spielLohn(erg),k=SP.k,mit=SP.mit,b=el('div',{className:'spielend'},el('h2',{},erg==='verloren'?(SP.siegerName||gegName())+' gewinnt!':ergText[erg]),...zeilen.map(z=>typeof z==='string'?el('p',{className:'info'},z):z),el('p',{className:'info'},g?['+'+g+' ',pearl(),' für dich']:'Für heute gibt es keine Perlen mehr, aber jede Menge Ehre.'),
   el('div',{className:'reihe mitte'},el('button',{className:'p1',onclick(){spielEnde();mit==='p'?fragen(k):spielStart(k,mit)}},'🔁 Noch einmal'),el('button',{onclick:()=>spielEnde()},'Fertig')));klangSpiel(erg==='verloren'?'aus':'sieg');spielHud({ende:b})}
 function klangSpiel(a){if(!akAn())return;const t=ak.currentTime+.02,z=ak.createGain();z.gain.value=.4;z.connect(lautZiel('g'));const L={sieg:[[523,0],[659,.12],[784,.24],[1047,.38]],aus:[[440,0],[370,.18],[330,.36]],ping:[[880,0]],tock:[[190,0]],pins:[[260,0],[340,.03],[220,.06],[400,.1]],platsch:[[520,0],[300,.07]],loch:[[660,0],[990,.09]]}[a]||[];for(const[f,d]of L)ton(a==='tock'||a==='pins'?'square':'triangle',f,t+d,a==='sieg'?.5:.16,a==='tock'?.12:.25,z)}
 // Anzeige über dem Spiel
@@ -69,7 +72,7 @@ function spielView(p){const k=tab in SPIELE?tab:'minigolf',S=SPIELE[k],o=chars[3
  const wahl=T.length?el('select',{ariaLabel:'Gegner wählen',onchange:e=>{e.target.blur();spielView.t=e.target.value}},...T.map(id=>el('option',{value:id,selected:id===z},TIERE[id].n))):'',halle=BSPIEL.includes(k);
  return[el('div',{className:'sprech'},S.t),
   el('h3',{},'Mit wem?'),row('💞','Mit '+o,an?SPfrage&&SPfrage.bis>Date.now()?'Warte auf Antwort …':o+' bekommt eine Einladung und kann von überall mitspielen.':o+' ist gerade nicht online.',el('button',{className:'p1',disabled:!an||SPfrage?.bis>Date.now(),onclick:()=>fragen(k)},'Einladen')),
-  k!=='schau'&&T.length?row(bildSpaeter(z),'Gegen ein Tier',(dabei().length?'Eure Bewohner spielen':'Bounty und Mimsi spielen')+' gern mit. Das erste Spiel am Tag bringt Freundschaft.',wahl,el('button',{className:'p1',onclick:()=>spielStart(k,spielView.t)},'Spielen')):'',k==='schach'&&T.length?schachStufen():'',
+  k!=='schau'&&T.length?row(bildSpaeter(z),'Gegen ein Tier',(dabei().length?'Eure Bewohner spielen':'Bounty und Mimsi spielen')+' gern mit. Das erste Spiel am Tag bringt Freundschaft.',wahl,el('button',{className:'p1',onclick:()=>spielStart(k,spielView.t)},'Spielen')):'',k==='schach'&&T.length?schachStufen():k==='ludo'?ludoWahl():'',
   !halle?row('🎯',k==='schau'?'Allein vor der Jury':'Allein üben',k==='schau'?'Schafft ihr Gold? Dafür braucht es 24 von 30 Punkten.':'Ohne Gegner, einfach für die beste Runde.',el('button',{onclick:()=>spielStart(k,'')},'Los')):'',
   el('h3',{},'Siege'),el('p',{className:'info'},w.join(' · ')+' · Die ersten acht Spiele am Tag bringen Perlen.')]}
 Object.assign(LVIEW,{spiel:spielView,brett:p=>BRETT.view?.(p)||[],schau:schauView});Object.assign(TITLE,{spiel:'🎮 Spielen',brett:'🎮 Spiel',schau:'👠 Modenschau'});
