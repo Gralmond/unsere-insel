@@ -1,8 +1,8 @@
 // Tiere laden zum Kaffee nach Hause ein. Fehlen Tisch und zwei Sessel, bitten sie erst darum. Wird vor dem Hauptskript geladen.
 const istTisch=it=>it&&!it.e&&/tisch$/.test(it.form||it.id)&&!/(nacht|schmink|schreib|pflanz|karten|wickel|brillen|memo|vier)tisch$/.test(it.form||it.id),istSitz=it=>it&&it.sit&&!/bett$/.test(it.form||'')&&!/bett$/.test(it.id);
 // alle Sitzplätze eines Raums: Ort, Blickrichtung, Höhe
-function sitzPlaetze(h){const o=[];for(const[k,v]of Object.entries(roomOf(h).items)){const it=itemOf(v.i);if(!istSitz(it)||it.form==='whirlpool'||it.form==='schaukel')continue;const[x,y]=k.split('_').map(n=>parseInt(n)),[w,d]=dims(it,v.r),q=v.r*Math.PI/2,dx=Math.sin(q),dz=Math.cos(q),L=it.w>1?[-.46,.46]:[0];for(const e of L)o.push({x:x+w/2+dz*e+dx*.05,z:y+d/2-dx*e+dz*.05,dx,dz,hoch:it.sit})}return o}
-const tischeIn=h=>Object.entries(roomOf(h).items).filter(([,v])=>istTisch(itemOf(v.i))).map(([k,v])=>{const[x,y]=k.split('_').map(n=>parseInt(n)),it=itemOf(v.i),[w,d]=dims(it,v.r);return{x:x+w/2,z:y+d/2,i:v.i}});
+function sitzPlaetze(h){const o=[];for(const[k,v]of Object.entries(roomOf(h).items)){const it=itemOf(v.i);if(!istSitz(it)||it.form==='whirlpool'||it.form==='schaukel')continue;const[x,y]=platzVon(k,v),[w,d]=dims(it,v.r),q=v.r*Math.PI/2,dx=Math.sin(q),dz=Math.cos(q),L=it.w>1?[-.46,.46]:[0];for(const e of L)o.push({x:x+w/2+dz*e+dx*.05,z:y+d/2-dx*e+dz*.05,dx,dz,hoch:it.sit})}return o}
+const tischeIn=h=>Object.entries(roomOf(h).items).filter(([,v])=>istTisch(itemOf(v.i))).map(([k,v])=>{const[x,y]=platzVon(k,v),it=itemOf(v.i),[w,d]=dims(it,v.r);return{x:x+w/2,z:y+d/2,i:v.i}});
 const kaffeeStand=h=>({t:tischeIn(h).length,s:sitzPlaetze(h).length}),kaffeeOk=h=>{const q=kaffeeStand(h);return q.t>0&&q.s>1};
 // Jeden Spieltag lädt auf jeder Insel ein Bewohner ein; beide sehen denselben
 let kfM={};function einladerVon(w=meineWelt()){const n=nachtNr(),k=n+'|'+w+'|'+tilesV;if(kfM.k===k)return kfM.id;const l=dabei().filter(id=>weltVon(id)===w),f=l.filter(id=>!jobVon(id)),q=f.length?f:l;q.sort();kfM={k,id:q.length?q[dice(n+'kaffee'+w,q.length)]:null};return kfM.id}

@@ -53,7 +53,7 @@ const add=(o,g,n)=>{if(n>1e-9)o[g]=(o[g]||0)+n},total=o=>Object.values(o).reduce
 function flows(h){const R=roomOf(h);const bs=tempoSig();if(R.fl&&R.fl.v===R.v&&R.fl.b===bs)return R.fl;
  const o=occ(h,''),N={};for(const k in R.items){const v=R.items[k],it=itemOf(v.i),[x,y]=k.split('_').map(Number);if(it.f)N[k]={k,id:v.i,r:v.r|0,x,y,s:it.w,in:{},out:{},to:[]}}
  const L=Object.values(N),nimmt=(n,k,d)=>{const t=N[k];return t&&t!==n&&(t.id==='kiste'||MACH[t.id]?.in||((t.id==='band'||t.id==='weiche')&&t.r!==((d+2)&3)))},
-  vor=(n,d)=>{for(let i=0;i<n.s;i++){const x=d===1?n.x+n.s:d===3?n.x-1:n.x+i,y=d===0?n.y+n.s:d===2?n.y-1:n.y+i,k=o[x+'_'+y];if(nimmt(n,k,d))return{k,d}}};
+  vor=(n,d)=>{for(let i=0;i<n.s;i++){const x=d===1?n.x+n.s:d===3?n.x-1:n.x+i,y=d===0?n.y+n.s:d===2?n.y-1:n.y+i,k=o[halbFeld(x,y)];if(nimmt(n,k,d))return{k,d}}};
  for(const n of L)if(n.id!=='kiste')n.to=(n.id==='weiche'?[n.r,(n.r+1)&3,(n.r+3)&3]:[n.r]).map(d=>vor(n,d)).filter(Boolean);
  const lauf=n=>{const m=MACH[n.id],q={};if(n.id==='kiste')return q;
   if(!m){const t=total(n.in),f=t>BANDMAX?BANDMAX/t:1;for(const g in n.in)add(q,g,n.in[g]*f);return q}

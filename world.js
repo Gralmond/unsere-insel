@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=77';
-import {modell5} from './modelle5.js?v=77';
-import {modell6} from './modelle6.js?v=77';
-import {modell7,gebaeude7} from './modelle7.js?v=77';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=77';
-import {macheSpiele} from './spiele3d.js?v=77';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=77';
-import {modell9} from './modelle9.js?v=77';
-import {wegSteine} from './modelle10.js?v=77';
-import {modell11} from './modelle11.js?v=77';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=77';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=77';
-import {baukasten} from './modelle3.js?v=77';
+import {kleidung} from './kleider.js?v=78';
+import {modell5} from './modelle5.js?v=78';
+import {modell6} from './modelle6.js?v=78';
+import {modell7,gebaeude7} from './modelle7.js?v=78';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=78';
+import {macheSpiele} from './spiele3d.js?v=78';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=78';
+import {modell9} from './modelle9.js?v=78';
+import {wegSteine} from './modelle10.js?v=78';
+import {modell11} from './modelle11.js?v=78';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=78';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=78';
+import {baukasten} from './modelle3.js?v=78';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -887,8 +887,8 @@ function drawShell(h){const c=roomOf(h).cfg,S=sizeOf(h),WH=S.h||2.35,sig=JSON.st
  lamp.position.set(S.w/2-3.4,9.5,S.d/2+5.2);lamp.target.position.set(S.w/2,0,S.d/2)}
 function put(m,id,x,y,r,lift=0){const it=itemOf(id),[w,d]=dims(it,r);if(it.e==='w')m.position.set(x+it.w/2,1.5,.01);else{m.position.set(x+w/2,lift,y+d/2);m.rotation.y=r*Math.PI/2}}
 function roomSync(h){drawShell(h);const it=roomOf(h).items;{const v=fotos().map(f=>f.u?f.v:0).join();if(v!==fotoStand){fotoStand=v;for(const[k,o]of placed)if(o.i.startsWith('foto')){inner.remove(o.m);placed.delete(k)}}}
- for(const[k,v]of placed)if(!it[k]||it[k].i!==v.i||it[k].r!==v.r){inner.remove(v.m);placed.delete(k);shadowDirty=true}
- for(const k in it)if(!placed.has(k)&&it[k].i!=='band'){const v=it[k],m=furnMesh(v.i),[x,y]=k.split('_').map(q=>parseInt(q));put(m,v.i,x,y,v.r);if(itemOf(v.i).e==='r')m.castShadow=false;inner.add(m);placed.set(k,{m,i:v.i,r:v.r});shadowDirty=true}}
+ for(const[k,v]of placed)if(!it[k]||it[k].i!==v.i||it[k].r!==v.r||(it[k].h|0)!==v.h){inner.remove(v.m);placed.delete(k);shadowDirty=true}
+ for(const k in it)if(!placed.has(k)&&it[k].i!=='band'){const v=it[k],m=furnMesh(v.i),[x,y]=platzVon(k,v);put(m,v.i,x,y,v.r);if(itemOf(v.i).e==='r')m.castShadow=false;inner.add(m);placed.set(k,{m,i:v.i,r:v.r,h:v.h|0});shadowDirty=true}}
 // ---------- Fabrik: Bänder, Waren und Anzeigen in wenigen Zeichenaufrufen ----------
 const viele=(g,n,m=mat)=>{const o=new THREE.InstancedMesh(g,m,n);o.count=0;o.frustumCulled=false;o.receiveShadow=true;inner.add(o);return o};
 let FB=null;const fm=new THREE.Matrix4(),fq=new THREE.Quaternion(),fp=V(0,0,0),fs=V(1,1,1),fy=V(0,1,0);
@@ -1020,7 +1020,7 @@ function drawDeco(h){const on=deco&&(deco.id?deco.cell:deco.over);
  if(deco?.id&&deco.cell){if(!pre){pre=furnMesh(deco.id,preMat);pre.castShadow=false;inner.add(pre);preId=deco.id}put(pre,deco.id,deco.cell.x,deco.cell.y,deco.r,.05)}
  if(pre)pre.visible=!!deco.cell;
  plate.visible=!!on;if(!on)return;
- let id,x,y,r;if(deco.id){id=deco.id;({x,y}=deco.cell);r=deco.r}else{const v=roomOf(h).items[deco.over];if(!v){plate.visible=false;return}id=v.i;r=v.r;[x,y]=deco.over.split('_').map(q=>parseInt(q))}
+ let id,x,y,r;if(deco.id){id=deco.id;({x,y}=deco.cell);r=deco.r}else{const v=roomOf(h).items[deco.over];if(!v){plate.visible=false;return}id=v.i;r=v.r;[x,y]=platzVon(deco.over,v)}
  const it=itemOf(id),[w,d]=dims(it,r);plate.material.color.set(deco.id?(deco.ok?'#6fdc5a':'#ff5a4a'):deco.rm?'#ff5a4a':'#ffd84a');
  if(it.e==='w'){plate.rotation.x=Math.PI/2;plate.scale.set(.96,1,.8);plate.position.set(x+.5,1.5,.012)}else{plate.rotation.x=0;plate.scale.set(w*.97,1,d*.97);plate.position.set(x+w/2,.03,y+d/2)}}
 const ray=new THREE.Raycaster();

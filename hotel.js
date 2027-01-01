@@ -81,7 +81,7 @@ Object.assign(TITLE,{hotel:'🏨 Hotel',gast:'🧳 Hotelgast'});
 // ---------- Wer ist gerade in diesem Raum? ----------
 const HAENDLER={kunsth:'odilon',forscher:'tilda'};
 const drinHalt={},theke={shop:()=>{const S=[[5,1.45],[7,2.45],[8,4.45],[12,4.45]][shopLvl()-1];return S},boutique:()=>[8,4.45],rathaus:()=>[6,1.4],hotel:()=>[6,2.45]};
-function freiePlatz(h,x,z){const o=occ(h,''),S=sizeOf(h);for(let r=0;r<9;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;const u=Math.floor(x)+a,v=Math.floor(z)+b;if(u>=0&&v>=0&&u<S.w&&v<S.d&&!o[u+'_'+v])return[u+.5,v+.5]}return[x,z]}
+function freiePlatz(h,x,z){const o=occ(h,''),S=sizeOf(h);for(let r=0;r<9;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;const u=Math.floor(x)+a,v=Math.floor(z)+b;if(u>=0&&v>=0&&u<S.w&&v<S.d&&!halbFelder(u,v,1,1).some(q=>o[q]))return[u+.5,v+.5]}return[x,z]}
 let drinL=[],drinT=0,drinH='';
 function drinnen(h){const jetzt=performance.now();if(h===drinH&&jetzt-drinT<400)return drinL;drinT=jetzt;drinH=h;const l=[],k=kindOf(h),id=k&&werArbeitet(k),c=chars[+mode];
  if(id&&amDienst(id)){const[x,z]=k==='museum'?[7,2.45]:LADEN[k]?[sizeOf(h).w/2,.55]:theke[k]?theke[k]():freiePlatz(h,9.5,13.5);l.push({id,x,z,dx:0,dz:1,sit:0,dienst:k})}

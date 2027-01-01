@@ -22,25 +22,28 @@ const SIZES=[{n:'Gemütlich',w:6,d:5,p:0},{n:'Geräumig',w:8,d:6,p:600},{n:'Ries
 const WALLS=[{id:'creme',n:'Creme',a:'#fbeed3',b:'#fbeed3'},{id:'minze',n:'Minze',a:'#bfe6d3',b:'#bfe6d3'},{id:'streifen',n:'Blaue Streifen',a:'#cfe6f5',b:'#a9d0ea',m:'streifen',p:80},{id:'punkte',n:'Rosa Punkte',a:'#fbd9de',b:'#ffffff',m:'punkte',p:80},{id:'blatt',n:'Blätter',a:'#d8eab8',b:'#8fc56a',m:'blatt',p:120},{id:'retro',n:'Retrokreise',a:'#ffdfa0',b:'#ef9440',m:'kreise',p:120},{id:'nacht',n:'Sternenhimmel',a:'#3e4a86',b:'#ffe88a',m:'sterne',p:200}];
 const FLOORS=[{id:'holz',n:'Dielen',a:'#d9a566',b:'#c48d4d',m:'dielen'},{id:'hell',n:'Helle Dielen',a:'#efd9b0',b:'#dcc08d',m:'dielen'},{id:'fliesen',n:'Weiße Fliesen',a:'#f3f6f7',b:'#cfdade',m:'fliesen',p:80},{id:'schach',n:'Schachbrett',a:'#f6efe2',b:'#7d6a62',m:'schach',p:120},{id:'sand',n:'Sandstrand',a:'#f5dfa8',b:'#ecd08d',m:'punkte',p:120},{id:'gras',n:'Rasen',a:'#8fd460',b:'#7cc44f',m:'punkte',p:120},{id:'rot',n:'Teppichboden',a:'#c9606c',b:'#b85460',m:'punkte',p:160}];
 
-let rooms={}; // je Haus: cfg (Tapete, Boden, Größe) und items (Feld+Ebene → {i,r})
+let rooms={}; // je Haus: cfg (Tapete, Boden, Größe) und items (Feld+Ebene → {i,r,h}; h: 1 = halbes Feld nach rechts, 2 = halbes nach vorn)
 const eigen=h=>rooms[h]=rooms[h]||{cfg:{},items:{}},roomOf=h=>festRoom(h)||eigen(h);
 const sizeOf=h=>festRoom(h)?.S||(kindOf(h)==='fabrik'?FABRIK:0)||SIZES[roomOf(h).cfg.s|0]||SIZES[0];
 function applyRoom(h,cell,d){if(h===POST||h===ALB){const q=eigen(h),b=cell&&(h===ALB?albumGueltig(d):briefGueltig(d));q.v=(q.v||0)+1;if(cell)b?q.items[cell]=b:delete q.items[cell];return}const r=eigen(h);r.v=(r.v||0)+1;
  if(!cell)r.cfg=d&&typeof d==='object'?d:{};
- else if(d&&itemOf(d.i))r.items[cell]={i:d.i,r:(d.r|0)&3,...(d.i==='truhe'?{c:saubereWare(d.c)}:{}),...(d.i==='kiste'?{t:Number.isFinite(d.t)?d.t:Date.now(),c:Object.fromEntries(Object.entries(d.c||{}).filter(([g,n])=>WARE[g]&&n>0&&n<=KISTE))}:{})};else delete r.items[cell]}
+ else if(d&&itemOf(d.i))r.items[cell]={i:d.i,r:(d.r|0)&3,...((d.h|0)&3?{h:d.h&3}:{}),...(d.i==='truhe'?{c:saubereWare(d.c)}:{}),...(d.i==='kiste'?{t:Number.isFinite(d.t)?d.t:Date.now(),c:Object.fromEntries(Object.entries(d.c||{}).filter(([g,n])=>WARE[g]&&n>0&&n<=KISTE))}:{})};else delete r.items[cell]}
 function setItem(h,cell,v){const q=eigen(h);q.v=(q.v||0)+1;v?q.items[cell]=v:delete q.items[cell];save('rooms/'+h+'/'+cell,v)}
 function setCfg(h,o){const r=roomOf(h);r.cfg={...r.cfg,...o};save('rooms/'+h,r.cfg)}
 const dims=(it,r)=>r&1?[it.d,it.w]:[it.w,it.d];
-// welches Möbel liegt auf welchem Feld einer Ebene
-function occ(h,e){const R=roomOf(h);if(!R.oc||R.ov!==R.v){R.oc={};R.ov=R.v}if(R.oc[e])return R.oc[e];const o=R.oc[e]={};for(const[k,v]of Object.entries(R.items)){const it=itemOf(v.i);if(it.e!==e)continue;const[x,y]=k.split('_').map(q=>parseInt(q)),[w,d]=dims(it,v.r);
-  for(let a=0;a<w;a++)for(let b=0;b<d;b++)o[(x+a)+'_'+(y+b)]=k}return o}
+// genauer Platz eines Möbels, auch auf halben Feldern; umgekehrt Schlüssel und Halbfeld-Angabe für einen Platz
+const platzVon=(k,v)=>{const[x,y]=k.split('_').map(q=>parseInt(q)),q=v.h|0;return[x+(q&1)/2,y+(q&2)/4]};
+const platzHalb=(x,y)=>{const q=(x%1?1:0)|(y%1?2:0);return q?{h:q}:{}},platzKey=(x,y,e)=>Math.floor(x)+'_'+Math.floor(y)+e;
+// alle Halbfelder unter einer Fläche, und das Halbfeld an einem Punkt
+const halbFelder=(x,y,w,d)=>{const o=[];for(let a=0;a<w*2;a++)for(let b=0;b<d*2;b++)o.push((x*2+a)+'_'+(y*2+b));return o},halbFeld=(x,z)=>Math.floor(x*2)+'_'+Math.floor(z*2);
+// welches Möbel liegt auf welchem Halbfeld einer Ebene
+function occ(h,e){const R=roomOf(h);if(!R.oc||R.ov!==R.v){R.oc={};R.ov=R.v}if(R.oc[e])return R.oc[e];const o=R.oc[e]={};for(const[k,v]of Object.entries(R.items)){const it=itemOf(v.i);if(it.e!==e)continue;for(const q of halbFelder(...platzVon(k,v),...dims(it,v.r)))o[q]=k}return o}
 function fits(h,it,x,y,r){const S=sizeOf(h),[w,d]=dims(it,r),o=occ(h,it.e);
- if(it.e==='w'){for(let a=0;a<it.w;a++)if(x+a<0||x+a>=S.w||o[(x+a)+'_0'])return false;return true}
+ if(it.e==='w')return x>=0&&x+it.w<=S.w&&!halbFelder(x,0,it.w,.5).some(q=>o[q]);
  if(x<0||y<0||x+w>S.w||y+d>S.d)return false;
- for(let a=0;a<w;a++)for(let b=0;b<d;b++){if(o[(x+a)+'_'+(y+b)])return false;
-  if(!it.e&&y+b===S.d-1&&Math.abs(x+a+.5-S.w/2)<1)return false} // Platz vor der Tür
- return true}
-function inRoomFree(h,x,z){const S=sizeOf(h),k=occ(h,'')[Math.floor(x)+'_'+Math.floor(z)];
+ const t=S.w%2?.5:1;if(!it.e&&y+d>S.d-1&&x<S.w/2+t&&x+w>S.w/2-t)return false; // Platz vor der Tür
+ return!halbFelder(x,y,w,d).some(q=>o[q])}
+function inRoomFree(h,x,z){const S=sizeOf(h),k=occ(h,'')[halbFeld(x,z)];
  return x>.12&&x<S.w-.12&&z>.2&&z<S.d-.05&&(!k||roomOf(h).items[k].i==='band')}
 
 // ---------- Hinein und hinaus ----------
@@ -57,14 +60,14 @@ function leaveHouse(p){const c=chars[p];if(c.leaving)return;
  {const i=raumNr(c.room),h=hotelOrt();if(i>=0&&h)return raumWechsel(p,h,TUERX[i]+.5,1.6,1);const fs=Object.keys(FSAAL).find(k=>FSAAL[k].h===c.room);if(fs)return raumWechsel(p,'96_98',FTOR[fs]+1,1.9,1);if(ATOR[c.room])return raumWechsel(p,'98_98',ATOR[c.room]+1,1.9,1);const m=HALLE[c.room]&&ix().k[1].museum;if(m)return raumWechsel(p,m,{'96_98':2,'98_98':7}[c.room]||12,1.9,1);if(kindOf(c.room)==='musik')musikStopp()}c.leaving=true;setDeco(false);
  blink(()=>{let[x,y]=c.room.split('_').map(Number);if(x>89)[x,y]=y===98?[60,79]:[18,12];const mg=tiles[x+'_'+y]?.k==='museumg';c.room=null;c.sit=0;c.leaving=false;c.x=(x+(mg?2:1))*T;c.y=(y+(mg?4.3:2.3))*T;c.dx=0;c.dy=1;bar()})}
 function actIn(p){const c=chars[p];if(deco)return;{const b=postNah(c);if(b)return briefOeffnen(p,b.key)}if(c.sit)return standUp(c);{const q=nahDrin(c);if(q)return anredenDrin(q)}
- const o=occ(c.room,'');let k=null;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;
+ const o=occ(c.room,'');let k=null;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[halbFeld(c.x/T+c.dx*r,c.y/T+c.dy*r)])break;
  if(!k){const S=sizeOf(c.room);if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)leaveHouse(p);return}
  const v=roomOf(c.room).items[k],it=itemOf(v.i);acts[p]++;
  if(it.id==='werkbank')return openPanel('craft');if(it.id==='truhe')return truheAuf({h:c.room,k});if(it.zi!=null)return zimmerRein(p,it.zi);if(it.halle)return halleRein(p,it.halle);if(it.bild)return bildAuf(p,k,it);if(!it.sit&&(it.ton||it.tut))return benutzen(p,it);if(it.open)return openPanel(...it.open);if(it.f)return it.id==='kiste'?truheAuf({h:c.room,k}):say(dingHint(c.room,k)||it.n,1500);
- if(/bett$/.test(it.form)){const[x,y]=k.split('_').map(Number),[w,d]=dims(it,v.r),q=v.r*Math.PI/2,sx=Math.sin(q),sy=Math.cos(q),mx=x+w/2,my=y+d/2;c.back=[c.x,c.y];
+ if(/bett$/.test(it.form)){const[x,y]=platzVon(k,v),[w,d]=dims(it,v.r),q=v.r*Math.PI/2,sx=Math.sin(q),sy=Math.cos(q),mx=x+w/2,my=y+d/2;c.back=[c.x,c.y];
   const lx=sy,ly=-sx,q2=chars[3-p],platz=e=>!(partnerDa()&&q2.room===c.room&&q2.sit>1&&Math.hypot((mx+lx*e+sx*.62)-q2.x/T,(my+ly*e+sy*.62)-q2.y/T)<.5);let e=it.w>1?((c.x/T-mx)*lx+(c.y/T-my)*ly>0?.46:-.46):0;if(!platz(e)){if(!e||!platz(-e)){c.back=null;return say('Hier liegt schon jemand.',1500)}e=-e}c.x=(mx+lx*e+sx*.62)*T;c.y=(my+ly*e+sy*.62)*T;c.sit=1.66;c.dx=sx;c.dy=sy;sofort=1;if(imBett(p))say('Mit C könnt ihr jetzt kuscheln.',3000);else ruf(p,'💤',4,1);return}
- if(it.sit&&it.sw){const[x,y]=k.split('_').map(Number),[w,d]=dims(it,v.r);return setzen(p,it,x+w/2,y+d/2,v.r)}
- if(it.sit){const[x,y]=k.split('_').map(Number),[w,d]=dims(it,v.r),q=v.r*Math.PI/2;c.back=[c.x,c.y];
+ if(it.sit&&it.sw){const[x,y]=platzVon(k,v),[w,d]=dims(it,v.r);return setzen(p,it,x+w/2,y+d/2,v.r)}
+ if(it.sit){const[x,y]=platzVon(k,v),[w,d]=dims(it,v.r),q=v.r*Math.PI/2;c.back=[c.x,c.y];
   // auf breiten Möbeln die nähere Seite wählen
   let sx=x+w/2,sy=y+d/2;if(it.form==='sofa'){if(w>1)sx=x+(c.x/T<sx?.5:1.5);else sy=y+(c.y/T<sy?.5:1.5)}
   c.x=sx*T;c.y=sy*T;c.sit=it.sit;c.dx=Math.round(Math.sin(q));c.dy=Math.round(Math.cos(q))}}
@@ -74,17 +77,18 @@ function standUp(c){if(c.back){c.x=c.back[0];c.y=c.back[1]}c.sit=0;c.back=null}
 let deco=null; // {id,r,cell:{x,y},ok}
 function setDeco(on){if(on&&(!myRoom()||festRoom(myRoom())))return myRoom()&&kindOf(myRoom())==='house'&&say('Hier hat '+TIERE[tiles[myRoom()].b].n+' selbst eingerichtet.',2000);if(on&&chars[+mode].sit)standUp(chars[+mode]);deco=on?{id:null,r:0,cell:null}:null;document.body.classList.toggle('deco',!!on);if(mode)bar()}
 function hold(id){if(!deco)setDeco(true);deco.id=deco.id===id?null:id;const it=id&&itemOf(id);if(it?.e==='w')deco.r=0;bar()}
-// Mausposition im Zimmer: Bodenpunkt x,z oder Wandpunkt wx
+// Mausposition im Zimmer: Bodenpunkt x,z oder Wandpunkt wx. Möbel rasten auf halben Feldern ein, in der Fabrik auf ganzen (sonst schließen die Bänder nicht an)
 function decoMove(m){if(!deco)return;const h=myRoom();if(!deco.id){deco.over=m?itemAt(h,m):null;deco.cell=null;return}
  if(!m){deco.cell=null;return}const it=itemOf(deco.id);
- if(it.e==='w'){const x=Math.floor(m.wx);deco.cell={x,y:0};deco.ok=fits(h,it,x,0,0);return}
- const[w,d]=dims(it,deco.r),S=sizeOf(h),x=Math.max(0,Math.min(S.w-w,Math.round(m.x-w/2))),y=Math.max(0,Math.min(S.d-d,Math.round(m.z-d/2)));
+ const S=sizeOf(h),n=inFab()?1:2,rast=(v,l,max)=>Math.max(0,Math.min(max-l,Math.round((v-l/2)*n)/n));
+ if(it.e==='w'){const x=rast(m.wx,it.w,S.w);deco.cell={x,y:0};deco.ok=fits(h,it,x,0,0);return}
+ const[w,d]=dims(it,deco.r),x=rast(m.x,w,S.w),y=rast(m.z,d,S.d);
  deco.cell={x,y};deco.ok=fits(h,it,x,y,deco.r)||it.id==='band'&&bandAt(h,x,y)}
-function itemAt(h,m){if(m.wall){const k=occ(h,'w')[Math.floor(m.wx)+'_0'];if(k)return k}
- const c=Math.floor(m.x)+'_'+Math.floor(m.z);return occ(h,'')[c]||occ(h,'r')[c]||null}
+function itemAt(h,m){if(m.wall){const k=occ(h,'w')[halbFeld(m.wx,0)];if(k)return k}
+ const c=halbFeld(m.x,m.z);return occ(h,'')[c]||occ(h,'r')[c]||null}
 function decoClick(m){if(!deco)return;const h=myRoom(),p=+mode;decoMove(m);if(inFab())return fabClick(h,p,m);
  if(deco.id){if(!deco.cell)return;const it=itemOf(deco.id);if(!deco.ok)return say('Hier passt es nicht hin.',1200);if(stock(it.id)<1){deco.id=null;return bar()}
-  const s=stats[p];s.spent['m:'+it.id]=(s.spent['m:'+it.id]||0)+1;setItem(h,deco.cell.x+'_'+deco.cell.y+it.e,{i:it.id,r:deco.r});savePlayer(p);checkSets(p,h);checkStil(p,h);wunschCheck(p,h);kaffeeCheck(p,h);
+  const s=stats[p];s.spent['m:'+it.id]=(s.spent['m:'+it.id]||0)+1;setItem(h,platzKey(deco.cell.x,deco.cell.y,it.e),{i:it.id,r:deco.r,...platzHalb(deco.cell.x,deco.cell.y)});savePlayer(p);checkSets(p,h);checkStil(p,h);wunschCheck(p,h);kaffeeCheck(p,h);
   if(stock(it.id)<1)deco.id=null;decoMove(m);bar();return}
  const k=itemAt(h,m);if(k){const v=roomOf(h).items[k];if(v.i==='truhe'&&truheLeeren(p,v.c))say('Der Inhalt liegt jetzt im gemeinsamen Inventar.',2500);stats[p].got['m:'+v.i]=(stats[p].got['m:'+v.i]||0)+1;setItem(h,k,null);savePlayer(p);deco.id=v.i;deco.r=v.r;decoMove(m);bar()}}
 function turn(){if(!deco?.id)return drehTeil();if(deco?.id&&itemOf(deco.id).e!=='w')deco.r=(deco.r+1)&3}
@@ -136,7 +140,7 @@ const furnView=p=>[shopKopf(),el('p',{className:'info'},'Heute im Angebot, morge
 // kleiner Hinweis, was die Aktionstaste gerade tut
 function hint(){let t='';const p=+mode;if(plan){const e=$('hint');if(e.textContent){e.textContent='';e.style.display='none'}return}
  if(p&&!panel&&!deco&&!fishing[p]){const c=chars[p];
-  if(c.room){const S=sizeOf(c.room),o=occ(c.room,'');if(KF)t='';else if(postNah(c))t='E: aufheben';else if(c.sit)t='E: aufstehen';else if(nahDrin(c))t=nahDrin(c).lieg?'Pst! '+TIERE[nahDrin(c).id].n+' schläft':'E: mit '+wesen(nahDrin(c).id).n+' reden';else{let k;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[Math.floor(c.x/T+c.dx*r)+'_'+Math.floor(c.y/T+c.dy*r)])break;const it=k&&itemOf(roomOf(c.room).items[k].i);
+  if(c.room){const S=sizeOf(c.room),o=occ(c.room,'');if(KF)t='';else if(postNah(c))t='E: aufheben';else if(c.sit)t='E: aufstehen';else if(nahDrin(c))t=nahDrin(c).lieg?'Pst! '+TIERE[nahDrin(c).id].n+' schläft':'E: mit '+wesen(nahDrin(c).id).n+' reden';else{let k;for(const r of c.dx&&c.dy?[.5,.8,.25]:[.6,.95,.25])if(k=o[halbFeld(c.x/T+c.dx*r,c.y/T+c.dy*r)])break;const it=k&&itemOf(roomOf(c.room).items[k].i);
     if(it)t=it.id==='werkbank'?'E: Werkbank benutzen':it.id==='truhe'?'E: Truhe öffnen':it.h||it.f?dingHint(c.room,k):it.sit?/bett$/.test(it.form)?'E: hinlegen':'E: hinsetzen':'';else if(c.y/T>S.d-1.3&&Math.abs(c.x/T-S.w/2)<1.2)t='E: hinausgehen'}}
   else if(c.swim)t=wasserHint(p);else if(c.sit)t='E: aufstehen';else if(postNah(c))t='E: aufheben';else if(!c.tool&&grabNah(c))t='E: hier graben';else if(!c.tool&&bootNah(c))t='E: mit dem Boot zur '+(meineWelt()?'Hauptinsel':'großen Insel');else if(!c.tool&&tierNah(c))t='E: mit '+TIERE[tierNah(c)].n+' reden';else if(aussenNah(c)){const i=aussenNah(c).it;t=i.sit?'E: hinsetzen':i.h}else if(!c.tool){const q=target(c);let o=thing(q.x,q.y),k=q.x+'_'+q.y;if(o?.k==='part'){k=o.x+'_'+o.y;o=tiles[k]}
    if(o?.k==='shop')t='E: '+SHOPS[shopLvl()-1].n+' betreten';if(o?.k==='rathaus')t='E: Rathaus betreten';if(o?.k==='hotel')t='E: Hotel betreten';if(o?.k==='fabrik')t='E: Fabrik betreten';if(o?.k==='boutique')t='E: Kleiderladen betreten';if(FREIZEIT[o?.k])t='E: '+FREIZEIT[o.k].n+' betreten';if(LADEN[o?.k]||mk(o?.k)==='museum')t='E: '+ladenName(mk(o.k))+' betreten';if(o?.k==='truhe')t='E: Truhe öffnen';if(o?.k==='field'&&thing(q.x,q.y))t=beetHint(o,q.x,q.y);if(o?.k==='house')t='E: eintreten · '+wohntIn(o)+' · H: Fassade';if(!t&&(!o||o.k==='stump')&&amWasser(c))t='E: angeln · N: Köder · F: schwimmen'}}

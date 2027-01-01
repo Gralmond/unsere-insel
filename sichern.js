@@ -21,7 +21,7 @@ const sichernView=()=>{const w=wirr();return[el('div',{className:'liste'},el('bu
 // ---------- Übereinander Gebautes ----------
 function wirr(){const F=[],M=[],voll={},L=Object.entries(tiles).filter(([,t])=>t.k!=='frei'&&t.k!=='cut').map(([h,t])=>{const[x,y]=h.split('_').map(Number);return{h,t,x,y,z:felder(t.k,x,y).map(q=>q.join('_'))}});
  L.sort((a,b)=>INNEN.includes(b.t.k)-INNEN.includes(a.t.k)||b.z.length-a.z.length||(b.t.t||0)-(a.t.t||0)||(a.h<b.h?-1:1));for(const q of L){const u=q.z.find(c=>voll[c]);if(u)F.push({...q,ueber:voll[u]});else for(const c of q.z)voll[c]=q.h}
- for(const h in rooms){if(kindOf(h)==='fabrik'||festRoom(h)||!kindOf(h)&&raumNr(h)<0)continue;const o={};for(const[k,v]of Object.entries(rooms[h].items)){const it=itemOf(v.i);if(!it||it.e==='w'&&0)continue;const[x,y]=k.split('_').map(n=>parseInt(n)),[w,d]=dims(it,v.r),c=[];for(let a=0;a<w;a++)for(let b=0;b<d;b++)c.push(it.e+(x+a)+'_'+(y+b));if(c.some(q=>o[q]))M.push({h,k,v});else for(const q of c)o[q]=1}}
+ for(const h in rooms){if(kindOf(h)==='fabrik'||festRoom(h)||!kindOf(h)&&raumNr(h)<0)continue;const o={};for(const[k,v]of Object.entries(rooms[h].items)){const it=itemOf(v.i);if(!it||it.e==='w'&&0)continue;const c=halbFelder(...platzVon(k,v),...dims(it,v.r)).map(q=>it.e+q);if(c.some(q=>o[q]))M.push({h,k,v});else for(const q of c)o[q]=1}}
  return{felder:F,moebel:M}}
 function entwirren(p){if(partnerDa()&&p===2)return say('Das macht am besten Figur 1, solange ihr beide spielt.',3000);const w=wirr(),s=stats[p];let weg=0,um=0;
  for(const q of w.felder){const{t,x,y,h}=q,T0=toolOf(t.k),W=weltY(y),doppelt=INNEN.includes(t.k)&&t.k!=='house'&&Object.keys(tiles).some(k=>k!==h&&tiles[k].k===t.k&&weltY(+k.split('_')[1])===W),leer=!Object.keys(rooms[h]?.items||{}).length;

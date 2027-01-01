@@ -36,7 +36,7 @@ GEMUESE BFARBE blId blTeil sorte saat blumBild beetBildE warenBild gartenInit ga
 GEM
 
 **haus.js** Häuser von innen: Möbel, Katalog, Werkbank, Einrichten.
-SHAPES NAMES ITEMS itemOf stock everHad WALLS FLOORS eigen roomOf sizeOf applyRoom setItem setCfg dims occ fits inRoomFree myRoom ownerText wohntIn blink enterHouse leaveHouse actIn standUp setDeco hold decoMove itemAt decoClick turn setCount checkSets score stars thumb ladenDa hotelLaden zumLaden roomBar costText getItem buyBtn swatch homeView katView craftView offer furnView hint
+SHAPES NAMES ITEMS itemOf stock everHad WALLS FLOORS eigen roomOf sizeOf applyRoom setItem setCfg dims platzVon platzHalb platzKey halbFelder halbFeld occ fits inRoomFree myRoom ownerText wohntIn blink enterHouse leaveHouse actIn standUp setDeco hold decoMove itemAt decoClick turn setCount checkSets score stars thumb ladenDa hotelLaden zumLaden roomBar costText getItem buyBtn swatch homeView katView craftView offer furnView hint
 
 **hotel.js** Mitarbeiter in den Gebäuden, Hotel mit Gästen.
 ARBEIT werArbeitet jobVon steht weltVon plus mitPlus modePreis amDienst draussenTiere anstellen jobWahl jobText personalKopf gastRaum raumNr hotelOrt HZK zimmerDa zimmerZahl nachtNr zimmerAlle bezugsfertig sterneVon zimmerPreis proNacht kasse kasseLeeren GAESTE wesen gaesteHeute wunschVon wunschKey wunschOk wunschHat erfuellen gastSatz gastView zimmerKauf hotelView raumWechsel zimmerRein HOTELRAUM freiePlatz drinnen nahDrin anredenDrin begruessen
