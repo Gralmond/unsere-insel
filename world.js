@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=64';
-import {modell5} from './modelle5.js?v=64';
-import {modell6} from './modelle6.js?v=64';
-import {modell7,gebaeude7} from './modelle7.js?v=64';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=64';
-import {macheSpiele} from './spiele3d.js?v=64';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=64';
-import {modell9} from './modelle9.js?v=64';
-import {wegSteine} from './modelle10.js?v=64';
-import {modell11} from './modelle11.js?v=64';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=64';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=64';
-import {baukasten} from './modelle3.js?v=64';
+import {kleidung} from './kleider.js?v=65';
+import {modell5} from './modelle5.js?v=65';
+import {modell6} from './modelle6.js?v=65';
+import {modell7,gebaeude7} from './modelle7.js?v=65';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=65';
+import {macheSpiele} from './spiele3d.js?v=65';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=65';
+import {modell9} from './modelle9.js?v=65';
+import {wegSteine} from './modelle10.js?v=65';
+import {modell11} from './modelle11.js?v=65';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=65';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=65';
+import {baukasten} from './modelle3.js?v=65';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -542,7 +542,7 @@ function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
  const legL=leg(-.08),legR=leg(.08);
  const body=new THREE.Group();body.position.y=.205;g.add(body);
  // Kleidung: glatte Glockenformen mit einem einzigen Zierstreifen
- const D=[1,1,.88],top=(...low)=>lathe([[0,.0],...low,[.158,.255],[.162,.31],[.15,.355],[.12,.388],[.072,.404],[0,.406]]);
+ const D=[1,1,.88],top=(...low)=>lathe([[0,.0],...low,...KL.oben]);
  if(O)part([{g:KL.schnitt[O.schnitt||'normal'](),c:O.c,s:D},...O.p],body);
  else if(fit===1)part([{g:top([.176,-.03],[.198,-.02],[.2,.005],[.164,.1],[.14,.17]),c:shirt,s:D},{g:lathe([[.194,-.034],[.207,-.02],[.21,.01],[.2,.036],[.186,.042]]),c:tone(shirt,.55),s:D},{g:lathe([[.135,.148],[.156,.154],[.152,.192],[.135,.198]]),c:cream,s:D}],body);
  else if(fit===5)part([{g:top([.13,0],[.154,.012],[.158,.045],[.145,.14]),c:neo,s:D},...[.1,.2].map(y=>({g:lathe([[.13,y-.02],[.163-y*.03,y-.012],[.163-y*.03,y+.028],[.13,y+.036]]),c:c.col,s:D}))],body);
@@ -552,8 +552,8 @@ function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
  part([{g:cyl(.056,.062,.12,16),c:skin,at:[0,.42,0]},{g:new THREE.TorusGeometry(.076,.024,10,26),c:O?.kragen||(fit===2?tone(shirt,.8):cream),at:[0,.395,0],rot:[Math.PI/2,0,0]}],body);
  // Arme mit Fäustling-Händen und Daumen
  const kurz=fit===1||O?.aerm==='kurz'||O?.aerm==='frei',aermF=O?O.aerm==='frei'?skin:O.arme||O.c:shirt;
- const arm=s=>part([{g:O?.aerm==='weit'?KL.aerm.weit():lathe(O?.aerm==='frei'?[[0,.05],[.02,.046],[.035,.034],[.044,.01],[.045,-.06],[.041,-.11],[0,-.12]].reverse():kurz?[[0,.054],[.022,.05],[.041,.036],[.051,.016],[.055,0],[.066,-.06],[.07,-.085],[.06,-.096],[0,-.085]].reverse():[[0,.052],[.021,.048],[.037,.036],[.046,.017],[.05,0],[.06,-.1],[.068,-.172],[.058,-.184],[0,-.165]].reverse(),18),c:aermF},...(O?.buend?[KL.buend(O.buend)]:[]),{g:clay('hand'+s+(kurz?1:0),[...(kurz?[{a:[0,-.06,0],b:[0,-.18,0],r1:.042,r2:.038}]:[]),{c:[0,-.212,0],r:[.036,.055,.048]},{a:[0,-.225,.004],b:[0,-.27,.014],r1:.034,r2:.022},{a:[-s*.012,-.2,.035],b:[-s*.024,-.232,.066],r1:.02,r2:.015,k:.015}],.016,.025),c:skin}],body,[s*.143,.338,0]);
- const armL=arm(-1),armR=arm(1);armL.rotation.z=-.4;armR.rotation.z=.4;
+ const arm=s=>part([{g:O?.aerm==='weit'?KL.aerm.weit():lathe(O?.aerm==='frei'?[...KL.glatt([[0,.044],[.02,.041],[.035,.03],[.043,.008],[.045,-.03],[.044,-.07],[.04,-.11]]),[0,-.12]].reverse():kurz?[...KL.glatt([[0,.047],[.021,.044],[.038,.033],[.049,.014],[.055,-.01],[.062,-.045],[.067,-.076],[.065,-.09],[.056,-.096]]),[0,-.085]].reverse():[...KL.glatt([[0,.046],[.02,.043],[.036,.033],[.046,.015],[.051,-.008],[.056,-.06],[.062,-.12],[.066,-.166],[.064,-.18],[.055,-.186]]),[0,-.165]].reverse(),24),c:aermF},...(O?.buend?[KL.buend(O.buend)]:[]),{g:clay('hand'+s+(kurz?1:0),[...(kurz?[{a:[0,-.06,0],b:[0,-.18,0],r1:.042,r2:.038}]:[]),{c:[0,-.212,0],r:[.036,.055,.048]},{a:[0,-.225,.004],b:[0,-.27,.014],r1:.034,r2:.022},{a:[-s*.012,-.2,.035],b:[-s*.024,-.232,.066],r1:.02,r2:.015,k:.015}],.016,.025),c:skin}],body,[s*.126,.328,0]);
+ const armL=arm(-1),armR=arm(1);if(O?.aerm!=='frei'&&(!O?.arme||O.arme===O.c))for(const[a,s]of[[armL,-1],[armR,1]])naht(a.geometry,s);armL.rotation.z=-.4;armR.rotation.z=.4;
  const head=new THREE.Group();head.position.y=.705;body.add(head);head.scale.setScalar(.95);
  // Haut mit weich eingefärbten Wangen
  const F=FACE(L.h!==1&&L.h!==4), // unter Bob und langem Haar liegen die Ohren verdeckt
@@ -574,7 +574,7 @@ function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
   stroh:()=>[{g:lathe([[.27,.0],[.5,-.015],[.525,.0],[.5,.02],[.31,.035]].reverse(),36),c:'#f0cf7a',at:[0,.17,-.03],rot:[-.12,0,0]},{g:lathe([[.318,-.03],[.318,.1],[.27,.2],[.16,.245],[0,.255]],32),c:'#f5d98d',at:[0,.18,-.03],rot:[-.12,0,0]},{g:lathe([[.31,.02],[.332,.025],[.33,.085],[.305,.09]],32),c:shirt,at:[0,.18,-.03],rot:[-.12,0,0]}],
   muetze:()=>[{g:cap(1,.5),c:shirt,at:[0,.1,-.03],rot:[-.14,0,0],s:[.352,.385,.362]},{g:new THREE.TorusGeometry(.328,.05,12,32),c:cream,at:[0,.125,-.03],rot:[PI/2-.14,0,0],s:[1,1.02,1.1]},{g:ball(12),c:cream,at:[0,.51,-.09],s:.085}],
   kappe:()=>[{g:cap(1,.5),c:shirt,at:[0,.11,-.03],rot:[-.1,0,0],s:[.35,.375,.36]},{g:ball(18),c:tone(shirt,.72),at:[0,.185,.3],rot:[-.04,0,0],s:[.225,.026,.16]},{g:ball(8),c:cream,at:[0,.485,-.07],s:.03}],
-  fischer:()=>[{g:lathe([[.3,.1],[.42,.0],[.435,-.03],[.41,-.03],[.29,.06]],34),c:tone(shirt,.8),at:[0,.13,-.03],rot:[-.1,0,0]},{g:lathe([[.315,.0],[.31,.12],[.26,.25],[.22,.268],[0,.27]],32),c:shirt,at:[0,.17,-.03],rot:[-.1,0,0]},{g:new THREE.TorusGeometry(.316,.018,8,32),c:cream,at:[0,.22,-.035],rot:[PI/2-.1,0,0]}],
+  fischer:()=>[{g:lathe(KL.glatt([[.3,.1],[.35,.062],[.4,.022],[.43,-.012],[.434,-.028],[.42,-.034],[.36,.005],[.29,.06]]),36),c:tone(shirt,.8),at:[0,.13,-.03],rot:[-.1,0,0]},{g:lathe(KL.glatt([[.315,.0],[.316,.07],[.304,.145],[.272,.21],[.215,.255],[.12,.277],[0,.283]]),36),c:shirt,at:[0,.17,-.03],rot:[-.1,0,0]},{g:new THREE.TorusGeometry(.316,.018,8,32),c:cream,at:[0,.22,-.035],rot:[PI/2-.1,0,0]}],
   blume:()=>bloom(.245,.215,.13,.13,'#ff6f93','#ffd23f',1.1,8),
   schleife:()=>[...[-1,1].map(q=>({g:ball(12),c:'#ef4f6b',at:[.16+q*.085,.315,.05],rot:[0,0,q*.35-.35],s:[.095,.068,.045]})),{g:ball(10),c:'#d43a58',at:[.16,.315,.065],s:.038}],
   hase:()=>[{g:new THREE.TorusGeometry(.3,.02,8,28,PI),c:cream,at:[0,.05,-.03],s:[1,1.05,1]},...[-1,1].flatMap(q=>[{g:new THREE.CapsuleGeometry(.062,.27,6,14),c:'#fffaf2',at:[q*.13,.55,-.03],rot:[0,0,-q*.16],s:[1,1,.6]},{g:new THREE.CapsuleGeometry(.032,.2,6,12),c:'#ffb3c4',at:[q*.13,.55,.0],rot:[0,0,-q*.16],s:[1,1,.5]}])],
@@ -594,7 +594,7 @@ function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
  else if(L.g){const dark=L.g==='sonne',cf=dark?'#241d1b':L.g==='rosa'?'#f0608c':'#5a3d2c',ps=[];for(const q of[-1,1]){const x=q*.1,z=F.frontZ(x,-.045)+.022;ps.push({g:new THREE.TorusGeometry(.068,.011,8,24),c:cf,at:[x,-.045,z],rot:[0,q*.3,0]});if(dark||L.g==='rosa')ps.push({g:cyl(.066,.066,.012,24),c:dark?'#3a3340':'#ff9dbb',at:[x,-.045,z],rot:[PI/2,0,-q*.3]});ps.push({g:new THREE.CapsuleGeometry(.009,.22,4,8),c:cf,at:[q*.245,-.035,.13],rot:[PI/2-.0,0,q*.42]})}
   ps.push({g:new THREE.CapsuleGeometry(.01,.045,4,8),c:cf,at:[0,-.035,F.frontZ(0,-.035)+.028],rot:[0,0,PI/2]});part(ps,head)}
  const back={
-  ruck:()=>[{g:box(.27,.3,.16,.065),c:'#e8703a',at:[0,.2,-.215]},{g:box(.29,.12,.18,.05),c:'#c9552a',at:[0,.32,-.215]},{g:box(.18,.12,.07,.03),c:'#ffb067',at:[0,.14,-.3]},{g:ball(7),c:'#ffd45e',at:[0,.265,-.31],s:.022},...[-1,1].map(q=>({g:new THREE.TorusGeometry(.115,.017,8,18,PI*1.15),c:'#c9552a',at:[q*.09,.25,.03],rot:[0,PI/2,0],s:[1.15,1.15,1]}))],
+  ruck:()=>[{g:box(.27,.3,.16,.065),c:'#e8703a',at:[0,.2,-.215]},{g:box(.29,.12,.18,.05),c:'#c9552a',at:[0,.32,-.215]},{g:box(.18,.12,.07,.03),c:'#ffb067',at:[0,.14,-.3]},{g:ball(7),c:'#ffd45e',at:[0,.265,-.31],s:.022},...[-1,1].map(q=>({g:new THREE.TorusGeometry(.115,.017,8,18,PI*1.15),c:'#c9552a',at:[q*.078,.25,.02],rot:[0,PI/2,0],s:[1.1,1.15,1]}))],
   korb:()=>[{g:lathe([[0,-.0],[.12,0],[.165,.26],[.18,.28],[.15,.28],[.14,.24]],24),c:'#c98f4c',at:[0,.06,-.245]},{g:new THREE.TorusGeometry(.172,.018,8,24),c:'#a8713b',at:[0,.335,-.245],rot:[PI/2,0,0]},...[[-.07,.01,'#ff8b1f'],[.075,.02,'#e8574a'],[0,-.07,'#ff8b1f'],[0,.075,'#ffcf3f']].map(([x,z,c])=>({g:ball(9),c,at:[x,.35,-.245+z],s:.068}))],
   panzer:()=>[{g:ball(20),c:'#4fa653',at:[0,.2,-.155],s:[.215,.235,.13]},{g:new THREE.TorusGeometry(.21,.03,10,28),c:'#f3e0a8',at:[0,.2,-.135],s:[1,1.1,1]},...[[0,.2],[0,.33],[0,.07],[.12,.265],[-.12,.265],[.12,.135],[-.12,.135]].map(([x,y])=>({g:ball(10),c:'#2f8140',at:[x,y,-.155-.115*Math.sqrt(Math.max(0,1-(x/.215)**2-((y-.2)/.235)**2))],s:[.05,.05,.022]}))],
   fluegel:()=>[-1,1].flatMap(q=>[{g:ball(16),c:'#c8f1ff',at:[q*.25,.36,-.2],rot:[0,-q*.35,-q*.75],s:[.12,.27,.02]},{g:ball(16),c:'#e6d4ff',at:[q*.2,.12,-.19],rot:[0,-q*.35,-q*2],s:[.09,.18,.02]},{g:ball(8),c:'#ffffff',at:[q*.33,.46,-.225],s:[.03,.03,.02]}])};
@@ -611,6 +611,9 @@ function makeChar(c){KL=KL||kleidung({THREE,box,cyl,ball,lathe,clay,bloom});
 const blobGeo=new THREE.PlaneGeometry(.86,.72).rotateX(-Math.PI/2),blobMat=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,6,32,32,32);
  r.addColorStop(0,'rgba(0,0,0,.3)');r.addColorStop(.6,'rgba(0,0,0,.14)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
  return curved(new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}))})();
+// Oben am Ärmel zeigt die Oberfläche in dieselbe Richtung wie der Körper darunter: So verschwindet die Kante im Licht, ohne dass die Schulter schmaler wird.
+function naht(g,s){const p=g.attributes.position,n=g.attributes.normal,c=Math.cos(.4),w=Math.sin(.4)*s;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),X=x*c-y*w+s*.126,Y=x*w+y*c+.328,k=smooth(-.13,.03,y)*smooth(.215,.135,X*s);if(k<=0)continue;
+  const u=Math.max(0,(Y-.3)/.106),nx=X/.16*(1-u*.35),ny=u*1.15,nz=z/.88/.16,l=Math.hypot(nx,ny,nz)||1,a=(nx*c+ny*w)/l,b=(-nx*w+ny*c)/l,d=nz/l,N=[n.getX(i)*(1-k)+a*k,n.getY(i)*(1-k)+b*k,n.getZ(i)*(1-k)+d*k],m=Math.hypot(...N)||1;n.setXYZ(i,N[0]/m,N[1]/m,N[2]/m)}}
 const figs={};document.body.classList.add('menu');
 const lineMat=curved(new THREE.LineBasicMaterial({color:'#ffffff'}));
 const bang=document.createElement('div');bang.className='tag bang';bang.textContent='!';bang.style.display='none';document.body.append(bang);
