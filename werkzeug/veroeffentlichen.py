@@ -1,7 +1,7 @@
 """Prüfen, testen, Version erhöhen, hochladen und warten, bis alles online ist. Ein Befehl für alles:
   python3 werkzeug/veroeffentlichen.py "was sich geändert hat" [--tiere a,b] [--pad] [--test eigener_test.py] [--nur-pruefen]
 --nur-pruefen testet schon vor dem Ok, ohne hochzuladen. Ist danach keine Datei mehr geändert worden, überspringt das Hochladen diese Tests.
-Dauert etwa 2 bis 5 Minuten, nach --nur-pruefen etwa eine. Im Hintergrund starten oder mit langem Zeitlimit. Bricht beim ersten Fehler ab, dann ist nichts hochgeladen."""
+Dauert etwa 1 bis 3 Minuten, am längsten braucht GitHub. Im Hintergrund starten oder mit langem Zeitlimit. Bricht beim ersten Fehler ab, dann ist nichts hochgeladen."""
 import subprocess as sp,sys,re,os,time,json,hashlib
 W=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.chdir(W);a=sys.argv[1:]
 def opt(n):
