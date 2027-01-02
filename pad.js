@@ -55,7 +55,7 @@ const padDreht=()=>['fence','deko','boden'].includes(TOOLS[chars[+mode].tool].k)
 function padExtra(){const c=chars[+mode];return c.room?'KeyH':hausNah(c)?'KeyH':!c.swim&&!c.tool&&amWasser(c)?'KeyN':'KeyJ'}
 const padZoom=d=>$('c').dispatchEvent(new WheelEvent('wheel',{deltaY:d,cancelable:true}));
 function padKnopf(i,o){
- if(i===0)return padDrueck(o);if(i===1)return padZurueck(o);
+ if(i===0)return padDrueck(o);if(i===1&&o==='welt'&&zeigtFisch(+mode))return fischWeg(+mode);if(i===1)return padZurueck(o);
  if(i===9){if(o==='welt'||o==='plan'||o==='deco')return void openPanel('pause');if(o!=='start')padZurueck(o);return}
  if(i>=12&&i<=15){if(o==='welt')return i===12?padTipp('KeyM'):i===13?padTipp('KeyT'):i===14?padTipp(padExtra()):padTipp('KeyC');const d=[[0,-1],[0,1],[-1,0],[1,0]][i-12];if(o!=='chat')padSprung(o,...d);return}
  if(o==='panel'){if(i===4||i===5)padReiter(i===4?-1:1);if(i===6||i===7)padUnterreiter(i===6?-1:1);if(i===3&&drueber)padTipp('KeyR');return}
@@ -66,7 +66,7 @@ function padKnopf(i,o){
  if(i===2)padTipp(padDreht()&&!myRoom()?'KeyR':'KeyB');if(i===3)padTipp('KeyI');if(i===4||i===5)padWerkzeug(i===4?-1:1);if(i===6)padTipp('KeyF');if(i===8)padTipp('KeyU');
  if(i===11){pad.zoom=((pad.zoom??1)+1)%3;for(let n=0;n<10;n++)padZoom(-1);for(let n=0;n<[0,4,9][pad.zoom];n++)padZoom(1)}}
 // Hinweise zeigen die Knöpfe des Controllers statt der Tasten
-window.padHint=t=>!padAn?t:t.replace(/(^|· )([EHNFR]): /g,(_,a,k)=>a+'['+({E:padK(0),H:'◀',N:'◀',F:padK(1),R:padK(2)})[k]+'] ');
+window.padHint=t=>!padAn?t:t.replace(/(^|· )([EHNFRQ]): /g,(_,a,k)=>a+'['+({E:padK(0),H:'◀',N:'◀',F:padK(1),R:padK(2),Q:padK(1)})[k]+'] ');
 const PTIPP={start:[[0,'Auswählen'],[1,'Zurück']],dialog:[[0,'Auswählen'],[1,'Zurück']],panel:[[0,'Auswählen'],[1,'Zu'],['4+5','Reiter']],spiel:[[0,'Los (Golf: halten, ziehen, loslassen)'],[1,'Beenden']],ende:[[0,'Auswählen']],plan:[[0,'Setzen'],[1,'Zurück'],[2,'Drehen'],[3,'Weg damit'],['4+5','Zoom'],[8,'Rückgängig']],deco:[[0,'Setzen'],[1,'Zurück'],[2,'Drehen'],[3,'Einlagern']],foto:[['L','Kamera drehen'],['4+5','Zoom'],[0,'Foto machen'],[2,'Zur Kamera schauen'],['✚','Knöpfe'],[1,'Fertig']],emo:[['✚','Wählen'],[0,'Machen'],[1,'Zu']],chat:[[0,'Senden'],[1,'Zu']]};
 function padLeiste(o){const c=chars[+mode],l=o==='panel'?[...PTIPP.panel.filter(q=>q[0]!=='4+5'||$('panelN').childElementCount),...(padUnterl().length?[['6+7','Auswahl']]:[])]:o==='welt'&&fishing[+mode]?[[0,'Beim Biss drücken, dann halten']]:PTIPP[o]||(c?.room?[[0,'Benutzen'],[2,'Einrichten'],[3,'Inventar']]:c?.tool?[[0,'Machen'],[1,'Weglegen'],...(padDreht()?[[2,'Drehen']]:[]),['4+5','Werkzeug']]:[[0,'Benutzen'],[1,c?.swim?'Tauchen':'Springen'],[2,'Bauen'],[3,'Inventar'],['4+5','Werkzeug'],[7,'Rennen']]);
  const s=l.map(([i,t])=>(i==='4+5'?padK(4)+' '+padK(5):i==='6+7'?padK(6)+' '+padK(7):typeof i==='number'?padK(i):i)+'|'+t).join('~');if(s===pad.leiste&&!PL.hidden)return;pad.leiste=s;PL.hidden=false;PL.replaceChildren(...s.split('~').map(q=>{const[k,t]=q.split('|');return el('span',{},el('kbd',{},k),t)}))}

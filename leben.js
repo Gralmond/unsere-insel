@@ -50,7 +50,7 @@ function emoStart(p,k,x){const e=emoOf(k);if(!e)return;const now=Date.now();emo[
   if(q===+mode){const c=chars[q],a=chars[p];if(k!=='klaps'&&!e.bett){const ex=(x?x[0]:a.x)-c.x,ey=(x?x[1]:a.y)-c.y,d=Math.hypot(ex,ey)||1;c.dx=ex/d;c.dy=ey/d}delete fishing[q];sofort=1;say(a.name+': '+e.n+' '+e.i,1800)}}}
 // liegen beide im selben Bett?
 const imBett=p=>{const a=chars[p],b=chars[3-p];return!!(partnerDa()&&a.room&&a.room===b.room&&a.sit>1&&b.sit>1&&Math.hypot(a.x-b.x,a.y-b.y)/T<1.2)};
-function mach(k){zeigEmos(false);const p=+mode,e=emoOf(k),c=chars[p];if(!e||fishing[p]?.reel)return;if(c.swim&&k!=='winken')return say('Das geht nur an Land.',1300);
+function mach(k){zeigEmos(false);const p=+mode,e=emoOf(k),c=chars[p];if(!e||fishing[p]?.reel)return;fischWeg(p);if(c.swim&&k!=='winken')return say('Das geht nur an Land.',1300);
  if(e.bett){if(!imBett(p))return say('Legt euch zuerst zusammen in ein Doppelbett.',2000);sofort=1;emoStart(p,k);send('emo',{p,k});return}
  if(c.sit){if(e.paar||k!=='winken')standUp(c)}
  if(e.paar){const q=3-p,o=chars[q],da=partnerDa()&&(o.room||null)===(c.room||null);if(!da)return say(o.name+' ist gerade nicht in der Nähe.',1800);
@@ -61,7 +61,7 @@ function mach(k){zeigEmos(false);const p=+mode,e=emoOf(k),c=chars[p];if(!e||fish
  delete fishing[p];c.walk=0;sofort=1;emoStart(p,k);send('emo',{p,k,x:[c.x,c.y]})}
 function zeigEmos(an){emoMenu=an;const b=$('emos');b.style.display=an?'block':'none';if(!an)return;closeChat();
  const kn=(e,i)=>el('button',{onclick:()=>mach(e.k)},el('span',{className:'gross2'},e.i),el('small',{},e.n+(i<10?' ('+(i+1)%10+')':'')));
- b.replaceChildren(...(imBett(+mode)?[el('b',{},'Im Bett'),el('div',{className:'emo'},EMOS.filter(e=>e.bett).map(e=>kn(e,99)))]:[]),el('b',{},'Gesten'),el('div',{className:'emo'},EMOS.filter(e=>!e.paar&&(e.k!=='funken'||fest().tag)).map(kn)),el('b',{},'Mit '+chars[3-mode].name+' (stellt euch nah zusammen)'),el('div',{className:'emo'},EMOS.filter(e=>e.paar&&!e.bett&&(e.k!=='anstossen'||fest().tag)).map(e=>kn(e,99))))}
+ b.replaceChildren(...(imBett(+mode)?[el('b',{},'Im Bett'),el('div',{className:'emo'},EMOS.filter(e=>e.bett).map(e=>kn(e,99)))]:[]),el('b',{},'Gesten'),el('div',{className:'emo'},EMOS.filter(e=>!e.paar&&(e.k!=='funken'||fest().tag)).map(kn),el('button',{onclick(){zeigEmos(false);fischZeig=true;openPanel('inv','fisch')}},el('span',{className:'gross2'},'🐟'),el('small',{},'Fisch zeigen'))),el('b',{},'Mit '+chars[3-mode].name+' (stellt euch nah zusammen)'),el('div',{className:'emo'},EMOS.filter(e=>e.paar&&!e.bett&&(e.k!=='anstossen'||fest().tag)).map(e=>kn(e,99))))}
 
 // ---------- Chat ----------
 let chatAuf=false;const verlauf=[];

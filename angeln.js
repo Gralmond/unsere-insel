@@ -162,6 +162,21 @@ function caught(p,x,q=stufeZiehen()){
  const best=!neu&&cm>all.cm,Z=(...k)=>el('div',{className:'neu'},...k);
  $('catch').replaceChildren(pic(x,q),el('div',{},el('b',{},x.n),el('div',{},cm+' cm · '+RARE[x.r]),q?el('div',{className:'stufe',style:'--c:'+STUFEN[q].c},'★'.repeat(q)+' '+STUFEN[q].n):'',pr?Z('Prämie +'+pr+' ',pearl()):'',neu?Z('Neu im Lexikon! +'+x.r*15+' ',pearl()):best?Z('Neuer Rekord!'):neuQ?Z('Neue Stufe im Lexikon!'):''));
  $('catch').style.display='flex';clearTimeout(caught.t);caught.t=setTimeout(()=>$('catch').style.display='none',q>2?5400:4000);if(q>2)window.klangSpiel?.('sieg')}
+// ---------- Fisch zeigen: einen aus dem Inventar hochhalten und damit herumlaufen ----------
+// Das Inventar kennt nur die Anzahl je Art, darum zeigt ihr Größe und Stufe aus eurem Lexikon: erst der eigene Rekord, sonst der gemeinsame
+const fischHab=(p,id)=>gemein('f:'+id)+privat(p,'f:'+id);
+function zeigWerte(p,f){const r=stats[p].rec?.[f.id],g=recOf(f.id),b=r?r[3]||1:g?.q||1;return{cm:r?.[0]||g?.cm||Math.round((f.min+f.max)/2),q:Math.min(STUFEN.length-1,31-Math.clz32(b))}}
+function zeigFisch(p,id){const f=fishOf(id),c=chars[p];if(!f||fischHab(p,id)<1)return;if(c.swim)return say('Das geht nur an Land.',1300);if(c.sit>1)return say('Steh dafür lieber auf.',1300);if(fishing[p]?.reel)return;
+ const w=zeigWerte(p,f);delete fishing[p];if(c.tool)pick(p,0);held[p]={i:FISH.indexOf(f),...w,until:Infinity,zeig:1};closePanel();say('Schaut mal: '+f.n+'! Mit '+(padAn?padK(1):'Q')+' steckst du ihn wieder weg.',2600)}
+const zeigtFisch=p=>!!held[p]?.zeig;
+function fischWeg(p){if(zeigtFisch(p))delete held[p]}
+// von selbst weg, sobald die Hände gebraucht werden oder der Fisch nicht mehr da ist
+function haltStep(p){if(!zeigtFisch(p))return;const c=chars[p];if(c.tool||c.swim||c.sit>1||fishing[p]||(plan||deco)||fischHab(p,FISH[held[p].i].id)<1)fischWeg(p)}
+let fischZeig=false;
+const fischModus=()=>unter([[0,'📦 Verschieben'],[1,'🐟 Herzeigen']],+fischZeig,k=>{fischZeig=!!k;drueber=null});
+function zeigView(p){const l=FISH.filter(f=>fischHab(p,f.id)>0).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n,'de'));return[fischModus(),el('p',{className:'info'},l.length?'Such dir einen Fisch aus und lauf damit herum. Gezeigt wird er in deiner Rekordgröße, und er bleibt im Inventar.':'Noch kein Fisch im Inventar. Ab ans Wasser!'),
+ el('div',{className:'lex bauteile zeigl'},l.map(f=>{const w=zeigWerte(p,f);return el('button',{className:'karte',onclick:()=>zeigFisch(p,f.id)},pic(f,w.q),el('b',{},f.n),el('small',{},w.cm+' cm'+(w.q?' · '+STUFEN[w.q].n:'')))})),
+ zeigtFisch(p)?el('div',{className:'fuss'},el('button',{onclick(){fischWeg(p);drawPanel()}},'Fisch wegstecken')):'']}
 // gemeinsamer Lexikon-Eintrag beider Spieler
 function recOf(id){const a=stats[1].rec?.[id],b=stats[2].rec?.[id];if(!a&&!b)return null;
  const big=!b||(a&&a[0]>=b[0])?1:2,early=!b||(a&&zeitZu(a[2])<=zeitZu(b[2]))?1:2;

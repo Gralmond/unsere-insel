@@ -3,7 +3,7 @@
 Je Datei: Zweck, dann Funktionen und Tabellen (ab drei Zeichen). Nicht ganz lesen, sondern mit `grep` oder `node werkzeug/wo.cjs NAME` suchen.
 
 **angeln.js** Angeln: Ruten, Köder, Seltenheit, Stufen, Einholen und das Lexikon.
-BAITS RODS koederOf ruteOf hatRute rodOf baitOf FINFO passtFisch pickFish stufeZiehen hook endReel reelStep praemie zeitZu caught recOf bagView punkteQ fangZeit lexView fischSeite rutenReihe z36 packe entpacke
+BAITS RODS koederOf ruteOf hatRute rodOf baitOf FINFO passtFisch pickFish stufeZiehen hook endReel reelStep praemie zeitZu caught fischHab zeigWerte zeigFisch zeigtFisch fischWeg haltStep fischModus zeigView recOf bagView punkteQ fangZeit lexView fischSeite rutenReihe z36 packe entpacke
 
 **beruf.js** Berufe: Stufen, Aufträge, Vorteile in der Fabrik und beim Sammeln.
 JOBS jobAb lvlVon jobXpOf jobLvl tempo tempoSig handPlus brauPreis alleFab jobXp jobHand jobWare setJob auftraege liefern vorteil jobView

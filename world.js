@@ -2,19 +2,19 @@
 // 1 Feld = 1 Einheit, x nach rechts, z nach vorn (Süden).
 import * as THREE from 'three';
 import {modell} from './moebel.js?v=9';
-import {kleidung} from './kleider.js?v=83';
-import {modell5} from './modelle5.js?v=83';
-import {modell6} from './modelle6.js?v=83';
-import {modell7,gebaeude7} from './modelle7.js?v=83';
-import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=83';
-import {macheSpiele} from './spiele3d.js?v=83';
-import {fund8,zeltHaus,stelle8} from './modelle8.js?v=83';
-import {modell9} from './modelle9.js?v=83';
-import {wegSteine} from './modelle10.js?v=83';
-import {modell11} from './modelle11.js?v=83';
-import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=83';
-import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=83';
-import {baukasten} from './modelle3.js?v=83';
+import {kleidung} from './kleider.js?v=84';
+import {modell5} from './modelle5.js?v=84';
+import {modell6} from './modelle6.js?v=84';
+import {modell7,gebaeude7} from './modelle7.js?v=84';
+import {museumHaus,museumMoebel,museumDeko,kunstHaus} from './museum3d.js?v=84';
+import {macheSpiele} from './spiele3d.js?v=84';
+import {fund8,zeltHaus,stelle8} from './modelle8.js?v=84';
+import {modell9} from './modelle9.js?v=84';
+import {wegSteine} from './modelle10.js?v=84';
+import {modell11} from './modelle11.js?v=84';
+import {modell4,gebaeude4,deko4,foss4} from './modelle4.js?v=84';
+import {modell2,waren,tierTeile,gefaerbt} from './modelle2.js?v=84';
+import {baukasten} from './modelle3.js?v=84';
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
 const smooth=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -726,13 +726,13 @@ function animate(p,t,dt){
  f.legL.position.z=f.legR.position.z=c.sit&&[12,13,19,23].includes(c.look.o)?.1:0; // weite Röcke: Beine schauen vorne heraus
  // gefangenen Fisch stolz hochhalten
  const hf=held[p],hk=hf?[hf.i,hf.cm,hf.q].join():'';if((f.fishI||'')!==hk){if(f.fish){f.g.remove(f.fish);f.fish.traverse(o=>o.material?.dispose());f.fish=null}f.fishI=hk;if(hf){f.fish=fangBild(FISH[hf.i],hf.cm,hf.q);f.g.add(f.fish)}}
- if(hf){f.armL.rotation.x=f.armR.rotation.x=-2.75;f.axe.visible=false;const B=f.fish;B.position.y=1.32+B.s*.32+Math.sin(t*5)*.03;B.rotation.set(0,-f.g.rotation.y,Math.sin(t*6)*.05);for(const o of B.st){o.scale.setScalar(Math.max(.01,.05+.05*Math.sin(t*5+o.ph)));o.rotation.z=t+o.ph}if(B.str)B.str.rotation.z=t*.5}
+ if(hf){f.armL.rotation.x=f.armR.rotation.x=-2.75;f.axe.visible=false;const B=f.fish;B.position.y=1.32+B.s*.32+Math.sin(t*1.8)*.006;B.rotation.set(0,-f.g.rotation.y,Math.sin(t*1.5)*.008);for(const o of B.st){o.scale.setScalar(Math.max(.01,.05+.05*Math.sin(t*5+o.ph)));o.rotation.z=t+o.ph}if(B.str)B.str.rotation.z=t*.5}
  f.line.visible=f.bob.visible=!!fi;
  if(fi){const now=Date.now(),bite=fi.at&&now>fi.at;f.g.updateMatrixWorld(true);
   const tip=f.rod.localToWorld(V(0,0,.9)),b=V(fi.x,WATER+.03+Math.sin(t*3)*.02-(bite?.07+Math.sin(t*30)*.03:0),fi.y),a=f.line.geometry.attributes.position;f.bob.position.copy(b);
   for(let i=0;i<9;i++){const q=i/8;a.setXYZ(i,tip.x+(b.x-tip.x)*q,tip.y+(b.y+.06-tip.y)*q-Math.sin(q*Math.PI)*.16,tip.z+(b.z-tip.z)*q)}a.needsUpdate=true;
   if(bite&&!fi.reel&&mode&&p===+mode)putTag(bang,b.clone().add(V(0,.3,0)))}
- if(f.tag.textContent!==c.name)f.tag.textContent=c.name;
+ const tn=hf&&FISH[hf.i]?c.name+'\n'+FISH[hf.i].n+(hf.cm?' · '+hf.cm+' cm':''):c.name;if(f.tag.textContent!==tn)f.tag.textContent=tn;
  putTag(f.tag,V(x,f.g.position.y+(hf&&f.fish?f.fish.s*.66+.1:0)+(c.look.h===3?1.5:1.38)-(lieg?1:0)-(c.swim?(c.tauch?.3:.02):0),z));if(lieg)f.tag.style.display='none';
  f.bl=f.bl||(()=>{const d=document.createElement('div');d.className='blase';document.body.append(d);return d})();const B=blase[p],an=B&&B.bis>Date.now();if(an){if(f.blT!==B.t){f.blT=B.t;f.bl.textContent=B.t;f.bl.className='blase'+(B.gross?' emoji':'')}f.bl.style.display='block';const[bx,by]=toScreen(V(x,f.g.position.y+(c.look.h===3?1.5:1.38)-(lieg?.72:0)-(c.swim?.02:0),z+(lieg?-.75:0)));f.bl.style.transform=`translate(${bx}px,${by-32}px) translate(-50%,-100%)`}else{f.bl.style.display='none';f.blT=null}}
 
@@ -1177,7 +1177,7 @@ function frame(ts){
   // stillstehend nur einmal pro Sekunde senden
   if(ts-sent>(c.walk>0?100:1000)||f!==frame.f||acts[p]!==frame.a||held[p]!==frame.h||sofort){sofort=0;sent=ts;frame.h=held[p];frame.f=f;frame.a=acts[p];
    send('pos',{slot:p,x:Math.round(c.x),y:Math.round(c.y),dx:c.dx,dy:c.dy,walking:c.walk>0,name:c.name,col:c.col,look:c.look,a:acts[p],f:fishing[p]?[f.x,f.y]:null,h:held[p]?[held[p].i,held[p].cm|0,held[p].q|0]:null,rm:c.room||null,st:c.sit||0,sw:c.swim?c.tauch?2:1:0})}
-  if(held[p]&&Date.now()>held[p].until)delete held[p]}
+  haltStep(p);if(held[p]&&Date.now()>held[p].until)delete held[p]}
  const home=myRoom();if(home!==frame.home){frame.home=home;shadowDirty=true;syncT=-1e9;frame.snap=true;for(const q in figs)figs[q].g.visible=figs[q].line.visible=figs[q].bob.visible=false}
  if(ts-syncT>200){syncT=ts;home?roomSync(home):sync()}
  if(home){drawDeco(home);drawFab(home,t)}drawKaffee(home,t);drawAusstellung(home,t);drawGraben(home,t);drawPost(home,t);drawGarten(home);
